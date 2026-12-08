@@ -5,7 +5,8 @@ var QX=(function(){
   function isNumCell(s){s=String(s==null?'':s).trim();return s!==''&&/^[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬\s]*$/.test(s)&&numOf(s)!==null}
   function norm(t){t=String(t==null?'':t);try{t=t.normalize('NFKC')}catch(e){}return t.replace(/[\u200b-\u200f\u202a-\u202e\u0640]/g,'')}
   var DATE=/\d{1,4}\s*[\/.\-]\s*\d{1,2}\s*[\/.\-]\s*\d{2,4}/,META=/^\s*(التاريخ|تاريخ|date|العميل|السيد|السادة|رقم العرض|عرض سعر|تليفون|هاتف|موبايل|محمول|tel|phone|mob|العنوان|ref)/i;
-  var TOTALS=/اجمالي|إجمالي|المجموع|الإجمالى|اجمالى|total|ضريبة|خصم|vat/i;
+  var TOTALS_RE=/اجمالي|إجمالي|المجموع|الإجمالى|اجمالى|الاجمالى|ضريبة|الضريبة|خصم|(^|[^a-z])(sub[\s-]?total|grand[\s-]?total|total|vat)([^a-z]|$)/i;
+  var TOTALS={test:function(t){t=norm(t);return t.length<=45&&TOTALS_RE.test(t)}};
   var H_D=/بيان|البيان|صنف|الصنف|الأصناف|الاصناف|بند|وصف|الوصف|description|item/i,
       H_Q=/عدد|العدد|كمية|الكمية|qty|quantity/i,
       H_T=/اجمالي|إجمالي|اجمالى|إجمالى|المبلغ|total|amount/i,
