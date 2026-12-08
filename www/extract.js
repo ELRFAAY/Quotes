@@ -8,9 +8,15 @@ var QX=(function(){
   var TOTALS_RE=/اجمالي|إجمالي|المجموع|الإجمالى|اجمالى|الاجمالى|ضريبة|الضريبة|خصم|(^|[^a-z])(sub[\s-]?total|grand[\s-]?total|total|vat)([^a-z]|$)/i;
   var TOTALS={test:function(t){t=norm(t);return t.length<=45&&TOTALS_RE.test(t)}};
   var H_D=/بيان|البيان|صنف|الصنف|الأصناف|الاصناف|بند|وصف|الوصف|description|item/i,
-      H_Q=/عدد|العدد|كمية|الكمية|qty|quantity/i,
+      H_Q=/عدد|العدد|كمية|الكمية|qty|quantity|^\s*الع\s*$/i,
       H_T=/اجمالي|إجمالي|اجمالى|إجمالى|المبلغ|total|amount/i,
       H_P=/سعر|الفئة|فئة|price|unit|rate/i;
+  /* بعض ملفات PDF (مثلا من LibreOffice) بتطلّع لام-ألف مقلوبة: الاجمالي -> االجمالي. بنصلّحها بس لو العلامة دي موجودة */
+  var SWAP=/(^|[^\u0621-\u064A])(اال|اإل|اآل)/;
+  function fixLig(s){
+    return s.replace(/اإل/g,'الإ').replace(/اآل/g,'الآ').replace(/(^|[^\u0621-\u064A])اال/g,'$1الا')
+      .replace(/خالل/g,'خلال').replace(/ثالث/g,'ثلاث').replace(/استالم/g,'استلام');
+  }
   function fmt(n){return String(n)}
   function close(a,b){return Math.abs(a-b)<=Math.max(0.011,Math.abs(b)*0.001)}
   function pick(nums){
@@ -98,6 +104,7 @@ var QX=(function(){
   /* rows: array of arrays of strings -> array of lines */
   function parse(rows){
     rows=foldMoney(rows);
+    var pdfPairs=rows.some(function(r){return(r||[]).some(function(c){return /^جني[هة]/.test(norm(c).trim())})})&&rows.some(function(r){return(r||[]).some(function(c){return /^(قر|ش|قرش)$/.test(norm(c).trim())})});
     var out=[],h=findHeader(rows),start=h?h.row+1:0,seq=0;
     for(var i=start;i<rows.length;i++){
       var cells=(rows[i]||[]).map(function(c){return norm(c).replace(/\s+/g,' ').trim()});
@@ -105,9 +112,19 @@ var QX=(function(){
       if(!full.length||full.some(function(c){return DATE.test(c)}))continue;
       if(full.length===1){var f=freeText(full[0]);if(f){out.push(f);seq++}continue}
       if(full.some(function(c){return TOTALS.test(c)&&!isNumCell(c)}))continue;
+      if(pdfPairs){
+        var nm=[],tx=[];
+        cells.forEach(function(c){if(!c)return;if(isNumCell(c))nm.push(numOf(c));else tx.push(c)});
+        if(nm.length===6&&nm[0]===seq+1)nm.shift();
+        if(tx.length&&nm.length===5){
+          var A=nm[2]+nm[1]/100,B=nm[1]+nm[2]/100,tA=nm[4]+nm[3]/100,tB=nm[3]+nm[4]/100,pr=A;
+          if(!(close(nm[0]*A,tA)||close(nm[0]*A,tB))&&(close(nm[0]*B,tA)||close(nm[0]*B,tB)))pr=B;
+          out.push(line(tx.join(' '),nm[0],Number(pr.toFixed(2))));seq++;continue;
+        }
+      }
       if(h){
         var dd=cells[h.map.d]||'',q=h.map.q>=0?numOf(cells[h.map.q]):null,p=h.map.p>=0?numOf(cells[h.map.p]):null;
-        if(!dd)continue;
+        if(!dd||(q===null&&p===null))continue;
         out.push(line(dd,q,p));seq++;continue;
       }
       var texts=[],nums=[],firstText=-1;
@@ -182,7 +199,11 @@ var QX=(function(){
           });
         });
       })(p);
-      return chain.then(function(){return parse(all)});
+      return chain.then(function(){
+        var joined=all.map(function(c){return norm(c.join(' '))}).join('\n');
+        if(SWAP.test(joined))all=all.map(function(c){return c.map(function(x){return fixLig(norm(x))})});
+        return parse(all);
+      });
     });
   }
   function extract(file){
