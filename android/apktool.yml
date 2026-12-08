@@ -1,5 +1,5 @@
 version: 2.10.0
-apkFileName: Quotes_v2.apk
+apkFileName: Questra.apk
 isFrameworkApk: false
 usesFramework:
   ids:
