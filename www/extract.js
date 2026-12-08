@@ -3,6 +3,8 @@ var QX=(function(){
   function latin(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/٫/g,'.').replace(/[,٬\s]/g,'')}
   function numOf(s){s=latin(String(s==null?'':s).replace(/[^\d٠-٩۰-۹.,٫٬\s-]/g,m=>m));var t=s.replace(/[^\d.]/g,'');if(!/^\d+(\.\d+)?$/.test(latin(s)))return null;var n=Number(latin(s));return isFinite(n)&&n>=0?n:null}
   function isNumCell(s){s=String(s==null?'':s).trim();return s!==''&&/^[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬\s]*$/.test(s)&&numOf(s)!==null}
+  function norm(t){t=String(t==null?'':t);try{t=t.normalize('NFKC')}catch(e){}return t.replace(/[\u200b-\u200f\u202a-\u202e\u0640]/g,'')}
+  var DATE=/\d{1,4}\s*[\/.\-]\s*\d{1,2}\s*[\/.\-]\s*\d{2,4}/,META=/^\s*(التاريخ|تاريخ|date|العميل|السيد|السادة|رقم العرض|عرض سعر|تليفون|هاتف|موبايل|محمول|tel|phone|mob|العنوان|ref)/i;
   var TOTALS=/اجمالي|إجمالي|المجموع|الإجمالى|اجمالى|total|ضريبة|خصم|vat/i;
   var H_D=/بيان|البيان|صنف|الصنف|الأصناف|الاصناف|بند|وصف|الوصف|description|item/i,
       H_Q=/عدد|العدد|كمية|الكمية|qty|quantity/i,
@@ -36,7 +38,7 @@ var QX=(function(){
     return null;
   }
   function freeText(text){
-    text=String(text).trim();if(!text||TOTALS.test(text))return null;
+    text=norm(text).trim();if(!text||TOTALS.test(text)||DATE.test(text)||META.test(text))return null;
     var m=text.match(/^(.*?[^\d٠-٩۰-۹.,٫٬\s\-:|])[\s:|\-]*((?:[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬]*\s*(?:x|×|\*)?\s*){1,3})$/i);
     if(!m)return null;
     var ns=m[2].split(/\s*(?:x|×|\*)\s*|\s+/).filter(Boolean).map(numOf).filter(function(n){return n!==null});
@@ -49,9 +51,9 @@ var QX=(function(){
   function parse(rows){
     var out=[],h=findHeader(rows),start=h?h.row+1:0,seq=0;
     for(var i=start;i<rows.length;i++){
-      var cells=(rows[i]||[]).map(function(c){return String(c==null?'':c).replace(/\s+/g,' ').trim()});
+      var cells=(rows[i]||[]).map(function(c){return norm(c).replace(/\s+/g,' ').trim()});
       var full=cells.filter(Boolean);
-      if(!full.length)continue;
+      if(!full.length||full.some(function(c){return DATE.test(c)}))continue;
       if(full.length===1){var f=freeText(full[0]);if(f){out.push(f);seq++}continue}
       if(full.some(function(c){return TOTALS.test(c)&&!isNumCell(c)}))continue;
       if(h){
