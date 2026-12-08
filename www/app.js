@@ -47,6 +47,11 @@ function refresh(){
 }
 
 function b64(a){var s='';for(var i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)}
+/* file name = client name + " عرض سعر" (a leading "شركة" is dropped); falls back to company + date */
+function fileBase(client,kind,iso){
+  var c=client.replace(/[\\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/^\s*شركة\s+/,'').replace(/\s+/g,' ').trim();
+  return c?c+' عرض سعر':(kind==='ic'?'Intercool':'United')+'_quote_'+iso;
+}
 function make(kind){
   var p=markPct();
   if(p===null)return alert('اكتب نسبة فرق السعر صح (رقم من 0 لـ 100)');
@@ -55,8 +60,8 @@ function make(kind){
   if(!data.items.length)return alert('اكتب بند واحد على الأقل');
   var btn=$(kind),pdf=$('fmt').value==='pdf';btn.disabled=true;
   var d=new Date(),iso=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  var name=(kind==='ic'?'Intercool':'United')+'_quote_'+iso+(pdf?'.pdf':'.docx');
   var client=$('client').value.trim(),date=latin($('date').value);
+  var name=fileBase(client,kind,iso)+(pdf?'.pdf':'.docx');
   new Promise(function(ok){ok(pdf?QPDF.make(kind,client,date,data,money):qdocxMake(kind,client,date,data))}).then(function(out){
     if(window.Android)Android.save(name,b64(out));
     else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:pdf?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));a.download=name;a.click()}
