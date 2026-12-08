@@ -1,0 +1,20 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عروض الأسعار</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px;font-family:sans-serif;background:#f2f4f7;color:#17202a}
+h1{font-size:20px;margin:0 0 12px}input,textarea,button{font:inherit;font-size:16px;border-radius:8px;border:1px solid #c3ccd6;padding:10px;width:100%;background:#fff;color:inherit}
+label{display:block;margin:8px 0 4px;font-size:14px}.item{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:10px 0}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}.row>*{flex:1;min-width:0}.del{flex:0 0 48px;color:#b00020}
+button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;font-weight:bold}
+#total{font-size:19px;font-weight:bold;margin:14px 0}summary{padding:8px 0}
+</style></head><body>
+<h1>عروض الأسعار</h1>
+<label>اسم العميل</label><input id="client">
+<label>التاريخ</label><input id="date" dir="ltr">
+<div id="items"></div>
+<button id="add">+ بند جديد</button>
+<details><summary>لصق بنود (بيان | عدد | سعر)</summary><textarea id="paste" rows="5"></textarea><button id="addPaste">إضافة البنود</button></details>
+<div id="total"></div>
+<button class="main" id="ic">حفظ ملف Intercool</button>
+<button class="main" id="un">حفظ ملف United</button>
+<button id="clear" style="margin-top:18px">عرض سعر جديد (مسح)</button>
+<script src="tpl.js"></script><script src="app.js"></script></body></html>
