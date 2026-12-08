@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-08 21:15 Cairo. Repo: ELRFAAY/Quotes, branch `main`. User writes Egyptian Arabic; answer short and to the point.
 
+**Standing rules:** everything goes to GitHub right away (no work left only local, to save credit); push every finished step, even a small one; every new APK is committed under `releases/` and the user downloads it from GitHub: https://github.com/ELRFAAY/Quotes/blob/main/releases/Questra_v5-debug-signed.apk (GitHub Releases can't be created from Claude sessions: HTTP 403).
+
 ## Done in v1.3 (versionCode 5) — 2026-12-08
 1. PDF and Word no longer pad empty rows (`list(data,0)` in `www/pdfout.js`; `count=data.items.length` in `www/docxout.js`). Empty price columns are NOT hidden (not confirmed with the user; rows only).
 2. Save format selector (PDF / Word) in the app. Word is `www/docxout.js` + `www/tpl.js` (templates as base64). WPS fix: every Arabic body paragraph gets `<w:bidi/>` and `jc=right` is removed (`fixRtl`). Checked only in LibreOffice, NOT in WPS on his phone.
