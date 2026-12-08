@@ -79,7 +79,7 @@
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
 
     .line 36
-    const-string v1, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    const-string v1, "application/pdf"
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
