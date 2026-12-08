@@ -47,8 +47,56 @@ var QX=(function(){
     if(!d)return null;
     var r=pick(ns);return line(d,r[0],r[1]);
   }
+  /* جنيه / قرش sub-columns -> single column (pounds + piasters/100) */
+  function foldMoney(rows){
+    var si=-1,pairs=[];
+    for(var i=0;i<Math.min(rows.length,8)&&si<0;i++){
+      var r=(rows[i]||[]).map(function(c){return norm(c).trim()}),ps=[];
+      for(var c=0;c<r.length-1;c++){
+        if(/^(جنيه|جنية|ج)$/.test(r[c])&&/^(قرش|ق)$/.test(r[c+1]))ps.push([c,c+1,'p']);
+        else if(/^(قرش|ق)$/.test(r[c])&&/^(جنيه|جنية|ج)$/.test(r[c+1]))ps.push([c,c+1,'q']);
+      }
+      if(ps.length){si=i;pairs=ps}
+    }
+    if(si<0)return rows;
+    var start={};pairs.forEach(function(p){start[p[0]]=p});
+    var out=[];
+    rows.forEach(function(r,ri){
+      if(ri===si)return;
+      var n=[];
+      for(var c=0;c<(r||[]).length;c++){
+        var p=start[c];
+        if(!p){n.push(r[c]);continue}
+        if(ri<si){n.push(r[c]);c++;continue}
+        var a=norm(r[p[0]]).trim(),b=norm(r[p[1]]).trim(),pd=p[2]==='p'?a:b,pi=p[2]==='p'?b:a;
+        if(isNumCell(pd)&&(pi===''||isNumCell(pi))){n.push(String(Number((numOf(pd)+(pi===''?0:numOf(pi))/100).toFixed(2))))}
+        else n.push(pd||pi);
+        c++;
+      }
+      out.push(n);
+    });
+    return out;
+  }
+  /* HTML table -> grid of strings, expanding colspan / rowspan */
+  function expandTable(tbl){
+    var grid=[],carry={};
+    [].forEach.call(tbl.querySelectorAll('tr'),function(tr,ri){
+      var row=[],c=0;
+      function fillCarry(){while(carry[c]&&carry[c].n>0){row[c]=carry[c].t;carry[c].n--;c++}}
+      [].forEach.call(tr.children,function(td){
+        fillCarry();
+        var cs=parseInt(td.getAttribute('colspan')||'1',10)||1,rs=parseInt(td.getAttribute('rowspan')||'1',10)||1,t=td.textContent;
+        for(var k=0;k<cs;k++){row[c]=t;if(rs>1)carry[c]={t:t,n:rs-1};c++}
+      });
+      fillCarry();
+      for(var j=0;j<row.length;j++)if(row[j]===undefined)row[j]='';
+      grid.push(row);
+    });
+    return grid;
+  }
   /* rows: array of arrays of strings -> array of lines */
   function parse(rows){
+    rows=foldMoney(rows);
     var out=[],h=findHeader(rows),start=h?h.row+1:0,seq=0;
     for(var i=start;i<rows.length;i++){
       var cells=(rows[i]||[]).map(function(c){return norm(c).replace(/\s+/g,' ').trim()});
@@ -99,7 +147,7 @@ var QX=(function(){
       var doc=new DOMParser().parseFromString('<body>'+res.value+'</body>','text/html'),out=[],par=[];
       [].forEach.call(doc.body.children,function(n){
         if(n.tagName==='TABLE'){
-          var rows=[].map.call(n.querySelectorAll('tr'),function(tr){return[].map.call(tr.children,function(c){return c.textContent})});
+          var rows=expandTable(n);
           parse(rows).forEach(function(l){out.push(l)});
         }else{
           String(n.textContent).split('\n').forEach(function(t){var f=freeText(t);if(f)out.push(f)});
