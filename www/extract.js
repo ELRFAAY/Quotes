@@ -32,10 +32,10 @@ var QX=(function(){
   function line(d,q,p){return d+' | '+(q===null||q===undefined?'':fmt(q))+' | '+(p===null||p===undefined?'':fmt(p))}
   function findHeader(rows){
     for(var i=0;i<Math.min(rows.length,8);i++){
-      var r=rows[i],m={d:-1,q:-1,p:-1};
+      var r=rows[i],m={d:-1,q:-1,p:-1,t:-1};
       for(var j=0;j<r.length;j++){
         var t=String(r[j]==null?'':r[j]);if(!t.trim())continue;
-        if(H_T.test(t))continue;
+        if(H_T.test(t)){if(m.t<0)m.t=j;continue}
         if(m.q<0&&H_Q.test(t))m.q=j;
         else if(m.p<0&&H_P.test(t))m.p=j;
         else if(m.d<0&&H_D.test(t))m.d=j;
@@ -124,6 +124,7 @@ var QX=(function(){
       }
       if(h){
         var dd=cells[h.map.d]||'',q=h.map.q>=0?numOf(cells[h.map.q]):null,p=h.map.p>=0?numOf(cells[h.map.p]):null;
+        if(p===null&&h.map.t>=0){var tt=numOf(cells[h.map.t]);if(tt!==null)p=(q&&q>0)?Number((tt/q).toFixed(2)):tt}
         if(!dd||(q===null&&p===null))continue;
         out.push(line(dd,q,p));seq++;continue;
       }
