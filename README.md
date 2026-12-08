@@ -1,10 +1,11 @@
-# awhsb — Quotes (عروض الأسعار)
+# Quotes (عروض الأسعار)
 
-Android WebView app (package `com.elrfaay.quotes`, v1.0, minSdk 23).
-Fills Word templates (Intercool / United) with a client name, date and line items, then saves a .docx.
+Android WebView app, package `com.elrfaay.quotes`, v1.1 (versionCode 3), minSdk 24.
+Fills Word templates (Intercool / United) with client, date and items, saves a .docx.
 
-- `www/` — app source (index.html, app.js, tpl.js = base64 Word templates). Taken from Quotes_v2.apk assets.
-- `releases/Quotes_v2.apk` — current build.
-- Signing key is NOT stored in the repo.
+New in 1.1: import items from PDF / Word (.docx) / Excel (.xlsx/.xls/.csv). Extracted lines land in the paste box (`بيان | عدد | سعر`) for review, then "إضافة البنود".
 
-Note: native side (MainActivity with `Android.save`) exists only inside the APK's classes.dex; Java source not recovered yet.
+- `www/` web app (`extract.js` = import logic, `lib/` = pdf.js, mammoth, SheetJS, bundled offline)
+- `android/` native side (apktool/smali, incl. the file chooser in `MainActivity$4`)
+- `build.sh` builds the APK (debug key by default, or pass keystore, alias, storepass, keypass)
+- `releases/` built APKs. Signing key is NOT in the repo.

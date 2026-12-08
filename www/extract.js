@@ -1,0 +1,149 @@
+/* Extraction: PDF / Word / Excel -> lines "بيان | عدد | سعر" */
+var QX=(function(){
+  function latin(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/٫/g,'.').replace(/[,٬\s]/g,'')}
+  function numOf(s){s=latin(String(s==null?'':s).replace(/[^\d٠-٩۰-۹.,٫٬\s-]/g,m=>m));var t=s.replace(/[^\d.]/g,'');if(!/^\d+(\.\d+)?$/.test(latin(s)))return null;var n=Number(latin(s));return isFinite(n)&&n>=0?n:null}
+  function isNumCell(s){s=String(s==null?'':s).trim();return s!==''&&/^[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬\s]*$/.test(s)&&numOf(s)!==null}
+  var TOTALS=/اجمالي|إجمالي|المجموع|الإجمالى|اجمالى|total|ضريبة|خصم|vat/i;
+  var H_D=/بيان|البيان|صنف|الصنف|الأصناف|الاصناف|بند|وصف|الوصف|description|item/i,
+      H_Q=/عدد|العدد|كمية|الكمية|qty|quantity/i,
+      H_T=/اجمالي|إجمالي|اجمالى|إجمالى|المبلغ|total|amount/i,
+      H_P=/سعر|الفئة|فئة|price|unit|rate/i;
+  function fmt(n){return String(n)}
+  function close(a,b){return Math.abs(a-b)<=Math.max(0.011,Math.abs(b)*0.001)}
+  function pick(nums){
+    if(nums.length>=3){
+      var p=[[0,1,2],[1,2,0],[2,1,0],[0,2,1]];
+      for(var i=0;i<p.length;i++){var a=nums[p[i][0]],b=nums[p[i][1]],c=nums[p[i][2]];if(a!==0&&b!==0&&close(a*b,c))return[a,b]}
+      return[nums[0],nums[1]];
+    }
+    if(nums.length===2)return[nums[0],nums[1]];
+    if(nums.length===1)return[nums[0],null];
+    return[null,null];
+  }
+  function line(d,q,p){return d+' | '+(q===null||q===undefined?'':fmt(q))+' | '+(p===null||p===undefined?'':fmt(p))}
+  function findHeader(rows){
+    for(var i=0;i<Math.min(rows.length,8);i++){
+      var r=rows[i],m={d:-1,q:-1,p:-1};
+      for(var j=0;j<r.length;j++){
+        var t=String(r[j]==null?'':r[j]);if(!t.trim())continue;
+        if(H_T.test(t))continue;
+        if(m.q<0&&H_Q.test(t))m.q=j;
+        else if(m.p<0&&H_P.test(t))m.p=j;
+        else if(m.d<0&&H_D.test(t))m.d=j;
+      }
+      if(m.d>=0&&(m.q>=0||m.p>=0))return{row:i,map:m};
+    }
+    return null;
+  }
+  function freeText(text){
+    text=String(text).trim();if(!text||TOTALS.test(text))return null;
+    var m=text.match(/^(.*?[^\d٠-٩۰-۹.,٫٬\s\-:|])[\s:|\-]*((?:[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬]*\s*(?:x|×|\*)?\s*){1,3})$/i);
+    if(!m)return null;
+    var ns=m[2].split(/\s*(?:x|×|\*)\s*|\s+/).filter(Boolean).map(numOf).filter(function(n){return n!==null});
+    if(!ns.length)return null;
+    var d=m[1].replace(/^\s*[\d٠-٩۰-۹]+\s*[-.)]\s*/,'').trim();
+    if(!d)return null;
+    var r=pick(ns);return line(d,r[0],r[1]);
+  }
+  /* rows: array of arrays of strings -> array of lines */
+  function parse(rows){
+    var out=[],h=findHeader(rows),start=h?h.row+1:0,seq=0;
+    for(var i=start;i<rows.length;i++){
+      var cells=(rows[i]||[]).map(function(c){return String(c==null?'':c).replace(/\s+/g,' ').trim()});
+      var full=cells.filter(Boolean);
+      if(!full.length)continue;
+      if(full.length===1){var f=freeText(full[0]);if(f){out.push(f);seq++}continue}
+      if(full.some(function(c){return TOTALS.test(c)&&!isNumCell(c)}))continue;
+      if(h){
+        var dd=cells[h.map.d]||'',q=h.map.q>=0?numOf(cells[h.map.q]):null,p=h.map.p>=0?numOf(cells[h.map.p]):null;
+        if(!dd)continue;
+        out.push(line(dd,q,p));seq++;continue;
+      }
+      var texts=[],nums=[],firstText=-1;
+      cells.forEach(function(c,j){
+        if(!c)return;
+        if(isNumCell(c))nums.push({v:numOf(c),j:j,raw:c});
+        else{texts.push(c);if(firstText<0)firstText=j}
+      });
+      if(!texts.length)continue;
+      var vals=nums.map(function(n){return n.v});
+      if(nums.length&&nums[0].j<firstText&&Number.isInteger(vals[0])&&(vals[0]===seq+1||nums.length>=3)&&vals.length>1)vals.shift();
+      if(!vals.length&&texts.length>1)continue;
+      if(!vals.length)continue;
+      var r=pick(vals);
+      out.push(line(texts.join(' '),r[0],r[1]));seq++;
+    }
+    return out;
+  }
+  function loadScript(src){
+    return new Promise(function(res,rej){
+      var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('تعذر تحميل '+src))};document.head.appendChild(s);
+    });
+  }
+  function readBuf(file){
+    return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error('تعذر قراءة الملف'))};r.readAsArrayBuffer(file)});
+  }
+  function fromExcel(buf){
+    return loadScript('lib/xlsx.full.min.js').then(function(){
+      var wb=XLSX.read(buf,{type:'array'}),rows=[];
+      wb.SheetNames.forEach(function(n){
+        XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).forEach(function(r){rows.push(r)});
+      });
+      return parse(rows);
+    });
+  }
+  function fromWord(buf){
+    return loadScript('lib/mammoth.browser.min.js').then(function(){return mammoth.convertToHtml({arrayBuffer:buf})}).then(function(res){
+      var doc=new DOMParser().parseFromString('<body>'+res.value+'</body>','text/html'),out=[],par=[];
+      [].forEach.call(doc.body.children,function(n){
+        if(n.tagName==='TABLE'){
+          var rows=[].map.call(n.querySelectorAll('tr'),function(tr){return[].map.call(tr.children,function(c){return c.textContent})});
+          parse(rows).forEach(function(l){out.push(l)});
+        }else{
+          String(n.textContent).split('\n').forEach(function(t){var f=freeText(t);if(f)out.push(f)});
+        }
+      });
+      return out;
+    });
+  }
+  function fromPdf(buf){
+    return loadScript('lib/pdf.worker.min.js').then(function(){return loadScript('lib/pdf.min.js')}).then(function(){
+      pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+      return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+    }).then(function(pdf){
+      var all=[],chain=Promise.resolve();
+      for(var p=1;p<=pdf.numPages;p++)(function(p){
+        chain=chain.then(function(){return pdf.getPage(p)}).then(function(pg){return pg.getTextContent()}).then(function(tc){
+          var its=tc.items.filter(function(i){return i.str&&i.str.trim()}).map(function(i){return{s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}});
+          its.sort(function(a,b){return b.y-a.y||a.x-b.x});
+          var lines=[],cur=null;
+          its.forEach(function(i){if(cur&&Math.abs(cur.y-i.y)<=3)cur.items.push(i);else{cur={y:i.y,items:[i]};lines.push(cur)}});
+          lines.forEach(function(l){
+            var rtl=/[؀-ۿ]/.test(l.items.map(function(i){return i.s}).join(''));
+            l.items.sort(function(a,b){return rtl?b.x-a.x:a.x-b.x});
+            var cells=[],last=null;
+            l.items.forEach(function(i){
+              var gap=last===null?0:(rtl?(last.x-(i.x+i.w)):(i.x-(last.x+last.w)));
+              if(last&&gap<6){cells[cells.length-1]+=(gap>1?' ':'')+i.s}else cells.push(i.s);
+              last=i;
+            });
+            all.push(cells);
+          });
+        });
+      })(p);
+      return chain.then(function(){return parse(all)});
+    });
+  }
+  function extract(file){
+    var n=(file.name||'').toLowerCase();
+    return readBuf(file).then(function(buf){
+      if(/\.pdf$/.test(n))return fromPdf(buf);
+      if(/\.docx$/.test(n))return fromWord(buf);
+      if(/\.(xlsx|xls|csv)$/.test(n))return fromExcel(buf);
+      if(/\.doc$/.test(n))throw new Error('ملف doc القديم مش مدعوم، احفظه docx');
+      throw new Error('نوع الملف مش مدعوم');
+    });
+  }
+  return{parse:parse,freeText:freeText,extract:extract};
+})();
+if(typeof module!=='undefined')module.exports=QX;

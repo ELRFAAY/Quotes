@@ -176,3 +176,17 @@ document.addEventListener('input',function(e){if(e.target.id!=='paste')refresh()
   if(has)s.i.forEach(function(r){addItem(r[0],r[1],r[2])});else addItem();
   refresh();
 })();
+
+$('file').onchange=function(){
+  var f=this.files&&this.files[0],input=this,msg=$('impmsg');
+  if(!f)return;
+  msg.textContent='جاري قراءة الملف...';
+  QX.extract(f).then(function(lines){
+    if(!lines.length){msg.textContent='ملقيتش بنود في الملف. جرب ملف تاني أو الصق البنود يدوي.';return}
+    var old=$('paste').value.trim();
+    $('paste').value=(old?old+'\n':'')+lines.join('\n');
+    $('pd').open=true;
+    msg.textContent='لقيت '+lines.length+' بند. راجعهم تحت واضغط "إضافة البنود".';
+    $('pd').scrollIntoView();
+  }).catch(function(e){msg.textContent='فشل الاستيراد: '+e.message}).then(function(){input.value=''});
+};
