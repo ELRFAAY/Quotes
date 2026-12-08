@@ -5,7 +5,7 @@ h1{font-size:20px;margin:0 0 12px}input,textarea,button{font:inherit;font-size:1
 label{display:block;margin:8px 0 4px;font-size:14px}.item{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:10px 0}
 .row{display:flex;gap:8px;margin-top:8px;align-items:center}.row>*{flex:1;min-width:0}.del{flex:0 0 48px;color:#b00020}
 button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;font-weight:bold}
-.imp{background:#fff;border:1px dashed #9db0c3;border-radius:10px;padding:10px;margin:12px 0}#impmsg{margin-top:8px;font-size:14px}#total{font-size:19px;font-weight:bold;margin:14px 0}summary{padding:8px 0}
+.imp{background:#fff;border:1px dashed #9db0c3;border-radius:10px;padding:10px;margin:12px 0}#impmsg{margin-top:8px;font-size:14px}#total{font-size:19px;font-weight:bold;margin:14px 0}summary{padding:8px 0}input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;padding:0}.opt{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:12px 0}.chk{display:flex;gap:10px;align-items:center;font-size:16px;margin:10px 0 4px}.opt select{font:inherit;font-size:16px;border-radius:8px;border:1px solid #c3ccd6;padding:10px;width:100%;background:#fff;color:inherit}
 </style></head><body>
 <h1>كويسترا</h1>
 <label>اسم العميل</label><input id="client">
@@ -15,7 +15,12 @@ button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;
 <div class="imp"><label>استيراد بنود من ملف (PDF / Word / Excel)</label><input type="file" id="file" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xls,application/vnd.ms-excel,.csv,text/csv"><div id="impmsg"></div></div>
 <details id="pd"><summary>لصق بنود (بيان | عدد | سعر)</summary><textarea id="paste" rows="5"></textarea><button id="addPaste">إضافة البنود</button></details>
 <div id="total"></div>
+<div class="opt">
+<label for="fmt">صيغة الحفظ</label><select id="fmt"><option value="pdf">PDF</option><option value="docx">Word</option></select>
+<label class="chk" for="mk"><input type="checkbox" id="mk"> فرق سعر (زيادة على سعر كل بند)</label>
+<div class="row"><div><label for="pct">النسبة %</label><input id="pct" inputmode="decimal" value="1.5" dir="ltr"></div><div><label for="co">الشركة الأغلى</label><select id="co"><option value="ic">Intercool</option><option value="un">United</option></select></div></div>
+</div>
 <button class="main" id="ic">حفظ Intercool (PDF)</button>
 <button class="main" id="un">حفظ United (PDF)</button>
 <button id="clear" style="margin-top:18px">عرض سعر جديد (مسح)</button>
-<script src="img.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="app.js"></script></body></html>
+<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="app.js"></script></body></html>

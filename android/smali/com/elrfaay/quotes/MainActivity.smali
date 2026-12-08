@@ -55,9 +55,22 @@
 .end method
 
 .method private send(Ljava/lang/String;Landroid/net/Uri;)V
-    .locals 2
+    .locals 3
 
     .prologue
+    invoke-virtual {p0}, Lcom/elrfaay/quotes/MainActivity;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p2}, Landroid/content/ContentResolver;->getType(Landroid/net/Uri;)Ljava/lang/String;
+
+    move-result-object v2
+
+    if-nez v2, :mime_ok
+
+    const-string v2, "application/pdf"
+
+    :mime_ok
     .line 61
     new-instance v0, Landroid/content/Intent;
 
@@ -72,7 +85,7 @@
 
     if-eqz v1, :cond_0
 
-    const-string v1, "application/pdf"
+    move-object v1, v2
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
@@ -104,7 +117,7 @@
 
     .line 63
     :cond_0
-    const-string v1, "application/pdf"
+    move-object v1, v2
 
     invoke-virtual {v0, p2, v1}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
 
@@ -114,7 +127,7 @@
     :catch_0
     move-exception v0
 
-    const-string v0, "\u0645\u0641\u064a\u0634 \u062a\u0637\u0628\u064a\u0642 \u064a\u0641\u062a\u062d \u0645\u0644\u0641\u0627\u062a PDF"
+    const-string v0, "\u0645\u0641\u064a\u0634 \u062a\u0637\u0628\u064a\u0642 \u064a\u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641"
 
     invoke-direct {p0, v0}, Lcom/elrfaay/quotes/MainActivity;->toast(Ljava/lang/String;)V
 

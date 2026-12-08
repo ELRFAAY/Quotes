@@ -79,8 +79,24 @@
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
 
     .line 36
+    iget-object v1, p0, Lcom/elrfaay/quotes/MainActivity$1;->val$name:Ljava/lang/String;
+
+    const-string v2, ".docx"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :mime_pdf
+
+    const-string v1, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+    goto :mime_set
+
+    :mime_pdf
     const-string v1, "application/pdf"
 
+    :mime_set
     invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
     .line 37

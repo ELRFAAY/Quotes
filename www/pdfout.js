@@ -89,7 +89,7 @@ var QPDF=(function(){
         ['جنيه','قرش','جنيه','قرش'].forEach(function(s,i){text(s,mid(e,i),y+39,{size:i%2?11:13,bold:true,align:'center'})});
         line(e[0],y+44,e[7],y+44,1.2);return 44;
       },
-      rows:list(data,4).map(function(it,i){return it?[P(it.t),Q(it.t),P(it.u),Q(it.u),it.q,it.d,String(i+1)]:['','','','','','',String(i+1)]}),
+      rows:list(data,0).map(function(it,i){return it?[P(it.t),Q(it.t),P(it.u),Q(it.u),it.q,it.d,String(i+1)]:['','','','','','',String(i+1)]}),
       total:function(y){
         var T=data.total,o={size:15,bold:true,align:'center'};
         if(T!==null){text(P(T),mid(e,0),y+20,{size:15,bold:true,align:'center',max:60});text(Q(T),mid(e,1),y+20,o)}
@@ -120,7 +120,7 @@ var QPDF=(function(){
         ['الاجمالى','سعر الوحده','العدد','اسم الصنف','م'].forEach(function(s,i){text(s,mid(e,i),y+17,{size:13,bold:true,align:'center',max:e[i+1]-e[i]-4})});
         line(e[0],y+25,e[5],y+25,1.2);return 25;
       },
-      rows:list(data,5).map(function(it,i){return it?[M(it.t),M(it.u),it.q,it.d,String(i+1)]:['','','','',String(i+1)]}),
+      rows:list(data,0).map(function(it,i){return it?[M(it.t),M(it.u),it.q,it.d,String(i+1)]:['','','','',String(i+1)]}),
       total:function(y){
         text('الاجمالي',mid(e,1,5),y+14,{size:12,align:'center'});
         if(data.total!==null)text(M(data.total),mid(e,0),y+14,{size:12,align:'center',max:86});
