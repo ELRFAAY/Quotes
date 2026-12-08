@@ -20,3 +20,14 @@ Sample xlsx, docx, Chrome-printed Arabic PDF, the user's real Intercool docx, an
 - Not yet verified on a real device (APK install + file chooser import).
 - Release signing with the real keystore: user's key, pass as `./build.sh ks alias storepass keypass`.
 - Old `releases/Quotes_v2.apk` kept for history.
+
+## Rules from the user (standing)
+- Default working branch: **r-00-5313**. Everything stays on GitHub (ELRFAAY/Quotes).
+- Push every finished step to r-00-5313, even a small one, so the next account continues from it.
+- User writes Egyptian Arabic; keep replies short. Android phone, no Chrome (has Sol Browser). Claude app preview cannot save files, so the work is the APK.
+
+## NEXT STEP (asked by the user)
+Make the extraction from PDF / Word / Excel pull ONLY: the items (البيان), the quantity (العدد), and the total price (الإجمالي). Today it guesses unit price / quantity from the numbers in each row (`pick()` in extract.js) and reads the header columns `H_Q`, `H_P`; `H_T` (total) columns are currently skipped.
+- Read the total column per row (header match `H_T`) and use it as the price.
+- Open question to confirm with the user: the Word templates need a unit price and a line total. If only the total is extracted, unit price = total / qty (check how app.js `read()` / `fill()` treat the price field before changing).
+- Test with the user's real PDF / Excel / Word files (ask for samples), then rebuild, add the APK to `releases/`, push to r-00-5313, update this file.
