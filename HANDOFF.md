@@ -1,8 +1,27 @@
 # HANDOFF — Questra (كويسترا)
 
-Last updated: 2026-12-08 21:15 Cairo. Repo: ELRFAAY/Quotes, branch `main`. User writes Egyptian Arabic; answer short and to the point.
+Last updated: 2026-12-12 Cairo. Repo: ELRFAAY/Quotes, branch `main`. User writes Egyptian Arabic; answer short and to the point.
 
-**Standing rules:** everything goes to GitHub right away (no work left only local, to save credit); push every finished step, even a small one; every new APK is committed under `releases/` and the user downloads it from GitHub: https://github.com/ELRFAAY/Quotes/blob/main/releases/Questra_v7-debug-signed.apk (GitHub Releases can't be created from Claude sessions: HTTP 403).
+**Standing rules:** log every step, however small, in the "Work log" at the bottom and leave a comment for the next account; everything goes to GitHub right away (no work left only local, to save credit); push every finished step, even a small one; every new APK is committed under `releases/` and the user downloads it from GitHub: https://github.com/ELRFAAY/Quotes/blob/main/releases/Questra_v7-debug-signed.apk (GitHub Releases can't be created from Claude sessions: HTTP 403).
+
+## NEXT BIG TASK: attendance module (requested 2026-12-12 18:24 Cairo, decisions made, NOT started)
+App gets a 3-line menu (hamburger) at the top corner (right or left depending on app direction) to switch between two sections: **عروض سعر** (current app) and **حضور وانصراف** (new).
+
+Decisions the user already made (do not re-ask):
+- Workplace location: a "this is my workplace" button; user stands at work, taps, app stores lat/lon. Check-in/out allowed only within ~100 m.
+- Storage: on the phone only (no server, no internet).
+- Identity check: **face unlock** via the phone's own biometric (Android BiometricPrompt, prefer class-3/face). The app does not store his face.
+- Check-in: user logs in, picks the check-in time (e.g. 09:00). Check-out time is also chosen in the app. Each log needs: biometric success AND location inside the workplace radius.
+- Reminder: **notification 5 minutes before** the chosen work time (use AlarmManager exact alarm; Android 13+ needs POST_NOTIFICATIONS, Android 12+ SCHEDULE_EXACT_ALARM).
+- Reports: table + statistics inside the app, and a button to export a **PDF** at month end: hours worked, days absent, total lateness, number of late days.
+- Also wanted: the APK built in **GitHub Actions** (done, see `.github/workflows/build-apk.yml`).
+
+His reference sheet (the xlsx he sent, "حضور و انصراف"): official check-in 09:00, check-out 17:00, weeks run Saturday to Friday, per day: حضور / انصراف / الساعات (= out − in, 0 if either missing), per week: hours + number of late arrivals + lateness duration, month view with employee name and totals, hourly rate = 2000/26/8 (for amount due; optional). Build the in-app table and PDF from this layout. PDF drawing: reuse the canvas approach in `www/pdfout.js` (the WebView shapes Arabic correctly; Word/WPS did not).
+
+Open details for the next account (ask him short if it matters): grace period for lateness (assume none), what counts as "absent" (a working day with no log; ask which weekdays are off, probably Friday), whether one person only (assume yes).
+
+### Technical note (important)
+The app is a WebView in apktool/smali (`android/smali`). Biometric, location, permissions and alarms need native code. Writing them in smali is slow and error-prone. Recommended: replace `android/smali` with plain Java source (`android/src/...`), build with `javac` + `d8`/dalvik + `aapt` (as in session 1, see git history `v1.0`), or Gradle, inside the Actions workflow. Keep package `com.elrfaay.quotes` and the same debug key so installs update in place. Expose a JS bridge (`Android.*`): `authenticate()`, `getLocation()`, `setWorkplace()`, `scheduleReminder(ts)`; the page keeps its data in localStorage and draws the PDF itself.
 
 ## Done in v1.3 (versionCode 5) — 2026-12-08
 1. PDF and Word no longer pad empty rows (`list(data,0)` in `www/pdfout.js`; `count=data.items.length` in `www/docxout.js`). Empty price columns are NOT hidden (not confirmed with the user; rows only).
@@ -35,3 +54,6 @@ Last updated: 2026-12-08 21:15 Cairo. Repo: ELRFAAY/Quotes, branch `main`. User 
 - Not verified on a real device by us (v4 PDF layout, file chooser import).
 - Scanned (image-only) PDFs: no OCR.
 - Repo is still named Quotes; he may rename it to Questra in GitHub Settings.
+
+## Work log (newest last; add a line per step)
+- 2026-12-12 (session 3): found v1.4 (versionCode 7) already on `main`, rebased onto it. Read the attendance xlsx (sheets: عرض الشهر, 2026..2029; layout in the spec above). Asked the user 4 questions, answers recorded in the spec. Added `.github/workflows/build-apk.yml` (runs `./build.sh` on every push to main, artifact `Questra-apk` under Actions; first run not yet seen, check it is green). No app code changed. Comment for next account: first the Java/native decision, then the menu + attendance screen, then the monthly PDF; bump versionCode in `android/apktool.yml` (now 7) and commit the APK under `releases/`.
