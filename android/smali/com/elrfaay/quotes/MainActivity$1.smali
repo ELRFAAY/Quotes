@@ -87,9 +87,24 @@
 
     move-result v1
 
-    if-eqz v1, :mime_pdf
+    if-eqz v1, :mime_notdocx
 
     const-string v1, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+    goto :mime_set
+
+    :mime_notdocx
+    iget-object v1, p0, Lcom/elrfaay/quotes/MainActivity$1;->val$name:Ljava/lang/String;
+
+    const-string v2, ".xlsx"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :mime_pdf
+
+    const-string v1, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
     goto :mime_set
 

@@ -135,6 +135,46 @@ var QPDF=(function(){
     img(im.unStamp,77,y+160,197.6,76.5,-16);
   }
 
+
+  function alam(client,date,data,im,money){
+    /* left to right: notes, total, price, unit, qty, description, no. */
+    var e=edges(36,[86,70,55,50,50,190,22]),M=function(v){return v===null?'':money(v)},BLUE='#00a8e8',RED='#e00000';
+    function box(x,y,w,h,s,o){g.fillStyle='#d9d9d9';g.fillRect(x,y,w,h);if(s)text(s,x+w/2,y+h-5,o)}
+    img(im.atLogo,RIGHT-150,20,150,64.2);
+    box(250,30,100,28,'عرض اسعار',{size:17,bold:true,color:RED,align:'center'});
+    text('عـالم التـبريــد',140,56,{size:25,bold:true,color:BLUE,align:'center'});
+    text('قطع غيار تبريد وتكييف – صيانه',140,80,{size:14,bold:true,color:BLUE,align:'center',max:210});
+    text('الاردنيه – البتراء مول 2 – محل رقم 23',140,102,{size:12,bold:true,color:RED,align:'center',max:210});
+    text('01022060014 - 01090920969',140,122,{size:12,bold:true,color:RED,align:'center',max:210});
+    var w=text('التاريخ:',RIGHT,106,{size:12,dir:'rtl'});
+    box(RIGHT-w-8-130,92,130,18,date,{size:12,align:'center',max:122});
+    w=text('المطلوب من:',RIGHT,130,{size:12,dir:'rtl'});
+    box(RIGHT-w-8-190,116,190,18,client,{size:12,align:'center',max:182});
+    var y=table(144,{e:e,d:5,no:6,size:12,rowH:20,totalH:0,
+      head:function(y){
+        g.fillStyle='#d9d9d9';g.fillRect(e[0],y,e[7]-e[0],24);
+        ['ملاحظات','الاجمالي','السعر','الوحده','العدد','البيان','م'].forEach(function(s,i){text(s,mid(e,i),y+17,{size:12,align:'center',max:e[i+1]-e[i]-4})});
+        line(e[0],y+24,e[7],y+24,1);return 24;
+      },
+      rows:list(data,0).map(function(it,i){return['',M(it.t),M(it.u),it.unit||'',it.q,it.d,String(i+1)]}),
+      total:function(){},totalLines:function(){}
+    });
+    if(y+240>BOTTOM){newPage();y=40}
+    var T=data.total;
+    ['المجموع','الخصم','الصافي'].forEach(function(s,i){
+      var yy=y+6+i*22;
+      box(e[3],yy,e[5]-e[3],22,s,{size:13,bold:true,align:'center'});
+      g.strokeStyle='#000';g.lineWidth=.7;g.strokeRect(e[3],yy,e[5]-e[3],22);g.strokeRect(e[1],yy,e[3]-e[1],22);
+      if(i!==1&&T!==null)text(M(T)+' ج.م.',mid(e,1,3),yy+16,{size:13,align:'center',max:e[3]-e[1]-6});
+    });
+    ['العرض سارى لمدة ثلاثة أيام من تاريخه','الاسعارغير شامله الضريبه','الدفع: نقدا او بشيك مقبول الدفع'].forEach(function(s,i){
+      text('*',RIGHT-4,y+22+i*22,{size:12});text(s,RIGHT-16,y+22+i*22,{size:12,bold:true,max:e[6]-e[5]+170});
+    });
+    text('المدير المسؤل',112,y+110,{size:14,bold:true,align:'center'});
+    img(im.atSign,38,y+122,150,86);
+    img(im.atStamp,250,y+112,184,69,-14);
+  }
+
   function build(jpegs){
     var parts=[],off=0,xref=[],enc=new TextEncoder();
     function put(x){var a=typeof x==='string'?enc.encode(x):x;parts.push(a);off+=a.length}
@@ -167,7 +207,7 @@ var QPDF=(function(){
   return{make:function(kind,client,date,data,money){
     return load().then(function(im){
       pages=[];newPage();
-      (kind==='ic'?intercool:united)(client,date,data,im,money);
+      (kind==='ic'?intercool:kind==='at'?alam:united)(client,date,data,im,money);
       return build(pages.map(function(c){
         var s=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),a=new Uint8Array(s.length);
         for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
