@@ -166,23 +166,58 @@ var ATT=(function(){
     [].forEach.call(document.querySelectorAll('.aoff'),function(b){b.onchange=readSettings});
     $('arows').onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k&&confirm('تمسح تسجيل اليوم ده؟')){delete S.logs[k];save();render()}};
   }
-  return{init:init,month:month,state:function(){return S}};
+  function setName(n){if(!S)S=load();S.name=n;save();if($('aname'))$('aname').value=n}
+  return{init:init,month:month,setName:setName,state:function(){return S}};
 })();
 
-/* menu: three-line button, drawer, switching between the two sections */
+/* menu: three-line button, drawer, switching between sections; account + backup */
 (function(){
-  var $=function(i){return document.getElementById(i)},inited=false;
+  var $=function(i){return document.getElementById(i)};
+  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي'};
+  var KEYS=['username','att','draft','opts','units'];
+  function uname(){var u='';try{u=localStorage.getItem('username')||''}catch(e){}return u}
   function show(w){
-    $('quotes').hidden=w!=='quotes';$('attendance').hidden=w!=='attendance';
-    $('mtitle').textContent=w==='quotes'?'عروض الأسعار':'الحضور والانصراف';
-    $('drawer').hidden=true;window.scrollTo(0,0);
-    if(w==='attendance'&&!inited){inited=true;ATT.init()}
+    ['quotes','attendance','account'].forEach(function(k){$(k).hidden=k!==w});
+    $('mtitle').textContent=T[w];$('drawer').hidden=true;window.scrollTo(0,0);
+    if(w==='account')$('uname').value=uname();
     try{localStorage.setItem('section',w)}catch(e){}
   }
+  function who(){var u=uname();$('duser').textContent=u?'المستخدم: '+u:'';}
   $('menu').onclick=function(){$('drawer').hidden=!$('drawer').hidden};
-  $('dq').onclick=function(){show('quotes')};$('da').onclick=function(){show('attendance')};
+  $('dq').onclick=function(){show('quotes')};$('da').onclick=function(){show('attendance')};$('dm').onclick=function(){show('account')};
   $('dback').onclick=function(){$('drawer').hidden=true};
-  window.__back=function(){if(!$('drawer').hidden){$('drawer').hidden=true;return true}if(!$('attendance').hidden){show('quotes');return true}return false};
+  window.__back=function(){if(!$('drawer').hidden){$('drawer').hidden=true;return true}if(!$('quotes').hidden)return false;show('quotes');return true};
+  $('usave').onclick=function(){
+    var n=$('uname').value.trim();
+    if(!n){$('umsg').style.color='#b00020';$('umsg').textContent='اكتب الاسم الأول';return}
+    try{localStorage.setItem('username',n)}catch(e){}
+    ATT.setName(n);who();$('umsg').style.color='#0a6b2f';$('umsg').textContent='اتحفظ الاسم، وبقى اسم الموظف في الحضور والتقرير';
+  };
+  function bmsg(t,bad){$('bmsg').style.color=bad?'#b00020':'#0a6b2f';$('bmsg').textContent=t}
+  $('bsave').onclick=function(){
+    var data={};KEYS.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)data[k]=v}catch(e){}});
+    var o=JSON.stringify({app:'questra',v:1,at:new Date().toISOString(),data:data}),d=new Date();
+    var name='كويسترا نسخة احتياطية '+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
+    if(window.Android&&Android.save){var b=new TextEncoder().encode(o),s='';for(var i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));Android.save(name,btoa(s))}
+    else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'application/json'}));a.download=name;a.click()}
+    bmsg('جاري الحفظ... ابعت الملف لنفسك عشان تلاقيه على الموبايل الجديد');
+  };
+  $('bfile').onchange=function(){
+    var f=this.files&&this.files[0],inp=this;if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      var o=null;try{o=JSON.parse(r.result)}catch(e){}
+      if(!o||o.app!=='questra'||!o.data){bmsg('الملف ده مش نسخة احتياطية من كويسترا',true);inp.value='';return}
+      var n=0,logs=0;try{logs=Object.keys(JSON.parse(o.data.att||'{}').logs||{}).length}catch(e){}
+      if(!confirm('هتستبدل بيانات الموبايل ده بنسخة '+(o.at?o.at.slice(0,10):'')+' ('+logs+' يوم حضور). تكمل؟')){inp.value='';return}
+      KEYS.forEach(function(k){try{localStorage.removeItem(k);if(typeof o.data[k]==='string'){localStorage.setItem(k,o.data[k]);n++}}catch(e){}});
+      try{localStorage.setItem('section','account')}catch(e){}
+      location.reload();
+    };
+    r.onerror=function(){bmsg('مقدرتش أقرأ الملف',true)};
+    r.readAsText(f);
+  };
+  who();ATT.init(); /* always: re-creates the reminders after a restore or a new phone */
   var s=null;try{s=localStorage.getItem('section')}catch(e){}
-  show(s==='attendance'?'attendance':'quotes');
+  show(s==='attendance'||s==='account'?s:'quotes');
 })();

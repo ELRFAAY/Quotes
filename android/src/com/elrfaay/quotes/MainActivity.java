@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
         String n = name.toLowerCase();
         if (n.endsWith(".docx")) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
         if (n.endsWith(".xlsx")) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        if (n.endsWith(".json")) return "application/json";
         return "application/pdf";
     }
     static String err(String m) { try { return new JSONObject().put("err", m).toString(); } catch (Exception e) { return "{\"err\":\"error\"}"; } }

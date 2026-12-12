@@ -12,7 +12,7 @@ button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;
 #atable{width:100%;border-collapse:collapse;font-size:13px;background:#fff}#atable td,#atable th{border:1px solid #dde3ea;padding:5px;text-align:center}#atable tr.ab td{color:#b00020}#atable .x{width:auto;padding:0 6px;border:0;color:#b00020;background:transparent}#amsg{min-height:22px;margin:8px 0;font-weight:bold}.days label{display:inline-block;margin:4px 8px}.days input{width:auto}
 </style></head><body>
 <div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span></div>
-<div id="drawer" hidden><div class="pane"><b>كويسترا</b><button id="dq">عروض الأسعار</button><button id="da">الحضور والانصراف</button><button id="dback">إغلاق</button></div></div>
+<div id="drawer" hidden><div class="pane"><b>كويسترا</b><div id="duser" style="font-size:14px;margin:4px 0"></div><button id="dq">عروض الأسعار</button><button id="da">الحضور والانصراف</button><button id="dm">حسابي والنسخ الاحتياطي</button><button id="dback">إغلاق</button></div></div>
 <div id="quotes">
 <label>اسم العميل</label><input id="client">
 <label>التاريخ</label><input id="date" dir="ltr">
@@ -30,6 +30,14 @@ button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;
 <button class="main" id="un">حفظ United (PDF)</button>
 <button class="main" id="at">حفظ عالم التبريد (PDF)</button>
 <button id="clear" style="margin-top:18px">عرض سعر جديد (مسح)</button>
+</div>
+<div id="account" hidden>
+<div class="card"><label>اسم المستخدم</label><input id="uname"><button class="main" id="usave">حفظ الاسم</button><div id="umsg" style="margin-top:8px;font-weight:bold"></div></div>
+<div class="card"><b>النسخة الاحتياطية</b>
+<p style="font-size:13px">بتحفظ كل بياناتك في ملف: الاسم، تسجيلات الحضور، مكان الشغل، الإعدادات، آخر عرض سعر، والوحدات. لو غيّرت الموبايل: احفظ نسخة هنا، ابعت الملف لنفسك (واتساب مثلًا)، وعلى الموبايل الجديد دوس "استرجاع نسخة".</p>
+<button class="main" id="bsave">حفظ نسخة احتياطية</button>
+<label style="margin-top:14px">استرجاع نسخة (بيستبدل البيانات الحالية)</label><input type="file" id="bfile">
+<div id="bmsg" style="margin-top:8px;font-weight:bold"></div></div>
 </div>
 <div id="attendance" hidden>
 <div class="card"><div id="atoday"></div>
