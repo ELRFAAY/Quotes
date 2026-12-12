@@ -4,7 +4,8 @@ Last updated: 2026-12-12 Cairo. Repo: ELRFAAY/Quotes, branch `main`. User writes
 
 **Standing rules:** log every step, however small, in the "Work log" at the bottom and leave a comment for the next account; everything goes to GitHub right away (no work left only local, to save credit); push every finished step, even a small one; every new APK is committed under `releases/` and the user downloads it from GitHub: https://github.com/ELRFAAY/Quotes/blob/main/releases/Questra_v7-debug-signed.apk (GitHub Releases can't be created from Claude sessions: HTTP 403).
 
-## NEXT BIG TASK: attendance module (requested 2026-12-12 18:24 Cairo, decisions made, NOT started)
+## Attendance module (requested 2026-12-12 18:24 Cairo) — BUILT in v2.0 / versionCode 8, not yet tried on a real phone
+Status: done as described below (menu, check-in/out with face check + location, reminders, month table, PDF). See Work log.
 App gets a 3-line menu (hamburger) at the top corner (right or left depending on app direction) to switch between two sections: **عروض سعر** (current app) and **حضور وانصراف** (new).
 
 Decisions the user already made (do not re-ask):
@@ -20,7 +21,7 @@ His reference sheet (the xlsx he sent, "حضور و انصراف"): official che
 
 Open details for the next account (ask him short if it matters): grace period for lateness (assume none), what counts as "absent" (a working day with no log; ask which weekdays are off, probably Friday), whether one person only (assume yes).
 
-### Technical note (important)
+### Technical note (was the plan, now done: Java shell)
 The app is a WebView in apktool/smali (`android/smali`). Biometric, location, permissions and alarms need native code. Writing them in smali is slow and error-prone. Recommended: replace `android/smali` with plain Java source (`android/src/...`), build with `javac` + `d8`/dalvik + `aapt` (as in session 1, see git history `v1.0`), or Gradle, inside the Actions workflow. Keep package `com.elrfaay.quotes` and the same debug key so installs update in place. Expose a JS bridge (`Android.*`): `authenticate()`, `getLocation()`, `setWorkplace()`, `scheduleReminder(ts)`; the page keeps its data in localStorage and draws the PDF itself.
 
 ## Done in v1.3 (versionCode 5) — 2026-12-08
@@ -43,11 +44,11 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - Real-phone check of v5: save as PDF and Word, WPS Arabic order, price-difference on both companies.
 - Maybe hide a price column when no item has a price (needs the user's OK).
 
-## Current state (v1.4, versionCode 7)
+## Current state (v2.0, versionCode 8 — see Work log; older notes below are v1.4)
 - APK: `releases/Questra_v7-debug-signed.apk` (v1.4). Debug-signed with uber-apk-signer's embedded key, same as v3, so it installs over it. Package `com.elrfaay.quotes`.
 - Saves PDF or Word. `www/pdfout.js` draws both layouts on canvas (A4); `www/img.js` holds logos and stamps. Intercool terms are four stacked lines.
 - Import from PDF / Word / Excel: `www/extract.js` (NFKC, skips date/meta and total lines, expands merged cells, folds جنيه/قرش). Result goes to the paste box, then "إضافة البنود".
-- Build: `./build.sh` (java, apksigner/zipalign; downloads apktool + uber-apk-signer). Then delete `out/`, `android/build/`, `android/assets/`. Bump versionCode in `android/apktool.yml`.
+- Build: `./build.sh` (java, aapt, dalvik-exchange; downloads uber-apk-signer). Output in `out/` (delete it afterwards). Bump versionCode/versionName in `android/AndroidManifest.xml`.
 - Test: `python3 tests/test_pdf.py`, then look at the PDFs (`pdftoppm`).
 
 ## Open
@@ -58,3 +59,6 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 ## Work log (newest last; add a line per step)
 - 2026-12-12 (session 3): found v1.4 (versionCode 7) already on `main`, rebased onto it. Read the attendance xlsx (sheets: عرض الشهر, 2026..2029; layout in the spec above). Asked the user 4 questions, answers recorded in the spec. Added `.github/workflows/build-apk.yml` (runs `./build.sh` on every push to main, artifact `Questra-apk` under Actions; first run not yet seen, check it is green). No app code changed. Comment for next account: first the Java/native decision, then the menu + attendance screen, then the monthly PDF; bump versionCode in `android/apktool.yml` (now 7) and commit the APK under `releases/`.
 - 2026-12-12 19:31 (session 3, step 1): replaced the smali shell with Java (`android/src/com/elrfaay/quotes/`: MainActivity, AlarmReceiver, BootReceiver). New `android/AndroidManifest.xml` (versionCode 8, versionName 2.0, permissions: location, notifications, exact alarm, boot). New `build.sh` = javac + dalvik-exchange + aapt + uber-apk-signer (no apktool; same debug key, so installs update in place). Workflow installs aapt/dalvik-exchange/android-sdk-platform-23 first. Page <-> native bridge: `Android.save(name,b64)` (as before) and `Android.call(id,name,arg)` with names `auth`, `location`, `alarms`; answer arrives in `window.__nat(id,json)`. Face check = system confirm-credential screen (face/fingerprint/PIN), via KeyguardManager (compiles on API 23 jar; BiometricPrompt would need a newer android.jar). Next: web side (menu, attendance page).
+- 2026-12-12 19:50 (session 3, step 2): web side. `www/attendance.js` (new) + menu in `www/index.html`: three-line button top-right opens a drawer (عروض الأسعار / الحضور والانصراف); back button closes drawer or returns to quotes (`window.__back`). Attendance screen: today card (time pickers for check-in and check-out, two buttons), month picker + 5 stats (hours, present days, absent days, late count, total lateness) + day table (✕ deletes a day), "تصدير PDF للشهر" (canvas to PDF, one A4 page), settings (name, official in/out, radius m, grace min, days off [default Friday], "ده مكان الشغل" button). Check-in/out = `auth` then `location`; rejected if mock location or farther than radius. Data in localStorage `att` (`logs[YYYY-MM-DD]={in,out,inAt,inDist,...}`, `start` = first log date so earlier days are not counted absent; today is never counted absent). Reminders: two daily alarms (official in/out minus 5 min) pushed with `alarms`; days off respected. Tests: `python3 tests/test_attendance.py` (fake Android bridge; all pass) and `tests/test_pdf.py`.
+- Built `releases/Questra_v8-debug-signed.apk` (same debug key: installs over v7). Not tried on a real phone: face check screen, GPS accuracy indoors, notification permission on Android 13+, exact alarms, save/share of the monthly PDF.
+- Ideas not done: edit a day's times by hand, overtime/early-leave stats, per-week table like his xlsx (weeks Sat to Fri, hourly rate 2000/26/8), Excel export, real BiometricPrompt (needs newer android.jar; Actions runner has it under $ANDROID_HOME/platforms).

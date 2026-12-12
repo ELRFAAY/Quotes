@@ -6,8 +6,14 @@ label{display:block;margin:8px 0 4px;font-size:14px}.item{background:#fff;border
 .row{display:flex;gap:8px;margin-top:8px;align-items:center}.row>*{flex:1;min-width:0}.del{flex:0 0 48px;color:#b00020}
 button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;font-weight:bold}
 .imp{background:#fff;border:1px dashed #9db0c3;border-radius:10px;padding:10px;margin:12px 0}#impmsg{margin-top:8px;font-size:14px}#total{font-size:19px;font-weight:bold;margin:14px 0}summary{padding:8px 0}input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;padding:0}.opt{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:12px 0}.chk{display:flex;gap:10px;align-items:center;font-size:16px;margin:10px 0 4px}.item select{font:inherit;font-size:16px;border-radius:8px;border:1px solid #c3ccd6;padding:10px;width:100%;background:#fff;color:inherit}.opt select{font:inherit;font-size:16px;border-radius:8px;border:1px solid #c3ccd6;padding:10px;width:100%;background:#fff;color:inherit}
+#bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:#0b5cad;color:#fff;margin:-14px -14px 14px;padding:8px 14px}#bar button{width:auto;background:transparent;border:0;color:#fff;font-size:26px;padding:2px 8px}#mtitle{font-size:18px;font-weight:bold}
+#drawer{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.45)}#drawer .pane{background:#fff;width:75%;max-width:300px;height:100%;padding:14px;margin-inline-start:0}#drawer .pane button{margin:8px 0;text-align:start}
+#attendance .card{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:10px 0}#astats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#astats div{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:8px;text-align:center;font-size:13px}#astats b{display:block;font-size:20px}
+#atable{width:100%;border-collapse:collapse;font-size:13px;background:#fff}#atable td,#atable th{border:1px solid #dde3ea;padding:5px;text-align:center}#atable tr.ab td{color:#b00020}#atable .x{width:auto;padding:0 6px;border:0;color:#b00020;background:transparent}#amsg{min-height:22px;margin:8px 0;font-weight:bold}.days label{display:inline-block;margin:4px 8px}.days input{width:auto}
 </style></head><body>
-<h1>كويسترا</h1>
+<div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span></div>
+<div id="drawer" hidden><div class="pane"><b>كويسترا</b><button id="dq">عروض الأسعار</button><button id="da">الحضور والانصراف</button><button id="dback">إغلاق</button></div></div>
+<div id="quotes">
 <label>اسم العميل</label><input id="client">
 <label>التاريخ</label><input id="date" dir="ltr">
 <div id="items"></div>
@@ -24,4 +30,21 @@ button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;
 <button class="main" id="un">حفظ United (PDF)</button>
 <button class="main" id="at">حفظ عالم التبريد (PDF)</button>
 <button id="clear" style="margin-top:18px">عرض سعر جديد (مسح)</button>
-<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="app.js"></script></body></html>
+</div>
+<div id="attendance" hidden>
+<div class="card"><div id="atoday"></div>
+<div class="row"><div><label>وقت الحضور</label><input type="time" id="atin"></div><div><label>وقت الانصراف</label><input type="time" id="atout"></div></div>
+<div class="row"><button class="main" id="adoin">تسجيل حضور</button><button class="main" id="adoout">تسجيل انصراف</button></div>
+<div id="amsg"></div></div>
+<div class="card"><label>الشهر</label><input type="month" id="amonth"><div id="astats" style="margin-top:10px"></div></div>
+<table id="atable"><thead><tr><th>يوم</th><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>تأخير</th><th></th></tr></thead><tbody id="arows"></tbody></table>
+<button class="main" id="apdf">تصدير PDF للشهر</button>
+<details class="card"><summary>الإعدادات</summary>
+<label>اسم الموظف</label><input id="aname">
+<div class="row"><div><label>الحضور الرسمي</label><input type="time" id="ain"></div><div><label>الانصراف الرسمي</label><input type="time" id="aout"></div></div>
+<div class="row"><div><label>نطاق مكان الشغل (متر)</label><input id="arad" inputmode="numeric"></div><div><label>سماحية التأخير (دقيقة)</label><input id="agrace" inputmode="numeric"></div></div>
+<label>أيام الإجازة</label><div class="days"><label><input type="checkbox" class="aoff" value="5"> الجمعة</label><label><input type="checkbox" class="aoff" value="6"> السبت</label><label><input type="checkbox" class="aoff" value="0"> الأحد</label><label><input type="checkbox" class="aoff" value="1"> الإثنين</label><label><input type="checkbox" class="aoff" value="2"> الثلاثاء</label><label><input type="checkbox" class="aoff" value="3"> الأربعاء</label><label><input type="checkbox" class="aoff" value="4"> الخميس</label></div>
+<div id="ahome" style="margin:10px 0"></div><button id="ahomebtn">ده مكان الشغل (وأنا واقف فيه)</button>
+<p style="font-size:13px">التنبيه بيجيلك قبل ميعاد الحضور والانصراف بـ5 دقايق.</p></details>
+</div>
+<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="app.js"></script><script src="attendance.js"></script></body></html>
