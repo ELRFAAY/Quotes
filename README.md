@@ -11,3 +11,6 @@ New in 1.1: import items from PDF / Word (.docx) / Excel (.xlsx/.xls/.csv). Extr
 - `android/` native side (apktool/smali, incl. the file chooser in `MainActivity$4`)
 - `build.sh` builds the APK (debug key by default, or pass keystore, alias, storepass, keypass)
 - `releases/` built APKs. Signing key is NOT in the repo.
+
+## iPhone
+`releases/Questra_v9-ios-unsigned.ipa` (or Releases > "Latest build" > Questra-ios.ipa) is unsigned: install it with Sideloadly or AltStore using your Apple ID (re-sign every 7 days with a free account).

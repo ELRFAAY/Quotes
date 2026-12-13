@@ -1,5 +1,5 @@
 name: Build iOS IPA
-# Builds an unsigned .ipa on a macOS runner. Download: Actions > latest run > Artifacts > Questra-ios-ipa.
+# Builds an unsigned .ipa on a macOS runner. Download: repo > Releases > "Latest build" (Questra-ios.ipa).
 # The file is signed on the iPhone side by Sideloadly / AltStore (free Apple ID, valid 7 days).
 on:
   push:
