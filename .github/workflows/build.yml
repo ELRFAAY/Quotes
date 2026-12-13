@@ -22,6 +22,12 @@ jobs:
           cp build-ios/Questra.ipa Questra-ios.ipa
           gh release create latest --title "Latest build" --notes "Newest Questra-android.apk (Android) and Questra-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
           gh release upload latest Questra-ios.ipa --clobber
+      - name: Single-file version for iPhone (no signing needed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/bundle_single.py Questra-ios.html
+          gh release upload latest Questra-ios.html --clobber
   android:
     name: كويسترا Android
     runs-on: ubuntu-latest
