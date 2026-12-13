@@ -13,6 +13,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     private var locTimer: Timer?
 
     private let bridgeJS = """
+    window.IOS = true;
     window.Android = {
       save: function (n, b) { window.webkit.messageHandlers.native.postMessage({ t: 'save', name: n, b64: b }); },
       call: function (i, n, a) { window.webkit.messageHandlers.native.postMessage({ t: 'call', id: i, name: n, arg: String(a || '') }); }
@@ -21,7 +22,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.949, green: 0.957, blue: 0.969, alpha: 1)
+        view.backgroundColor = UIColor { t in
+            t.userInterfaceStyle == .dark ? UIColor(red: 0.067, green: 0.086, blue: 0.110, alpha: 1)
+                                          : UIColor(red: 0.949, green: 0.957, blue: 0.969, alpha: 1)
+        }
 
         let cfg = WKWebViewConfiguration()
         let ucc = WKUserContentController()

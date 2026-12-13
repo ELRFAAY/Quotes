@@ -28,10 +28,11 @@ import org.json.JSONObject;
 
 /** WebView shell. The page talks to it through window.Android (save, call). */
 public class MainActivity extends Activity {
-    static final int REQ_SAVE = 1, REQ_FILE = 2, REQ_AUTH = 3, REQ_PERM = 4;
+    static final int REQ_SAVE = 1, REQ_FILE = 2, REQ_AUTH = 3, REQ_PERM = 4, REQ_CAM = 6;
     private WebView web;
     private byte[] pending;
     private ValueCallback<Uri[]> filecb;
+    private Uri camUri;
     private int authId = -1;
     private int locId = -1;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -45,6 +46,7 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (filecb != null) filecb.onReceiveValue(null);
                 filecb = cb;
+                if (p.isCaptureEnabled() && wantsImage(p.getAcceptTypes()) && startCamera()) return true;
                 try { startActivityForResult(p.createIntent(), REQ_FILE); }
                 catch (Exception e) { filecb = null; cb.onReceiveValue(null); return false; }
                 return true;
@@ -54,6 +56,28 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
         AlarmReceiver.rescheduleAll(this);
+    }
+
+    private static boolean wantsImage(String[] types) {
+        if (types == null) return false;
+        for (String t : types) if (t != null && t.startsWith("image")) return true;
+        return false;
+    }
+
+    /** Takes a photo with the system camera; the picture is written through PhotoProvider. */
+    private boolean startCamera() {
+        try {
+            java.io.File dir = new java.io.File(getCacheDir(), "cam");
+            dir.mkdirs();
+            String name = "p" + System.currentTimeMillis() + ".jpg";
+            camUri = Uri.parse("content://" + PhotoProvider.AUTH + "/" + name);
+            Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, camUri);
+            i.setClipData(android.content.ClipData.newRawUri("", camUri));
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(i, REQ_CAM);
+            return true;
+        } catch (Exception e) { camUri = null; return false; }
     }
 
     @Override public void onBackPressed() {
@@ -178,6 +202,11 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int req, int res, Intent data) {
         if (req == REQ_FILE) {
             if (filecb != null) { filecb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); filecb = null; }
+        } else if (req == REQ_CAM) {
+            if (filecb != null) {
+                filecb.onReceiveValue(res == RESULT_OK && camUri != null ? new Uri[]{camUri} : null);
+                filecb = null;
+            }
         } else if (req == REQ_AUTH) {
             int id = authId; authId = -1;
             if (id >= 0) reply(id, res == RESULT_OK ? "{\"ok\":true}" : err("التحقق اتلغى"));
