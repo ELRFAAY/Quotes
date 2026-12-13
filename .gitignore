@@ -7,3 +7,4 @@ android/assets/
 *.idsig
 android/build/
 build/
+build-ios/

@@ -1,0 +1,20 @@
+name: Build iOS IPA
+# Builds an unsigned .ipa on a macOS runner. Download: Actions > latest run > Artifacts > Questra-ios-ipa.
+# The file is signed on the iPhone side by Sideloadly / AltStore (free Apple ID, valid 7 days).
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'www/**', '.github/workflows/build-ios.yml']
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: ./ios/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Questra-ios-ipa
+          path: build-ios/Questra.ipa
+          if-no-files-found: error
