@@ -1,10 +1,12 @@
 name: Build APK
 # Builds the Android app with ./build.sh (javac + dalvik-exchange + aapt, debug signing) and publishes it as a downloadable artifact.
-# Where to download: GitHub > Actions > the latest run > "Artifacts" > Questra-apk.
+# Download: repo > Releases > "Latest build" (Actions artifacts hit the storage quota).
 on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -21,8 +23,10 @@ jobs:
           chmod +x build.sh
           ./build.sh
           ls -l out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Questra-apk
-          path: out/*.apk
-          if-no-files-found: error
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp out/*.apk Questra-android.apk
+          gh release create latest --title "Latest build" --notes "Newest APK (Android) and IPA (iPhone) built from main. Each file is replaced by its own workflow." --target "$GITHUB_SHA" 2>/dev/null || true
+          gh release upload latest Questra-android.apk --clobber

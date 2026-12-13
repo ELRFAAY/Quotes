@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths: ['ios/**', 'www/**', '.github/workflows/build-ios.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   ipa:
     runs-on: macos-latest
@@ -13,8 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build
         run: ./ios/build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Questra-ios-ipa
-          path: build-ios/Questra.ipa
-          if-no-files-found: error
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp build-ios/Questra.ipa Questra-ios.ipa
+          gh release create latest --title "Latest build" --notes "Newest APK (Android) and IPA (iPhone) built from main. Each file is replaced by its own workflow." --target "$GITHUB_SHA" 2>/dev/null || true
+          gh release upload latest Questra-ios.ipa --clobber
