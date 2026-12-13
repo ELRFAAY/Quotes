@@ -19,7 +19,8 @@ with sync_playwright() as p:
     check(not g.is_visible('#dinv'),'inventory hidden in menu')
     g.fill('#client','عميل الاختبار'); g.click('#pd summary'); g.fill('#paste','كابل نحاس | 10 | 150'); g.click('#addPaste')
     g.click('#sbtn'); g.fill('#sq','كابل'); check('كابل' in g.inner_text('#sres'),'search finds quote item')
-    g.fill('#sq','حضور'); check('الحضور والانصراف' in g.inner_text('#sres'),'search finds section')
+    g.fill('#sq','حضور'); check('مفيش نتايج' in g.inner_text('#sres'),'search hides attendance while locked')
+    g.fill('#sq','نسخه احتياطيه'); check('النسخة الاحتياطية' in g.inner_text('#sres'),'search finds section')
     g.fill('#sq','دارك مود'); check('المظهر' in g.inner_text('#sres'),'search finds dark mode (arabic normalisation)')
     g.fill('#sq','zzzz'); check('مفيش نتايج' in g.inner_text('#sres'),'no results message')
     g.fill('#sq','531300'); g.wait_for_timeout(150)
@@ -67,6 +68,9 @@ with sync_playwright() as p:
     g2.select_option('#theme','light') if g2.is_visible('#theme') else None
     # iOS: no search, no inventory
     g3=b.new_page(); g3.add_init_script("window.IOS=true;"+FAKE); g3.goto(URL); g3.evaluate('localStorage.clear()'); g3.reload()
-    check(not g3.is_visible('#sbtn'),'iOS: search button hidden')
+    check(g3.is_visible('#sbtn'),'iOS: search button visible (password gate)')
+    g3.click('#menu'); check(not g3.is_visible('#da'),'iOS: attendance hidden until password'); g3.click('#dback')
+    g3.click('#sbtn'); g3.fill('#sq','531300'); g3.wait_for_timeout(150)
+    check(g3.is_visible('#attendance'),'iOS: password opens attendance'); g3.click('#menu'); check(not g3.is_visible('#dinv'),'iOS: no inventory entry'); g3.click('#dlock'); check(g3.is_visible('#quotes'),'lock returns to quotes')
     print('errors',errs); check(not errs,'no page errors'); b.close()
 print(OUT); print('FAILED' if fails else 'ALL OK',fails)

@@ -36,17 +36,17 @@ var SEARCH=(function(){
   ];
   var DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   function read(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-  function run(q){
+  function run(q,priv){
     var toks=norm(q).split(/\s+/).filter(Boolean),out=[];
     if(!toks.length)return out;
     function hit(text){var n=norm(text);return toks.every(function(t){return n.indexOf(t)>=0})}
-    FEATURES.forEach(function(f){if(hit(f[0]+' '+f[1]))out.push({title:f[0],sub:'قسم في البرنامج',go:f[2]})});
+    FEATURES.forEach(function(f){if((priv||f[2]!=='attendance')&&hit(f[0]+' '+f[1]))out.push({title:f[0],sub:'قسم في البرنامج',go:f[2]})});
     var d=read('draft');
     if(d){
       if(d.c&&hit(d.c))out.push({title:'عميل العرض الحالي: '+d.c,sub:'عروض الأسعار',go:'quotes'});
       (d.i||[]).forEach(function(r){if(r&&hit(r.join(' ')))out.push({title:'بند في العرض الحالي: '+(r[0]||'')+(r[1]?' × '+r[1]:'')+(r[2]?' بسعر '+r[2]:''),sub:'عروض الأسعار',go:'quotes'})});
     }
-    var a=read('att');
+    var a=priv?read('att'):null;
     if(a){
       if(a.name&&hit(a.name))out.push({title:'اسم الموظف: '+a.name,sub:'الحضور والانصراف',go:'attendance'});
       Object.keys(a.logs||{}).sort().reverse().forEach(function(k){

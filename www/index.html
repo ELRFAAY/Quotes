@@ -23,7 +23,7 @@ html[data-theme=dark] #atable tr.ab td,html[data-theme=dark] .del,html[data-them
 html[data-theme=dark] .imp{border-color:#4a5b6c}
 </style></head><body>
 <div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span><button id="sbtn" aria-label="بحث" hidden>&#128269;</button></div>
-<div id="drawer" hidden><div class="pane"><b>كويسترا</b><div id="duser" style="font-size:14px;margin:4px 0"></div><button id="dq">عروض الأسعار</button><button id="da">الحضور والانصراف</button><button id="dm">حسابي والنسخ الاحتياطي</button><button id="dinv" hidden>البنود / الجرد</button><button id="dback">إغلاق</button></div></div>
+<div id="drawer" hidden><div class="pane"><b>كويسترا</b><div id="duser" style="font-size:14px;margin:4px 0"></div><button id="dq">عروض الأسعار</button><button id="da" hidden>الحضور والانصراف</button><button id="dm">حسابي والنسخ الاحتياطي</button><button id="dinv" hidden>البنود / الجرد</button><button id="dlock" class="dng" hidden>قفل (إخفاء المخفي)</button><button id="dback">إغلاق</button></div></div>
 <div id="quotes">
 <label>اسم العميل</label><input id="client">
 <label>التاريخ</label><input id="date" dir="ltr">
@@ -46,7 +46,7 @@ html[data-theme=dark] .imp{border-color:#4a5b6c}
 <div class="card"><label>اسم المستخدم</label><input id="uname"><button class="main" id="usave">حفظ الاسم</button><div id="umsg" style="margin-top:8px;font-weight:bold"></div></div>
 <div class="card"><label for="theme">المظهر</label><select id="theme"><option value="auto">تلقائي (زي الموبايل)</option><option value="light">فاتح</option><option value="dark">داكن</option></select></div>
 <div class="card"><b>النسخة الاحتياطية</b>
-<p style="font-size:13px">بتحفظ كل بياناتك في ملف: الاسم، تسجيلات الحضور، مكان الشغل، الإعدادات، آخر عرض سعر، والوحدات. لو غيّرت الموبايل: احفظ نسخة هنا، ابعت الملف لنفسك (واتساب مثلًا)، وعلى الموبايل الجديد دوس "استرجاع نسخة".</p>
+<p style="font-size:13px">بتحفظ كل بياناتك وإعداداتك في ملف، زي آخر عرض سعر والوحدات. لو غيّرت الموبايل: احفظ نسخة هنا، ابعت الملف لنفسك (واتساب مثلًا)، وعلى الموبايل الجديد دوس "استرجاع نسخة".</p>
 <button class="main" id="bsave">حفظ نسخة احتياطية</button>
 <label style="margin-top:14px">استرجاع نسخة (بيستبدل البيانات الحالية)</label><input type="file" id="bfile">
 <div id="bmsg" style="margin-top:8px;font-weight:bold"></div></div>

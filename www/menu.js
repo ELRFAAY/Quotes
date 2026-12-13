@@ -3,12 +3,16 @@
   var $=function(i){return document.getElementById(i)};
   var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي',search:'بحث',inventory:'البنود / الجرد'};
   var KEYS=['username','att','draft','opts','units','theme','invpw'];
-  var ANDROID_ONLY=!window.IOS;       /* search + inventory exist on Android only */
+  var ANDROID_ONLY=!window.IOS;       /* inventory exists on Android only; search + the password gate are on both */
   var unlocked=false,invInited=false;
   function uname(){var u='';try{u=localStorage.getItem('username')||''}catch(e){}return u}
 
   /* ---- sections ---- */
+  /* attendance (+ its settings) and the inventory stay hidden until the secret password is typed in the search box */
+  function lockUi(){$('da').hidden=!unlocked;$('dinv').hidden=!(unlocked&&ANDROID_ONLY);$('dlock').hidden=!unlocked}
   function show(w){
+    if(w==='attendance'&&!unlocked)w='quotes';
+    if(w==='inventory'&&!(unlocked&&ANDROID_ONLY))w='quotes';
     Object.keys(T).forEach(function(k){$(k).hidden=k!==w});
     $('mtitle').textContent=T[w];$('drawer').hidden=true;window.scrollTo(0,0);
     if(w==='account')$('uname').value=uname();
@@ -44,7 +48,7 @@
     var n=$('uname').value.trim();
     if(!n){$('umsg').style.color='#b00020';$('umsg').textContent='اكتب الاسم الأول';return}
     try{localStorage.setItem('username',n)}catch(e){}
-    ATT.setName(n);who();$('umsg').style.color='#0a8a3a';$('umsg').textContent='اتحفظ الاسم، وبقى اسم الموظف في الحضور والتقرير';
+    ATT.setName(n);who();$('umsg').style.color='#0a8a3a';$('umsg').textContent='اتحفظ الاسم، وبقى هو الاسم الافتراضي';
   };
 
   /* ---- account: backup / restore (inventory with photos included when it exists) ---- */
@@ -66,7 +70,7 @@
       var o=null;try{o=JSON.parse(r.result)}catch(e){}
       if(!o||o.app!=='questra'||!o.data){bmsg('الملف ده مش نسخة احتياطية من كويسترا',true);inp.value='';return}
       var logs=0;try{logs=Object.keys(JSON.parse(o.data.att||'{}').logs||{}).length}catch(e){}
-      if(!confirm('هتستبدل بيانات الموبايل ده بنسخة '+(o.at?o.at.slice(0,10):'')+' ('+logs+' يوم حضور'+(Array.isArray(o.inv)&&o.inv.length&&ANDROID_ONLY?'، '+o.inv.length+' بند جرد':'')+'). تكمل؟')){inp.value='';return}
+      if(!confirm('هتستبدل بيانات الموبايل ده بنسخة '+(o.at?o.at.slice(0,10):'')+' ('+logs+' يوم'+(Array.isArray(o.inv)&&o.inv.length&&ANDROID_ONLY?'، '+o.inv.length+' بند جرد':'')+'). تكمل؟')){inp.value='';return}
       KEYS.forEach(function(k){try{localStorage.removeItem(k);if(typeof o.data[k]==='string')localStorage.setItem(k,o.data[k])}catch(e){}});
       try{localStorage.setItem('section','account')}catch(e){}
       (ANDROID_ONLY&&Array.isArray(o.inv)?INV.importAll(o.inv):Promise.resolve()).catch(function(){}).then(function(){location.reload()});
@@ -77,24 +81,26 @@
 
   /* ---- search (Android only) ---- */
   function unlock(){
-    unlocked=true;$('dinv').hidden=false;$('sq').value='';$('sres').innerHTML='';show('inventory');
+    unlocked=true;lockUi();$('sq').value='';$('sres').innerHTML='';show(ANDROID_ONLY?'inventory':'attendance');
   }
-  if(ANDROID_ONLY){
+  function lock(){unlocked=false;lockUi();show('quotes')}
+  $('dlock').onclick=lock;
+  {
     $('sbtn').hidden=false;
     $('sbtn').onclick=function(){show('search')};
     $('sq').oninput=function(){
       var q=this.value;
       if(SEARCH.isSecret(q)){unlock();return}
-      var res=SEARCH.run(q),h='';
+      var res=SEARCH.run(q,unlocked),h='';
       res.slice(0,40).forEach(function(r,i){h+='<button class="res" data-i="'+i+'"><b></b><small></small></button>'});
       $('sres').innerHTML=q.trim()&&!res.length?'<p>مفيش نتايج</p>':h;
       [].forEach.call($('sres').querySelectorAll('.res'),function(b,i){b.querySelector('b').textContent=res[i].title;b.querySelector('small').textContent=res[i].sub;b.onclick=function(){show(res[i].go)}});
     };
     $('sq').onkeydown=function(e){if(e.key==='Enter'&&SEARCH.isSecret(this.value))unlock()};
-    $('ilock').onclick=function(){unlocked=false;$('dinv').hidden=true;show('quotes')};
+    $('ilock').onclick=lock;
   }
 
-  who();ATT.init(); /* always: re-creates the reminders after a restore or a new phone */
+  lockUi();who();ATT.init(); /* always: re-creates the reminders after a restore or a new phone */
   var s=null;try{s=localStorage.getItem('section')}catch(e){}
   show(s==='attendance'||s==='account'?s:'quotes');
 })();
