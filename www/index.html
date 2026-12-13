@@ -11,19 +11,19 @@ button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;
 #attendance select{font:inherit;font-size:16px;border-radius:8px;border:1px solid #c3ccd6;padding:10px;width:100%;background:#fff;color:inherit}.card{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:10px 0}#astats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#astats div{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:8px;text-align:center;font-size:13px}#astats b{display:block;font-size:20px}
 #atable{width:100%;border-collapse:collapse;font-size:13px;background:#fff}#atable td,#atable th{border:1px solid #dde3ea;padding:5px;text-align:center}#atable tr.ab td{color:#b00020}#atable .x{width:auto;padding:0 6px;border:0;color:#b00020;background:transparent}#amsg{min-height:22px;margin:8px 0;font-weight:bold}.days label{display:inline-block;margin:4px 8px}.days input{width:auto}
 .card{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:10px 0}button.dng{color:#b00020}
-#sbtn{margin-inline-start:auto}.res{display:block;width:100%;text-align:start;margin:6px 0;background:#fff}.res small{display:block;opacity:.7}
+#bar button svg{display:block}.res{display:block;width:100%;text-align:start;margin:6px 0;background:#fff}.res small{display:block;opacity:.7}
 #isum{font-weight:bold;margin:8px 0}.inv .ihead{display:flex;gap:10px;align-items:flex-start}.inv img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:0 0 96px}.noimg{width:96px;height:96px;flex:0 0 96px;border:1px dashed #9db0c3;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.7}.itxt div{font-size:14px;margin-top:2px}.mdl{border-top:1px solid #dde3ea;margin-top:8px;padding-top:6px;font-size:14px}.mdl div{white-space:pre-wrap;opacity:.85}#iprev{max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;display:block}.mrow{background:transparent}
 html[data-theme=dark]{color-scheme:dark}
 html[data-theme=dark] body{background:#11161c;color:#e6ebf0}
-html[data-theme=dark] input,html[data-theme=dark] textarea,html[data-theme=dark] select,html[data-theme=dark] button:not(.main):not(#menu):not(#sbtn){background:#232d38;color:#e6ebf0;border-color:#3a4958}
+html[data-theme=dark] input,html[data-theme=dark] textarea,html[data-theme=dark] select,html[data-theme=dark] button:not(.main):not(#menu):not(#sbtn):not(#tbtn){background:#232d38;color:#e6ebf0;border-color:#3a4958}
 html[data-theme=dark] .item,html[data-theme=dark] .imp,html[data-theme=dark] .opt,html[data-theme=dark] .card,html[data-theme=dark] #attendance .card,html[data-theme=dark] #astats div,html[data-theme=dark] #atable,html[data-theme=dark] #drawer .pane,html[data-theme=dark] .res{background:#1b232c;border-color:#2e3a47;color:#e6ebf0}
 html[data-theme=dark] #atable td,html[data-theme=dark] #atable th,html[data-theme=dark] .mdl{border-color:#2e3a47}
 html[data-theme=dark] #bar{background:#0a4a8c}html[data-theme=dark] button.main{background:#1769c2}
 html[data-theme=dark] #atable tr.ab td,html[data-theme=dark] .del,html[data-theme=dark] button.dng,html[data-theme=dark] #atable .x{color:#ff7a8a}
 html[data-theme=dark] .imp{border-color:#4a5b6c}
 </style></head><body>
-<div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span><button id="sbtn" aria-label="بحث" hidden>&#128269;</button></div>
-<div id="drawer" hidden><div class="pane"><b>كويسترا</b><div id="duser" style="font-size:14px;margin:4px 0"></div><button id="dq">عروض الأسعار</button><button id="da" hidden>الحضور والانصراف</button><button id="dm">حسابي والنسخ الاحتياطي</button><button id="dinv" hidden>البنود / الجرد</button><button id="dlock" class="dng" hidden>قفل (إخفاء المخفي)</button><button id="dback">إغلاق</button></div></div>
+<div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span><button id="tbtn" aria-label="المظهر" style="margin-inline-start:auto"></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+<div id="drawer" hidden><div class="pane"><b>كويسترا</b><div id="duser" style="font-size:14px;margin:4px 0"></div><button id="dq">عروض الأسعار</button><button id="da">الحضور والانصراف</button><button id="dm">حسابي والنسخ الاحتياطي</button><button id="dinv" hidden>البنود / الجرد</button><button id="dlock" class="dng" hidden>قفل الخانات المخفية</button><button id="dback">إغلاق</button></div></div>
 <div id="quotes">
 <label>اسم العميل</label><input id="client">
 <label>التاريخ</label><input id="date" dir="ltr">
@@ -46,7 +46,7 @@ html[data-theme=dark] .imp{border-color:#4a5b6c}
 <div class="card"><label>اسم المستخدم</label><input id="uname"><button class="main" id="usave">حفظ الاسم</button><div id="umsg" style="margin-top:8px;font-weight:bold"></div></div>
 <div class="card"><label for="theme">المظهر</label><select id="theme"><option value="auto">تلقائي (زي الموبايل)</option><option value="light">فاتح</option><option value="dark">داكن</option></select></div>
 <div class="card"><b>النسخة الاحتياطية</b>
-<p style="font-size:13px">بتحفظ كل بياناتك وإعداداتك في ملف، زي آخر عرض سعر والوحدات. لو غيّرت الموبايل: احفظ نسخة هنا، ابعت الملف لنفسك (واتساب مثلًا)، وعلى الموبايل الجديد دوس "استرجاع نسخة".</p>
+<p style="font-size:13px">بتحفظ كل بياناتك في ملف: الاسم، تسجيلات الحضور، مكان الشغل، الإعدادات، آخر عرض سعر، والوحدات. لو غيّرت الموبايل: احفظ نسخة هنا، ابعت الملف لنفسك (واتساب مثلًا)، وعلى الموبايل الجديد دوس "استرجاع نسخة".</p>
 <button class="main" id="bsave">حفظ نسخة احتياطية</button>
 <label style="margin-top:14px">استرجاع نسخة (بيستبدل البيانات الحالية)</label><input type="file" id="bfile">
 <div id="bmsg" style="margin-top:8px;font-weight:bold"></div></div>
@@ -85,7 +85,7 @@ html[data-theme=dark] .imp{border-color:#4a5b6c}
 <details class="card"><summary>الإعدادات</summary>
 <label>اسم الموظف</label><input id="aname">
 <div class="row"><div><label>الحضور الرسمي</label><input type="time" id="ain"></div><div><label>الانصراف الرسمي</label><input type="time" id="aout"></div></div>
-<div class="row"><div><label>نطاق مكان الشغل (متر)</label><input id="arad" inputmode="numeric"></div><div><label>سماحية التأخير (دقيقة)</label><input id="agrace" inputmode="numeric"></div></div>
+<div class="row" id="apriv" hidden><div><label>نطاق مكان الشغل (متر)</label><input id="arad" inputmode="numeric"></div><div><label>سماحية التأخير (دقيقة)</label><input id="agrace" inputmode="numeric"></div></div>
 <label>أيام الإجازة</label><div class="days"><label><input type="checkbox" class="aoff" value="5"> الجمعة</label><label><input type="checkbox" class="aoff" value="6"> السبت</label><label><input type="checkbox" class="aoff" value="0"> الأحد</label><label><input type="checkbox" class="aoff" value="1"> الإثنين</label><label><input type="checkbox" class="aoff" value="2"> الثلاثاء</label><label><input type="checkbox" class="aoff" value="3"> الأربعاء</label><label><input type="checkbox" class="aoff" value="4"> الخميس</label></div>
 <div id="ahome" style="margin:10px 0"></div><button id="ahomebtn">ده مكان الشغل (وأنا واقف فيه)</button>
 <p style="font-size:13px">التنبيه بيجيلك قبل ميعاد الحضور والانصراف بـ5 دقايق.</p></details>
