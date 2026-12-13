@@ -23,7 +23,7 @@ with sync_playwright() as p:
     check(o['app']=='questra' and 'att' in o['data'] and 'units' in o['data'] and 'username' in o['data'],'backup file has all data')
     g.close()
     g2=b.new_page(); g2.on('pageerror',lambda e:errs.append(str(e))); g2.on('dialog',lambda d:d.accept()); g2.add_init_script(FAKE); g2.goto(URL); g2.evaluate('localStorage.clear()'); g2.reload()
-    g2.click('#menu'); g2.click('#dm'); g2.set_input_files('#bfile',str(f)); g2.wait_for_timeout(800)
+    g2.click('#menu'); g2.click('#dm'); g2.set_input_files('#bfile',str(f)); g2.wait_for_function('localStorage.getItem("att")',timeout=10000); g2.wait_for_timeout(800)
     check(g2.is_visible('#account'),'back on account after restore')
     a=json.loads(g2.evaluate('localStorage.att')); check(a['logs']['2026-12-01']['in']=='09:00' and a['home']['lat']==30.04 and a['name']=='أحمد','attendance data restored')
     check(g2.evaluate('localStorage.username')=='أحمد' and 'متر' in g2.evaluate('localStorage.units'),'username + units restored')
