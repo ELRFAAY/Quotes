@@ -26,7 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 tools/bundle_single.py Questra-ios.html
+          python3 scripts/bundle_single.py Questra-ios.html
           gh release upload latest Questra-ios.html --clobber
   android:
     name: كويسترا Android
