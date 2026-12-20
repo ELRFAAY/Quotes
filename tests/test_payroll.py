@@ -14,20 +14,20 @@ with sync_playwright() as p:
     g.add_init_script(FAKE); g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
     # menu: tap outside closes it
     g.click('#menu'); check(g.is_visible('#drawer'),'drawer opens')
-    g.mouse.click(12,400); check(not g.is_visible('#drawer'),'tap outside the menu closes it')
+    g.mouse.click(12,400); g.wait_for_timeout(350); check(not g.is_visible('#drawer'),'tap outside the menu closes it')
     g.click('#menu'); g.click('#pbtn',force=True) if False else None; g.click('#dback')
     # profile
     g.click('#pbtn'); check(g.is_visible('#profile'),'avatar button opens the profile')
     g.fill('#pname','أحمد'); g.fill('#pjob','فني'); g.select_option('#ptype','monthly'); g.fill('#psalary','5000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))")
     check(g.evaluate('localStorage.username')=='أحمد','primary name synced to username')
     check('5,000' in g.inner_text('#psum'),'summary shows salary')
-    g.click('#paddp'); g.fill('#pname','الأخ'); g.select_option('#ptype','weekly'); g.fill('#psalary','1200'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))")
-    check(len(json.loads(g.evaluate('localStorage.persons')))==2,'second person saved')
+    g.select_option('#ptype','weekly'); g.fill('#psalary','1200'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))")
+    check(len(json.loads(g.evaluate('localStorage.persons')))==1,'one person only')
     # photo
     from PIL import Image
     im=Image.new('RGB',(600,400),(200,50,50)); f=OUT/'ph.jpg'; im.save(f)
     g.set_input_files('#pfile',str(f)); g.wait_for_timeout(500)
-    ph=json.loads(g.evaluate('localStorage.persons'))[1]['photo']; check(ph.startswith('data:image/jpeg') and len(ph)<40000,'photo stored small (%d chars)'%len(ph))
+    ph=json.loads(g.evaluate('localStorage.persons'))[0]['photo']; check(ph.startswith('data:image/jpeg') and len(ph)<40000,'photo stored small (%d chars)'%len(ph))
     # theme palette
     g.click('.pal[data-pal=green]'); check(g.evaluate('document.documentElement.dataset.pal')=='green' and g.evaluate('localStorage.pal')=='green','palette applied + saved')
     g.select_option('#theme','dark'); g.evaluate("document.querySelector('#theme').dispatchEvent(new Event('change'))"); check(g.evaluate('document.documentElement.dataset.theme')=='dark','dark mode')
@@ -52,8 +52,8 @@ with sync_playwright() as p:
     for k in ('xpdf','xdocx','xxlsx'): g.click('#'+k)
     saves=g.evaluate('window.__saves')[3:]
     for s in saves: (OUT/('adv'+pathlib.Path(s['name']).suffix)).write_bytes(base64.b64decode(s['b64']))
-    g.select_option('#rperson',json.loads(g.evaluate('localStorage.persons'))[0]['id']); g.wait_for_timeout(100)
-    check('أحمد' in g.inner_text('#rhead'),'switch person')
+    g.click('#menu'); g.click('#dgear'); g.select_option('#ptype','monthly'); g.fill('#psalary','5000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))"); g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(100)
+    check('أحمد' in g.inner_text('#rhead'),'monthly person')
     g.fill('#rdate','2026-12-01'); g.fill('#rmonth','2026-12'); g.fill('#ramt','5000'); g.click('#radd')
     g.select_option('#xkind','pay')
     for k in ('xpdf','xdocx','xxlsx'): g.click('#'+k)

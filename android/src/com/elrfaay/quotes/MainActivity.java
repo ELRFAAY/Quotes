@@ -118,6 +118,10 @@ public class MainActivity extends Activity {
 
     /* ---------- bridge ---------- */
     public class Bridge {
+        /** True when the phone is in dark mode (the WebView does not pass this to CSS by itself). */
+        @JavascriptInterface public boolean night() {
+            return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        }
         @JavascriptInterface public void save(final String name, final String data) {
             runOnUiThread(new Runnable() { public void run() {
                 pending = Base64.decode(data, Base64.DEFAULT);

@@ -19,3 +19,6 @@ New in 1.1: import items from PDF / Word (.docx) / Excel (.xlsx/.xls/.csv). Extr
 ## v3.1
 - Import items from a photo (offline OCR, Android only): pick an image, edit the grid (column roles, merge/delete rows and columns), add to the quote. See HANDOFF.md.
 - Attendance: at most 2 work places. New app icon (عالم التبريد logo).
+
+## v3.2
+- One person, salary split over weeks, eye (hide amounts), settings gear, snowflake instead of the app name, logo icon on black, clock buttons, animations, theme auto fix. See HANDOFF.md.

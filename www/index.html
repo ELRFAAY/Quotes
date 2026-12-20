@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><script>(function(){var t="auto";try{t=localStorage.getItem("theme")||"auto"}catch(e){}var d=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");var q=localStorage.getItem("pal");if(q)document.documentElement.setAttribute("data-pal",q)})()</script><title>كويسترا</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><script>(function(){var t="auto";try{t=localStorage.getItem("theme")||"auto"}catch(e){}var sd=false;try{sd=window.Android&&Android.night?!!Android.night():(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}var d=t==="dark"||(t==="auto"&&sd);document.documentElement.setAttribute("data-theme",d?"dark":"light");var q=localStorage.getItem("pal");if(q)document.documentElement.setAttribute("data-pal",q)})()</script><title>❄</title>
 <style>
 :root{--bg:#f2f4f7;--sf:#fff;--tx:#17202a;--bd:#dde3ea;--bd2:#c3ccd6;--dash:#9db0c3;--acc:#0b5cad;--dng:#b00020;--ok:#0a6b2f;--inb:#fff;--bar:var(--acc)}
 html[data-theme=dark]{color-scheme:dark;--bg:#11161c;--sf:#1b232c;--tx:#e6ebf0;--bd:#2e3a47;--bd2:#3a4958;--dash:#4a5b6c;--acc:#1769c2;--dng:#ff7a8a;--ok:#4ade80;--inb:#232d38;--bar:#0a4a8c}
@@ -30,9 +30,25 @@ html[data-pal=gray]{--acc:#455a64;--bg:#eff2f4}html[data-pal=gray][data-theme=da
 #rchart{display:flex;gap:4px;align-items:flex-end;height:120px;margin-top:10px;direction:rtl}#rchart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;text-align:center}#rchart i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
 .sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sgrid div{background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:13px}.sgrid b{display:block;font-size:18px}
 #drawer .pane .dhead{display:flex;gap:10px;align-items:center;margin-bottom:8px;cursor:pointer}
+
+/* motion + icons (light: opacity/transform only) */
+#drawer{transition:opacity .22s ease}#drawer .pane{transition:transform .26s ease}#drawer.pre,#drawer.out{opacity:0}#drawer.pre .pane,#drawer.out .pane{transform:translateX(30px)}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#quotes:not([hidden]),#attendance:not([hidden]),#payroll:not([hidden]),#profile:not([hidden]),#account:not([hidden]),#search:not([hidden]),#inventory:not([hidden]){animation:fi .25s ease}
+button{transition:transform .1s ease,opacity .15s ease,background-color .2s ease}button:active{transform:scale(.97)}
+.item,.card{animation:fi .22s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg.ic{width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dtop{display:flex;justify-content:flex-start;margin-bottom:4px}button.gear{width:44px;height:44px;padding:0;border-radius:50%;margin:0!important;text-align:center!important}button.gear svg.ic{margin:0;width:24px;height:24px}
+.dlogo{color:var(--acc)}.dlogo .snow{display:block}
+button.clk{padding:2px 6px;margin:0 6px;border-radius:8px;vertical-align:middle;background:transparent;border:1px solid var(--bd2)}button.clk svg.ic{margin:0;width:20px;height:20px}
+button.eye{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--bd2);background:transparent;margin-inline-start:auto}button.eye svg.ic{margin:0;width:22px;height:22px}
+.phead{display:flex;align-items:center;gap:10px}
+html[data-blur="1"] #rhead .kv b,html[data-blur="1"] #rlist .prow b,html[data-blur="1"] #rlist .kv b,html[data-blur="1"] #rstats .sgrid b,html[data-blur="1"] #rstats .kv b,html[data-blur="1"] #slist .prow b,html[data-blur="1"] #psum .kv b,html[data-blur="1"] #rchart span{filter:blur(7px);transition:filter .2s}
+html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 </style></head><body>
 <div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span><button id="pbtn" aria-label="الملف الشخصي"><span class="avatar" id="pav"></span></button><button id="tbtn" aria-label="المظهر"></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
-<div id="drawer" hidden><div class="pane"><div class="dhead" id="dhead"><span class="avatar" id="dav"></span><div><b>كويسترا</b><div id="duser" style="font-size:14px;margin:4px 0"></div></div></div><button id="dq">عروض الأسعار</button><button id="da">الحضور والانصراف</button><button id="dpay">الراتب</button><button id="dprof">الملف الشخصي والمظهر</button><button id="dm">حسابي والنسخ الاحتياطي</button><button id="dinv" hidden>البنود / الجرد</button><button id="dlock" class="dng" hidden>قفل الخانات المخفية</button><button id="dback">إغلاق</button></div></div>
+<div id="drawer" hidden><div class="pane"><div class="dtop"><button id="dgear" class="gear" aria-label="الإعدادات" data-ic="gear"></button></div><div class="dhead" id="dhead"><span class="avatar" id="dav"></span><div><span class="dlogo"><svg class="snow" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M3 10l3.5.5L7 7M21 14l-3.5-.5L17 17M3 14l3.5-.5L7 17M21 10l-3.5.5L17 7"/></svg></span><div id="duser" style="font-size:14px;margin:4px 0"></div></div></div><button id="dq" data-ic="doc">عروض الأسعار</button><button id="da" data-ic="clock">الحضور والانصراف</button><button id="dpay" data-ic="wallet">الراتب</button><button id="dm" data-ic="save">حسابي والنسخ الاحتياطي</button><button id="dinv" data-ic="box" hidden>البنود / الجرد</button><button id="dlock" class="dng" data-ic="lock" hidden>قفل الخانات المخفية</button><button id="dback" data-ic="x">إغلاق</button></div></div>
 <div id="quotes">
 <label>اسم العميل</label><input id="client">
 <label>التاريخ</label><input id="date" dir="ltr">
@@ -52,7 +68,7 @@ html[data-pal=gray]{--acc:#455a64;--bg:#eff2f4}html[data-pal=gray][data-theme=da
 <button id="clear" style="margin-top:18px">عرض سعر جديد (مسح)</button>
 </div>
 <div id="payroll" hidden>
-<div class="card"><div class="row"><select id="rperson"></select><select id="ryear"></select></div><div id="rhead" style="margin-top:8px"></div></div>
+<div class="card"><div class="row"><select id="rperson" hidden></select><select id="ryear"></select></div><div id="rhead" style="margin-top:8px"></div></div>
 <div class="card"><b>تسجيل قبض</b>
 <div class="row"><div><label>التاريخ</label><input type="date" id="rdate"></div><div><label>المبلغ</label><input id="ramt" inputmode="decimal" dir="ltr"></div></div>
 <div class="row"><div id="rper1"><label>عن شهر</label><input type="month" id="rmonth"></div><div id="rper2"><label>الأسبوع</label><select id="rweek"><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option><option value="4">الرابع</option><option value="5">الخامس</option></select></div></div>
@@ -68,14 +84,13 @@ html[data-pal=gray]{--acc:#455a64;--bg:#eff2f4}html[data-pal=gray][data-theme=da
 <div class="row"><button class="main" id="xpdf">PDF</button><button class="main" id="xdocx">Word</button><button class="main" id="xxlsx">Excel</button></div><div id="xmsg" style="min-height:22px;margin-top:6px"></div></div>
 </div>
 <div id="profile" hidden>
-<div class="card"><div id="pchips" class="chips"></div></div>
 <div class="card"><div class="phead"><div class="avatar big" id="pphoto"></div><div>
 <label class="btnlike">اختار صورة<input type="file" id="pfile" accept="image/*" hidden></label><label class="btnlike">صوّر<input type="file" id="pcam" accept="image/*" capture="user" hidden></label><button id="pphotodel" class="dng">مسح الصورة</button></div></div>
 <label>الاسم</label><input id="pname"><label>الوظيفة</label><input id="pjob"><label>التليفون</label><input id="pphone" inputmode="tel" dir="ltr">
-<label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option></select>
-<label>الراتب (في المرة الواحدة)</label><input id="psalary" inputmode="decimal" dir="ltr">
+<label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي (مبلغ ثابت كل أسبوع)</option><option value="split">شهري بيتقسم على أسابيع (المبلغ بيتغير)</option></select>
+<label>الراتب (الشهري أو الأسبوعي حسب الاختيار)</label><input id="psalary" inputmode="decimal" dir="ltr">
 <label>بداية الشغل</label><input type="date" id="pstart">
-<div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div><button id="pdel" class="dng">مسح الشخص ده</button></div>
+<div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div><button id="pdel" class="dng" hidden>مسح الشخص ده</button></div>
 <div class="card" id="psum"></div>
 <div class="card"><b>المظهر</b><label for="theme">الوضع</label><select id="theme"><option value="auto">تلقائي (زي الموبايل)</option><option value="light">فاتح</option><option value="dark">داكن</option></select><label>اللون</label><div class="pals" id="pals"></div></div>
 </div>
@@ -112,7 +127,7 @@ html[data-pal=gray]{--acc:#455a64;--bg:#eff2f4}html[data-pal=gray][data-theme=da
 </div>
 <div id="attendance" hidden>
 <div class="card"><div id="atoday"></div>
-<div class="row"><div><label>وقت الحضور</label><input type="time" id="atin"></div><div><label>وقت الانصراف</label><input type="time" id="atout"></div></div>
+<div class="row"><div><label>وقت الحضور <button type="button" class="clk" data-for="atin" aria-label="الوقت الحالي" data-ic="clock"></button></label><input type="time" id="atin"></div><div><label>وقت الانصراف <button type="button" class="clk" data-for="atout" aria-label="الوقت الحالي" data-ic="clock"></button></label><input type="time" id="atout"></div></div>
 <div id="aplwrap" hidden><label>أسجل فين؟</label><select id="aplace"></select></div>
 <div class="row"><button class="main" id="adoin">تسجيل حضور</button><button class="main" id="adoout">تسجيل انصراف</button></div>
 <div id="amsg"></div></div>
@@ -127,4 +142,4 @@ html[data-pal=gray]{--acc:#455a64;--bg:#eff2f4}html[data-pal=gray][data-theme=da
 <label>أماكن الشغل (الفروع)</label><div id="aplaces"></div><button id="aaddplace">+ مكان شغل جديد (وأنا واقف فيه)</button>
 <p style="font-size:13px">التنبيه بيجيلك قبل ميعاد الحضور والانصراف بـ5 دقايق.</p></details>
 </div>
-<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="attendance.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>
+<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="ui.js"></script><script src="attendance.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>
