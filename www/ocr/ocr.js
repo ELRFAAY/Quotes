@@ -5,6 +5,7 @@
    Result of 'done': {rows:[[cell,...],...], mode:'table'|'text'}; columns are in reading order
    (right to left when the table is Arabic = the order the person sees it from the right). */
 (function(){
+/* NOTE gzip:false: aapt unpacks the *.traineddata.gz assets and drops the .gz (the APK holds ara.traineddata / eng.traineddata), so the engine must ask for the plain names. */
 var BASE=location.origin+'/',worker=null;
 function post(m){m.q='ocr';parent.postMessage(m,'*')}
 function clean(s){return String(s||'').replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim()}
@@ -15,7 +16,7 @@ async function getWorker(){
   if(worker)return worker;
   post({t:'st',m:'تحميل محرك القراءة... (أول مرة بتاخد وقت)',id:curId});
   try{
-    worker=await withTimeout(Tesseract.createWorker(['ara','eng'],1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE,gzip:true,cacheMethod:'none',workerBlobURL:false,
+    worker=await withTimeout(Tesseract.createWorker(['ara','eng'],1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE,gzip:false,cacheMethod:'none',workerBlobURL:false,
       logger:function(m){if(m&&m.status){var n=STAT[m.status]||m.status,pc=typeof m.progress==='number'?' '+Math.round(m.progress*100)+'%':'';post({t:'st',m:n+'...'+pc,id:curId})}},
       errorHandler:function(e){post({t:'err',id:curId,m:'محرك القراءة وقع: '+String(e&&e.message||e)})}}),ENGINE_MS,'محرك القراءة ما اشتغلش (فضل يحمّل أكتر من دقيقتين). اقفل التطبيق وافتحه وجرب تاني.');
     await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});

@@ -11,6 +11,9 @@ def check(c,m):
 def route(r):
     p=r.request.url.split('appassets.questra/')[1].split('?')[0] or 'ocr.html'; f=OCR/p
     if p=='worker.min.js': return        # never answer: the engine hangs while loading
+    if p.endswith('.traineddata') and (OCR/(p+'.gz')).exists():   # the APK carries these unpacked: aapt strips .gz
+        import gzip; return r.fulfill(body=gzip.decompress((OCR/(p+'.gz')).read_bytes()),content_type='application/octet-stream')
+    if p.endswith('.gz'): return r.fulfill(status=404,body='')
     if not f.exists(): return r.fulfill(status=404,body='')
     r.fulfill(body=f.read_bytes(),content_type='application/octet-stream' if p.endswith('.gz') else (mimetypes.guess_type(p)[0] or 'text/javascript'))
 im=OUT/'img.pdf'; Image.open(IMG).convert('RGB').save(im,'PDF')
