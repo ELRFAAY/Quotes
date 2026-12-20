@@ -111,3 +111,11 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
   * **Clock buttons** next to the check-in and check-out time boxes put the current time in them (`.clk`).
   * **Animations/icons** (`www/ui.js` + CSS block at the end of index.html): menu fades/slides in and out (tap outside = 230 ms fade, `QUI.drawer`), sections fade in, button press scale, line icons on the menu entries; `prefers-reduced-motion` turns it off. Only opacity/transform, so it should not be heavy.
 - 2026-12-20 (session 5, v3.3, versionCode 17): the user wants the words **"عالم التبريد"** everywhere instead of "كويسترا" and instead of the snowflake/emoji I used in v3.2. Done: menu header text, page title, Android app label (`strings.xml`), iOS display name, backup file name "عالم التبريد نسخة احتياطية ....json". The snowflake icon/emoji is gone from the UI. App icon stays the logo on black.
+
+## v3.4 (2026-12-20, main)
+- One weekly payment type only: the old "split" type is gone (migrated to `weekly` on load). Pay types are now monthly + weekly.
+- Payment list = date | amount | week number | notes | delete. Statistics unchanged.
+- Weekly PDF/Word/Excel lists every payment (date, amount, week, note) for the chosen month, or the whole year if the month is empty. PDF has the logo (`www/logo.js`, data URI).
+- Advances: one month only (no "months to deduct" field; the list and the export show the current / chosen month).
+- Tests updated: `tests/test_payroll.py`, `tests/test_v31.py`.
+- Note: the v3.x app lives on `main` (CI builds from main). `r-00-5313` is behind it (older extraction commits + the "راتب" zips), not merged.
