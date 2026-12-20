@@ -4,6 +4,7 @@ var QX=(function(){
   function numOf(s){s=latin(String(s==null?'':s).replace(/[^\d٠-٩۰-۹.,٫٬\s-]/g,m=>m));var t=s.replace(/[^\d.]/g,'');if(!/^\d+(\.\d+)?$/.test(latin(s)))return null;var n=Number(latin(s));return isFinite(n)&&n>=0?n:null}
   function isNumCell(s){s=String(s==null?'':s).trim();return s!==''&&/^[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬\s]*$/.test(s)&&numOf(s)!==null}
   function norm(t){t=String(t==null?'':t);try{t=t.normalize('NFKC')}catch(e){}return t.replace(/[\u200b-\u200f\u202a-\u202e\u0640]/g,'')}
+  function money(t){return String(t==null?'':t).replace(/([\d٠-٩۰-۹])\s*(?:جنيه[اً]?|جنية|جنيها|ج\.م|EGP|L\.?E\.?)(?![\u0600-\u06FFA-Za-z])/gi,'$1')}
   var DATE=/\d{1,4}\s*[\/.\-]\s*\d{1,2}\s*[\/.\-]\s*\d{2,4}/,META=/^\s*(التاريخ|تاريخ|date|العميل|السيد|السادة|رقم العرض|عرض سعر|تليفون|هاتف|موبايل|محمول|tel|phone|mob|العنوان|ref)/i;
   var TOTALS_RE=/اجمالي|إجمالي|المجموع|الإجمالى|اجمالى|الاجمالى|ضريبة|الضريبة|خصم|(^|[^a-z])(sub[\s-]?total|grand[\s-]?total|total|vat)([^a-z]|$)/i;
   var TOTALS={test:function(t){t=norm(t);return t.length<=45&&TOTALS_RE.test(t)}};
@@ -39,13 +40,21 @@ var QX=(function(){
     return null;
   }
   function freeText(text){
-    text=norm(text).trim();if(!text||TOTALS.test(text)||DATE.test(text)||META.test(text))return null;
+    text=money(norm(text)).trim();if(!text||TOTALS.test(text)||DATE.test(text)||META.test(text)||/^(?:ت|تليفون|موبايل|هاتف|tel|mob)\s*[\/:.]/i.test(text)||/\d{9,}/.test(text.replace(/-/g,'')))return null;
     var m=text.match(/^(.*?[^\d٠-٩۰-۹.,٫٬\s\-:|])[\s:|\-]*((?:[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬]*\s*(?:x|×|\*)?\s*){1,3})$/i);
-    if(!m)return null;
+    var rev=null;
+    if(!m){ /* numbers first, text last: a line copied from an RTL table in visual order */
+      rev=text.match(/^((?:[\d٠-٩۰-۹][\d٠-٩۰-۹.,٫٬]*\s+){1,3})(\S.*[^\d٠-٩۰-۹.,٫٬\s\-:|])$/);
+      if(!rev)return null;
+      m=[null,rev[2],rev[1].trim()];
+    }
     var ns=m[2].split(/\s*(?:x|×|\*)\s*|\s+/).filter(Boolean).map(numOf).filter(function(n){return n!==null});
     if(!ns.length)return null;
     var d=m[1].replace(/^\s*[\d٠-٩۰-۹]+\s*[-.)]\s*/,'').trim();
     if(!d)return null;
+    if(rev){ /* visual order is total, price, qty, then size, then name: put the size (words with digits) after the name */
+      ns=ns.reverse();var w=d.split(/\s+/);d=w.filter(function(x){return!/\d/.test(x)}).concat(w.filter(function(x){return/\d/.test(x)})).join(' ');
+    }
     var r=pick(ns);return line(d,r[0],r[1]);
   }
   /* جنيه / قرش sub-columns -> single column (pounds + piasters/100) */
@@ -100,13 +109,19 @@ var QX=(function(){
     rows=foldMoney(rows);
     var out=[],h=findHeader(rows),start=h?h.row+1:0,seq=0;
     for(var i=start;i<rows.length;i++){
-      var cells=(rows[i]||[]).map(function(c){return norm(c).replace(/\s+/g,' ').trim()});
+      var cells=(rows[i]||[]).map(function(c){return money(norm(c)).replace(/\s+/g,' ').trim()});
       var full=cells.filter(Boolean);
       if(!full.length||full.some(function(c){return DATE.test(c)}))continue;
       if(full.length===1){var f=freeText(full[0]);if(f){out.push(f);seq++}continue}
       if(full.some(function(c){return TOTALS.test(c)&&!isNumCell(c)}))continue;
       if(h){
-        var dd=cells[h.map.d]||'',q=h.map.q>=0?numOf(cells[h.map.q]):null,p=h.map.p>=0?numOf(cells[h.map.p]):null;
+        var dd=cells[h.map.d]||'';
+        (rows[h.row]||[]).forEach(function(hc,j){ /* other labelled text columns (size, model...) go after the name */
+          var t=String(hc==null?'':hc).trim();
+          if(!t||j===h.map.d||j===h.map.q||j===h.map.p||H_T.test(t)||!cells[j]||isNumCell(cells[j]))return;
+          dd=dd?dd+' '+cells[j]:cells[j];
+        });
+        var q=h.map.q>=0?numOf(cells[h.map.q]):null,p=h.map.p>=0?numOf(cells[h.map.p]):null;
         if(!dd)continue;
         out.push(line(dd,q,p));seq++;continue;
       }
@@ -195,6 +210,21 @@ var QX=(function(){
       throw new Error('نوع الملف مش مدعوم');
     });
   }
-  return{parse:parse,freeText:freeText,extract:extract};
+  /* pasted text (from Word/Excel/PDF/WhatsApp or our own "بيان | عدد | سعر" lines) -> {lines, ignored} */
+  function fromText(text){
+    var out=[],ignored=0,rows=[];
+    function flush(){if(!rows.length)return;var l=parse(rows);out=out.concat(l);ignored+=Math.max(0,rows.length-l.length);rows=[]}
+    String(text==null?'':text).split(/\r?\n/).forEach(function(raw){
+      var t=raw.trim();if(!t)return;
+      var cells=t.split(/\t|\s*\|\s*/).map(function(c){return c.trim()});
+      if(cells.length>=4||(/\t/.test(t)&&cells.length>=2)){rows.push(cells);return}
+      flush();
+      if(cells.length>=2&&/\|/.test(t)){out.push(cells.concat(['','']).slice(0,3).join(' | '));return}
+      var f=freeText(t);if(f)out.push(f);else ignored++;
+    });
+    flush();
+    return{lines:out,ignored:ignored};
+  }
+  return{parse:parse,freeText:freeText,extract:extract,fromText:fromText};
 })();
 if(typeof module!=='undefined')module.exports=QX;

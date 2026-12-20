@@ -89,15 +89,19 @@ function make(kind){
 }
 $('add').onclick=function(){addItem();refresh()};
 $('addPaste').onclick=function(){
-  var skipped=[];
-  $('paste').value.split('\n').forEach(function(l){
-    if(!l.trim())return;
+  var txt=$('paste').value,msg=$('impmsg'),lines=[],ign=0;
+  try{var r=QX.fromText(txt);lines=r.lines;ign=r.ignored}catch(e){lines=[]}
+  var plain=false;
+  if(!lines.length){ /* nothing looked like a table: every non-empty line is one item name, as before */
+    plain=true;lines=txt.split('\n').filter(function(l){return l.trim()}).map(function(l){return l.trim()});ign=0;
+  }
+  lines.forEach(function(l){
     var x=l.split(/[|\t]/).map(function(s){return s.trim()});
-    if(x.length>3){skipped.push(l);return}
     raw().forEach(function(r,i){if(!r.join('').trim())document.querySelectorAll('.item')[i].remove()});
     addItem(x[0],x[1],x[2]);
   });
-  $('paste').value=skipped.join('\n');refresh();
+  $('paste').value='';refresh();
+  if(lines.length)msg.textContent='اتضاف '+lines.length+' بند'+(ign&&!plain?' وتجاهلت '+ign+' سطر مش بنود (تاريخ، شروط، عنوان...)':'')+'. راجع الأسعار والكميات.';
 };
 $('ic').onclick=function(){make('ic')};$('un').onclick=function(){make('un')};$('at').onclick=function(){make('at')};
 $('clear').onclick=function(){if(!confirm('تمسح العرض الحالي؟'))return;$('client').value='';$('date').value=today();$('items').innerHTML='';addItem();refresh()};
