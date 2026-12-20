@@ -1,21 +1,145 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كويسترا</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><script>(function(){var t="auto";try{t=localStorage.getItem("theme")||"auto"}catch(e){}var sd=false;try{sd=window.Android&&Android.night?!!Android.night():(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}var d=t==="dark"||(t==="auto"&&sd);document.documentElement.setAttribute("data-theme",d?"dark":"light");var q=localStorage.getItem("pal");if(q)document.documentElement.setAttribute("data-pal",q)})()</script><title>عالم التبريد</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:14px;font-family:sans-serif;background:#f2f4f7;color:#17202a}
-h1{font-size:20px;margin:0 0 12px}input,textarea,button{font:inherit;font-size:16px;border-radius:8px;border:1px solid #c3ccd6;padding:10px;width:100%;background:#fff;color:inherit}
-label{display:block;margin:8px 0 4px;font-size:14px}.item{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;margin:10px 0}
-.row{display:flex;gap:8px;margin-top:8px;align-items:center}.row>*{flex:1;min-width:0}.del{flex:0 0 48px;color:#b00020}
-button.main{background:#0b5cad;color:#fff;border:0;margin-top:10px;padding:14px;font-weight:bold}
-.imp{background:#fff;border:1px dashed #9db0c3;border-radius:10px;padding:10px;margin:12px 0}#impmsg{margin-top:8px;font-size:14px}#total{font-size:19px;font-weight:bold;margin:14px 0}summary{padding:8px 0}
+:root{--bg:#f2f4f7;--sf:#fff;--tx:#17202a;--bd:#dde3ea;--bd2:#c3ccd6;--dash:#9db0c3;--acc:#0b5cad;--dng:#b00020;--ok:#0a6b2f;--inb:#fff;--bar:var(--acc)}
+html[data-theme=dark]{color-scheme:dark;--bg:#11161c;--sf:#1b232c;--tx:#e6ebf0;--bd:#2e3a47;--bd2:#3a4958;--dash:#4a5b6c;--acc:#1769c2;--dng:#ff7a8a;--ok:#4ade80;--inb:#232d38;--bar:#0a4a8c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,input,select,summary,label{touch-action:manipulation}[hidden]{display:none!important}body{margin:0;padding:14px;font-family:sans-serif;background:var(--bg);color:var(--tx)}
+h1{font-size:20px;margin:0 0 12px}input,textarea,button,select{font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--bd2);padding:10px;width:100%;background:var(--inb);color:inherit}
+label{display:block;margin:8px 0 4px;font-size:14px}.item{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}.row>*{flex:1;min-width:0}.del{flex:0 0 48px;color:var(--dng)}
+button.main{background:var(--acc);color:#fff;border:0;margin-top:10px;padding:14px;font-weight:bold}
+.imp{background:var(--sf);border:1px dashed var(--dash);border-radius:10px;padding:10px;margin:12px 0}#impmsg{margin-top:8px;font-size:14px}#total{font-size:19px;font-weight:bold;margin:14px 0}summary{padding:8px 0}input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;padding:0}.opt{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:12px 0}.chk{display:flex;gap:10px;align-items:center;font-size:16px;margin:10px 0 4px}.item select{font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--bd2);padding:10px;width:100%;background:var(--inb);color:inherit}.opt select{font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--bd2);padding:10px;width:100%;background:var(--inb);color:inherit}
+#bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bar);color:#fff;margin:-14px -14px 14px;padding:8px 14px}#bar button{width:auto;background:transparent;border:0;color:#fff;font-size:26px;padding:2px 8px}#mtitle{font-size:18px;font-weight:bold}
+#drawer{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.45)}#drawer .pane{background:var(--sf);width:75%;max-width:300px;height:100%;padding:14px;margin-inline-start:0}#drawer .pane button{margin:8px 0;text-align:start}
+#attendance select{font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--bd2);padding:10px;width:100%;background:var(--inb);color:inherit}.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}#astats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#astats div{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;font-size:13px}#astats b{display:block;font-size:20px}
+#atable{width:100%;border-collapse:collapse;font-size:13px;background:var(--sf)}#atable td,#atable th{border:1px solid var(--bd);padding:5px;text-align:center}#atable tr.ab td{color:var(--dng)}#atable .x{width:auto;padding:0 6px;border:0;color:var(--dng);background:transparent}#amsg{min-height:22px;margin:8px 0;font-weight:bold}.days label{display:inline-block;margin:4px 8px}.days input{width:auto}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}button.dng{color:var(--dng)}
+#bar button svg{display:block}.res{display:block;width:100%;text-align:start;margin:6px 0;background:var(--sf)}.res small{display:block;opacity:.7}
+#isum{font-weight:bold;margin:8px 0}.inv .ihead{display:flex;gap:10px;align-items:flex-start}.inv img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:0 0 96px}.noimg{width:96px;height:96px;flex:0 0 96px;border:1px dashed var(--dash);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.7}.itxt div{font-size:14px;margin-top:2px}.mdl{border-top:1px solid var(--bd);margin-top:8px;padding-top:6px;font-size:14px}.mdl div{white-space:pre-wrap;opacity:.85}#iprev{max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;display:block}.mrow{background:transparent}
+html[data-pal=green]{--acc:#1b7f4b;--bg:#eef6f1}html[data-pal=green][data-theme=dark]{--acc:#2e9e63;--bg:#0f1713;--sf:#18221c;--inb:#202c25;--bd:#2b3b31;--bd2:#37493d;--bar:#14522f}
+html[data-pal=orange]{--acc:#c2570c;--bg:#fbf3ec}html[data-pal=orange][data-theme=dark]{--acc:#e07a2b;--bg:#18130e;--sf:#231b14;--inb:#2c221a;--bd:#3d3023;--bd2:#4a3b2b;--bar:#8a3f07}
+html[data-pal=purple]{--acc:#6c3fb5;--bg:#f4f0fa}html[data-pal=purple][data-theme=dark]{--acc:#8a5fd0;--bg:#14111b;--sf:#1e1a28;--inb:#272235;--bd:#352e47;--bd2:#413858;--bar:#4a2a80}
+html[data-pal=rose]{--acc:#c2255c;--bg:#fbf0f4}html[data-pal=rose][data-theme=dark]{--acc:#e0507f;--bg:#1a1014;--sf:#25181d;--inb:#2e1f26;--bd:#412a34;--bd2:#4f343f;--bar:#8c1a42}
+html[data-pal=gray]{--acc:#455a64;--bg:#eff2f4}html[data-pal=gray][data-theme=dark]{--acc:#607d8b;--bg:#101315;--sf:#1a1f22;--inb:#22292d;--bd:#2f383d;--bd2:#3b464c;--bar:#2f3e46}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--bd);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex:0 0 auto;background-size:cover;background-position:center}.avatar.big{width:96px;height:96px;font-size:34px}.avatar.sm{width:30px;height:30px;font-size:14px}
+#bar #pbtn{padding:0 4px;margin-inline-start:auto;display:flex;align-items:center}#bar #pbtn .avatar{width:32px;height:32px;font-size:15px;border:2px solid rgba(255,255,255,.7);background-color:rgba(255,255,255,.25);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:flex;align-items:center;gap:6px;width:auto;border-radius:20px;padding:4px 12px 4px 6px}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.phead{display:flex;gap:12px;align-items:center}.phead>div:last-child{flex:1}.btnlike{display:block;text-align:center;border:1px solid var(--bd2);border-radius:8px;padding:10px;margin:4px 0;background:var(--inb);cursor:pointer}
+.pals{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.pal{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}.pal.on{border-color:var(--tx)}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bd);font-size:14px}.kv:last-child{border:0}.kv b{font-size:15px}.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:12px;padding:2px 10px;font-size:12px}
+.prow{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bd);padding:8px 0;font-size:14px}.prow>div{flex:1;min-width:0}.prow .x{flex:0 0 36px;width:36px;padding:4px;border:0;background:transparent;color:var(--dng)}.prow small{display:block;opacity:.7}.wrow{display:grid;grid-template-columns:1.15fr 1fr .6fr 1.5fr 32px;gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}.wrow.wh{font-size:12px;opacity:.7;font-weight:bold}.wrow .wn{font-size:12px;word-break:break-word}.wrow .x{width:auto;padding:2px 6px;border:0;background:transparent;color:var(--dng)}
+#rchart{display:flex;gap:4px;align-items:flex-end;height:120px;margin-top:10px;direction:rtl}#rchart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;text-align:center}#rchart i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sgrid div{background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:13px}.sgrid b{display:block;font-size:18px}
+#drawer .pane .dhead{display:flex;gap:10px;align-items:center;margin-bottom:8px;cursor:pointer}
+
+/* motion + icons (light: opacity/transform only) */
+#drawer{transition:opacity .22s ease}#drawer .pane{transition:transform .26s ease}#drawer.pre,#drawer.out{opacity:0}#drawer.pre .pane,#drawer.out .pane{transform:translateX(30px)}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#quotes:not([hidden]),#attendance:not([hidden]),#payroll:not([hidden]),#profile:not([hidden]),#account:not([hidden]),#search:not([hidden]),#inventory:not([hidden]){animation:fi .25s ease}
+button{transition:transform .1s ease,opacity .15s ease,background-color .2s ease}button:active{transform:scale(.97)}
+.item,.card{animation:fi .22s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg.ic{width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dtop{display:flex;justify-content:flex-start;margin-bottom:4px}button.gear{width:44px;height:44px;padding:0;border-radius:50%;margin:0!important;text-align:center!important}button.gear svg.ic{margin:0;width:24px;height:24px}
+.dlogo{color:var(--acc)}.dlogo{font-size:20px;display:block}
+button.clk{padding:2px 6px;margin:0 6px;border-radius:8px;vertical-align:middle;background:transparent;border:1px solid var(--bd2)}button.clk svg.ic{margin:0;width:20px;height:20px}
+button.eye{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--bd2);background:transparent;margin-inline-start:auto}button.eye svg.ic{margin:0;width:22px;height:22px}
+.phead{display:flex;align-items:center;gap:10px}
+html[data-blur="1"] #rhead .kv b,html[data-blur="1"] #rlist .prow b,html[data-blur="1"] #rlist .wrow b,html[data-blur="1"] #rlist .kv b,html[data-blur="1"] #rstats .sgrid b,html[data-blur="1"] #rstats .kv b,html[data-blur="1"] #slist .prow b,html[data-blur="1"] #psum .kv b,html[data-blur="1"] #rchart span{filter:blur(7px);transition:filter .2s}
+html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 </style></head><body>
-<h1>كويسترا</h1>
+<div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span><button id="pbtn" aria-label="الملف الشخصي"><span class="avatar" id="pav"></span></button><button id="tbtn" aria-label="المظهر"></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+<div id="drawer" hidden><div class="pane"><div class="dtop"><button id="dgear" class="gear" aria-label="الإعدادات" data-ic="gear"></button></div><div class="dhead" id="dhead"><span class="avatar" id="dav"></span><div><b class="dlogo">عالم التبريد</b><div id="duser" style="font-size:14px;margin:4px 0"></div></div></div><button id="dq" data-ic="doc">عروض الأسعار</button><button id="da" data-ic="clock">الحضور والانصراف</button><button id="dpay" data-ic="wallet">الراتب</button><button id="dm" data-ic="save">حسابي والنسخ الاحتياطي</button><button id="dinv" data-ic="box" hidden>البنود / الجرد</button><button id="dlock" class="dng" data-ic="lock" hidden>قفل الخانات المخفية</button><button id="dback" data-ic="x">إغلاق</button></div></div>
+<div id="quotes">
 <label>اسم العميل</label><input id="client">
 <label>التاريخ</label><input id="date" dir="ltr">
 <div id="items"></div>
 <button id="add">+ بند جديد</button>
-<div class="imp"><label>استيراد بنود من ملف (PDF / Word / Excel)</label><input type="file" id="file" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xls,application/vnd.ms-excel,.csv,text/csv"><div id="impmsg"></div></div>
+<div class="imp"><label>استيراد بنود من ملف (PDF / Word / Excel)</label><input type="file" id="file" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xls,application/vnd.ms-excel,.csv,text/csv"><label style="margin-top:10px">استيراد من صورة (بيقرأ الجدول من غير إنترنت)</label><input type="file" id="imgfile" accept="image/*"><div id="impmsg"></div></div>
 <details id="pd"><summary>لصق بنود (بيان | عدد | سعر)</summary><textarea id="paste" rows="5"></textarea><button id="addPaste">إضافة البنود</button></details>
 <div id="total"></div>
-<button class="main" id="ic">حفظ ملف Intercool</button>
-<button class="main" id="un">حفظ ملف United</button>
+<div class="opt">
+<label for="fmt">صيغة الحفظ</label><select id="fmt"><option value="pdf">PDF</option><option value="docx">Word / Excel (عالم التبريد Excel)</option></select>
+<label class="chk" for="mk"><input type="checkbox" id="mk"> فرق سعر (زيادة على سعر كل بند)</label>
+<div class="row"><div><label for="pct">النسبة %</label><input id="pct" inputmode="decimal" value="1.5" dir="ltr"></div><div><label for="co">الشركة الأغلى</label><select id="co"><option value="ic">Intercool</option><option value="un">United</option><option value="at">عالم التبريد</option></select></div></div>
+</div>
+<button class="main" id="ic">حفظ Intercool (PDF)</button>
+<button class="main" id="un">حفظ United (PDF)</button>
+<button class="main" id="at">حفظ عالم التبريد (PDF)</button>
 <button id="clear" style="margin-top:18px">عرض سعر جديد (مسح)</button>
-<script src="tpl.js"></script><script src="extract.js"></script><script src="app.js"></script></body></html>
+</div>
+<div id="payroll" hidden>
+<div class="card"><div class="row"><select id="rperson" hidden></select><select id="ryear"></select></div><div id="rhead" style="margin-top:8px"></div></div>
+<div class="card"><b>تسجيل قبض</b>
+<div class="row"><div><label>التاريخ</label><input type="date" id="rdate"></div><div><label>المبلغ</label><input id="ramt" inputmode="decimal" dir="ltr"></div></div>
+<div class="row"><div id="rper1"><label>عن شهر</label><input type="month" id="rmonth"></div><div id="rper2"><label>الأسبوع</label><select id="rweek"><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option><option value="4">الرابع</option><option value="5">الخامس</option></select></div></div>
+<label>ملاحظات</label><input id="rnote"><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
+<div class="card"><b>القبض المسجل</b><div id="rlist"></div></div>
+<div class="card"><b id="slab">السلف</b>
+<div class="row"><div><label>التاريخ</label><input type="date" id="sdate"></div><div><label>المبلغ</label><input id="samt" inputmode="decimal" dir="ltr"></div></div>
+<label>السبب</label><input id="sreason">
+<div id="smsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="sadd">تسجيل سلفة</button><div id="slist" style="margin-top:10px"></div></div>
+<div class="card"><b>إحصائيات</b><div id="rstats" style="margin-top:8px"></div><div id="rchart"></div></div>
+<div class="card"><b>تصدير سجل</b><label>نوع السجل</label><select id="xkind"><option value="pay">سجل القبض (حسب طريقة القبض)</option><option value="adv">سجل السلف (شهر واحد)</option></select>
+<label id="xmlab">الشهر</label><input type="month" id="xmonth">
+<div class="row"><button class="main" id="xpdf">PDF</button><button class="main" id="xdocx">Word</button><button class="main" id="xxlsx">Excel</button></div><div id="xmsg" style="min-height:22px;margin-top:6px"></div></div>
+</div>
+<div id="profile" hidden>
+<div class="card"><div class="phead"><div class="avatar big" id="pphoto"></div><div>
+<label class="btnlike">اختار صورة<input type="file" id="pfile" accept="image/*" hidden></label><label class="btnlike">صوّر<input type="file" id="pcam" accept="image/*" capture="user" hidden></label><button id="pphotodel" class="dng">مسح الصورة</button></div></div>
+<label>الاسم</label><input id="pname"><label>الوظيفة</label><input id="pjob"><label>التليفون</label><input id="pphone" inputmode="tel" dir="ltr">
+<label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option></select>
+<label>الراتب (الشهري أو الأسبوعي حسب الاختيار)</label><input id="psalary" inputmode="decimal" dir="ltr">
+<label>بداية الشغل</label><input type="date" id="pstart">
+<div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div><button id="pdel" class="dng" hidden>مسح الشخص ده</button></div>
+<div class="card" id="psum"></div>
+<div class="card"><b>المظهر</b><label for="theme">الوضع</label><select id="theme"><option value="auto">تلقائي (زي الموبايل)</option><option value="light">فاتح</option><option value="dark">داكن</option></select><label>اللون</label><div class="pals" id="pals"></div></div>
+</div>
+<div id="account" hidden>
+<div class="card"><label>اسم المستخدم</label><input id="uname"><button class="main" id="usave">حفظ الاسم</button><div id="umsg" style="margin-top:8px;font-weight:bold"></div></div>
+<div class="card"><b>النسخة الاحتياطية</b>
+<p style="font-size:13px">بتحفظ كل بياناتك في ملف: الاسم، تسجيلات الحضور، مكان الشغل، الإعدادات، آخر عرض سعر، والوحدات. لو غيّرت الموبايل: احفظ نسخة هنا، ابعت الملف لنفسك (واتساب مثلًا)، وعلى الموبايل الجديد دوس "استرجاع نسخة".</p>
+<button class="main" id="bsave">حفظ نسخة احتياطية</button>
+<label style="margin-top:14px">استرجاع نسخة (بيستبدل البيانات الحالية)</label><input type="file" id="bfile">
+<div id="bmsg" style="margin-top:8px;font-weight:bold"></div></div>
+</div>
+<div id="search" hidden>
+<input id="sq" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ابحث في البرنامج...">
+<div id="sres" style="margin-top:10px"></div>
+</div>
+<div id="inventory" hidden>
+<div id="ilistbox">
+<div class="card"><div class="row"><select id="ibranch"></select><input id="iq" placeholder="بحث في الجرد"></div><div id="isum"></div><div id="imsg" style="font-weight:bold;min-height:20px"></div>
+<button class="main" id="inew">+ بند جديد</button></div>
+<div id="ilist"></div>
+<details class="card"><summary>تغيير الباسورد / قفل الجرد</summary>
+<label>باسورد جديد</label><input id="ipw1" type="password" autocomplete="off"><label>أكّد الباسورد</label><input id="ipw2" type="password" autocomplete="off">
+<button id="ipwsave">حفظ الباسورد الجديد</button><button id="ilock" class="dng" style="margin-top:10px">قفل الجرد (يختفي من القائمة)</button></details>
+</div>
+<div id="iform" hidden class="card"><b id="iformttl"></b>
+<label>اسم البند</label><input id="iname">
+<label>الفرع</label><input id="ibr" list="ibranches"><datalist id="ibranches"></datalist>
+<div class="row"><div><label>الكمية</label><input id="iqty" inputmode="decimal"></div><div><label>المنشأ</label><input id="iorig" list="iorigs"><datalist id="iorigs"></datalist></div></div>
+<label>الصورة</label>
+<div class="row"><label class="btnlike card" style="text-align:center;margin:0">&#128247; صوّر<input id="icam" type="file" accept="image/*" capture="environment" hidden></label><label class="btnlike card" style="text-align:center;margin:0">&#128444; من المعرض<input id="igal" type="file" accept="image/*" hidden></label></div>
+<img id="iprev" hidden alt=""><button id="irmphoto" class="dng" hidden style="margin-top:8px">مسح الصورة</button>
+<label>الموديلات (اختياري)</label><div id="imodels"></div><button id="iaddm">+ موديل</button>
+<button class="main" id="isave">حفظ</button><button id="icancel" style="margin-top:8px">إلغاء</button></div>
+</div>
+<div id="attendance" hidden>
+<div class="card"><div id="atoday"></div>
+<div class="row"><div><label>وقت الحضور <button type="button" class="clk" data-for="atin" aria-label="الوقت الحالي" data-ic="clock"></button></label><input type="time" id="atin"></div><div><label>وقت الانصراف <button type="button" class="clk" data-for="atout" aria-label="الوقت الحالي" data-ic="clock"></button></label><input type="time" id="atout"></div></div>
+<div id="aplwrap" hidden><label>أسجل فين؟</label><select id="aplace"></select></div>
+<div class="row"><button class="main" id="adoin">تسجيل حضور</button><button class="main" id="adoout">تسجيل انصراف</button></div>
+<div id="amsg"></div></div>
+<div class="card"><label>الشهر</label><input type="month" id="amonth"><div id="astats" style="margin-top:10px"></div></div>
+<table id="atable"><thead><tr><th>يوم</th><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>تأخير</th><th></th></tr></thead><tbody id="arows"></tbody></table>
+<button class="main" id="apdf">تصدير PDF للشهر</button>
+<details class="card"><summary>الإعدادات</summary>
+<label>اسم الموظف</label><input id="aname">
+<div class="row"><div><label>الحضور الرسمي</label><input type="time" id="ain"></div><div><label>الانصراف الرسمي</label><input type="time" id="aout"></div></div>
+<div class="row" id="apriv" hidden><div><label>نطاق مكان الشغل (متر)</label><input id="arad" inputmode="numeric"></div><div><label>سماحية التأخير (دقيقة)</label><input id="agrace" inputmode="numeric"></div></div>
+<label>أيام الإجازة</label><div class="days"><label><input type="checkbox" class="aoff" value="5"> الجمعة</label><label><input type="checkbox" class="aoff" value="6"> السبت</label><label><input type="checkbox" class="aoff" value="0"> الأحد</label><label><input type="checkbox" class="aoff" value="1"> الإثنين</label><label><input type="checkbox" class="aoff" value="2"> الثلاثاء</label><label><input type="checkbox" class="aoff" value="3"> الأربعاء</label><label><input type="checkbox" class="aoff" value="4"> الخميس</label></div>
+<label>أماكن الشغل (الفروع)</label><div id="aplaces"></div><button id="aaddplace">+ مكان شغل جديد (وأنا واقف فيه)</button>
+<p style="font-size:13px">التنبيه بيجيلك قبل ميعاد الحضور والانصراف بـ5 دقايق.</p></details>
+</div>
+<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="ui.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>

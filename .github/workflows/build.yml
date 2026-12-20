@@ -1,0 +1,53 @@
+name: Build Questra
+# One run, two jobs (iOS on top, Android below). Each job publishes its file to the "latest" release
+# (Actions artifact storage is full on this account): repo > Releases > "Latest build".
+on:
+  push:
+    branches: [main, r-00-5313]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ios:
+    name: كويسترا iOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned IPA
+        run: ./ios/build.sh
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp build-ios/Questra.ipa Questra-ios.ipa
+          gh release create latest --title "Latest build" --notes "Newest Questra-android.apk (Android) and Questra-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
+          gh release upload latest Questra-ios.ipa --clobber
+      - name: Single-file version for iPhone (no signing needed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/bundle_single.py Questra-ios.html
+          gh release upload latest Questra-ios.html --clobber
+  android:
+    name: كويسترا Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install build tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq aapt dalvik-exchange android-sdk-platform-23 zip zipalign
+      - name: Build and sign APK
+        run: |
+          chmod +x build.sh
+          ./build.sh
+          ls -l out
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp out/*.apk Questra-android.apk
+          gh release create latest --title "Latest build" --notes "Newest Questra-android.apk (Android) and Questra-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
+          gh release upload latest Questra-android.apk --clobber
