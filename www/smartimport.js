@@ -31,17 +31,17 @@ function ocrPdf(file){
         return limit(pg.render({canvasContext:cx,viewport:v}).promise,90000,'رسم الصفحة اتأخر').then(function(){return toBlob(cv)});
       }).then(function(b){
         if(!first)first=URL.createObjectURL(b);
-        return QOCR.run(b,function(t){msg('صفحة '+p+' من '+n+': '+t)});
+        return QOCR.run(b,function(t){msg('صفحة '+p+' من '+n+': '+t)}).catch(function(e){if(e&&e.message==='notable')return{rows:[]};throw e});
       }).then(function(r){(r.rows||[]).forEach(function(x){rows.push(x)})});
     })(p);
     return chain.then(function(){return{rows:rows,url:first}});
   });
 }
 function openGrid(res){
-  if(!res.rows.length){msg('معرفتش أقرا بنود. جرب ملف/صورة أوضح أو الصق البنود يدوي.');return}
+  if(!res.rows.length){msg('ملقيتش جدول بحدود واضحة في الملف. الجدول لازم يبان كامل بخطوطه. أو الصق البنود يدوي.');return}
   msg('');QOCR.open(res.rows,res.url);
 }
-function ocrMsg(e){return e.message==='noengine'||e.message==='ios'?'محرك قراءة الصور مش شغال هنا (بيشتغل في تطبيق أندرويد بس).':'فشلت القراءة: '+e.message}
+function ocrMsg(e){if(e.message==='notable')return'ملقيتش جدول بحدود واضحة في الصورة. الجدول لازم يبان كامل بخطوطه. أو الصق البنود يدوي.';return e.message==='noengine'||e.message==='ios'?'محرك قراءة الصور مش شغال هنا (بيشتغل في تطبيق أندرويد بس).':'فشلت القراءة: '+e.message}
 function textLines(lines){
   var old=$('paste').value.trim();
   $('paste').value=(old?old+'\n':'')+lines.join('\n');$('pd').open=true;

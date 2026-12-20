@@ -162,8 +162,10 @@ async function run(id,blob){
     post({t:'st',m:'تحليل الصورة...',id:id});
     var w=await getWorker();
     var t=findColumns(g,c.width,c.height),rows,mode;
-    if(t){post({t:'st',m:'قراءة الجدول...',id:id});rows=await readTable(w,c,g,t,id);mode='table'}
-    if(!rows||rows.length<2){post({t:'st',m:'قراءة النص...',id:id});rows=await readText(w,c,id);mode='text'}
+    /* TABLE ONLY: the user wants just the table of the file, never the whole page read as free text */
+    if(!t)throw new Error('notable');
+    post({t:'st',m:'قراءة الجدول...',id:id});rows=await readTable(w,c,g,t,id);mode='table';
+    if(!rows||!rows.length)throw new Error('notable');
     post({t:'done',id:id,rows:rows,mode:mode});
   }catch(e){post({t:'err',id:id,m:String(e&&e.message||e)})}
 }
