@@ -26,7 +26,13 @@ function start(){
 function run(file,prog){
   if(window.IOS)return Promise.reject(new Error('ios'));
   return (frame&&!ready?Promise.resolve():(prog('تشغيل محرك القراءة...'),start())).then(function(){
-    return new Promise(function(ok,no){var id=++seq;waiting[id]={ok:ok,no:no,prog:prog};frame.contentWindow.postMessage({q:'ocr',t:'run',id:id,blob:file},'*')});
+    return new Promise(function(ok,no){
+      var id=++seq,last='تجهيز الصورة...',idle=window.QOCR_IDLE_MS||150000,timer=null;
+      var arm=function(){clearTimeout(timer);timer=setTimeout(function(){delete waiting[id];no(new Error('القراءة وقفت عند: '+last+' — اقفل التطبيق وافتحه وجرب تاني، أو الصق البنود يدوي.'))},idle)};
+      var wrap=function(f){return function(x){clearTimeout(timer);f(x)}};
+      waiting[id]={ok:wrap(ok),no:wrap(no),prog:function(m){last=m;arm();prog(m)}};
+      arm();frame.contentWindow.postMessage({q:'ocr',t:'run',id:id,blob:file},'*');
+    });
   });
 }
 

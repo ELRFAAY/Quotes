@@ -8,15 +8,29 @@
 var BASE=location.origin+'/',worker=null;
 function post(m){m.q='ocr';parent.postMessage(m,'*')}
 function clean(s){return String(s||'').replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim()}
+var curId=0,ENGINE_MS=window.QOCR_ENGINE_MS||150000;
+function withTimeout(p,ms,msg){var t;return Promise.race([p,new Promise(function(_,no){t=setTimeout(function(){no(new Error(msg))},ms)})]).then(function(v){clearTimeout(t);return v},function(e){clearTimeout(t);throw e})}
+var STAT={'loading tesseract core':'تحميل محرك القراءة','initializing tesseract':'تشغيل محرك القراءة','loading language traineddata':'تحميل اللغة','initializing api':'تجهيز المحرك'};
 async function getWorker(){
   if(worker)return worker;
-  post({t:'st',m:'تحميل محرك القراءة...'});
-  worker=await Tesseract.createWorker(['ara','eng'],1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE,gzip:true,cacheMethod:'none',workerBlobURL:false});
-  await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});
+  post({t:'st',m:'تحميل محرك القراءة... (أول مرة بتاخد وقت)',id:curId});
+  try{
+    worker=await withTimeout(Tesseract.createWorker(['ara','eng'],1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE,gzip:true,cacheMethod:'none',workerBlobURL:false,
+      logger:function(m){if(m&&m.status){var n=STAT[m.status]||m.status,pc=typeof m.progress==='number'?' '+Math.round(m.progress*100)+'%':'';post({t:'st',m:n+'...'+pc,id:curId})}},
+      errorHandler:function(e){post({t:'err',id:curId,m:'محرك القراءة وقع: '+String(e&&e.message||e)})}}),ENGINE_MS,'محرك القراءة ما اشتغلش (فضل يحمّل أكتر من دقيقتين). اقفل التطبيق وافتحه وجرب تاني.');
+    await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});
+  }catch(e){worker=null;throw e}
   return worker;
 }
+/* decode the picture: createImageBitmap first, plain <img> as the fallback (some WebViews never answer createImageBitmap for cloned blobs) */
+async function toBmp(blob){
+  if(self.createImageBitmap){try{return await withTimeout(createImageBitmap(blob),15000,'bitmap')}catch(e){}}
+  return await new Promise(function(ok,no){var u=URL.createObjectURL(blob),i=new Image();
+    var t=setTimeout(function(){no(new Error('تعذر فتح الصورة (اتأخرت)'))},20000);
+    i.onload=function(){clearTimeout(t);ok(i)};i.onerror=function(){clearTimeout(t);no(new Error('تعذر فتح الصورة'))};i.src=u});
+}
 function toCanvas(bmp){
-  var w=bmp.width,h=bmp.height,s=w<1700?Math.min(3,1800/w):w>2600?2200/w:1;
+  var w=bmp.naturalWidth||bmp.width,h=bmp.naturalHeight||bmp.height,s=w<1700?Math.min(3,1800/w):w>2600?2200/w:1;
   var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
   var x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);
   return c;
@@ -141,8 +155,11 @@ async function readText(w,c,id){
 }
 async function run(id,blob){
   try{
+    curId=id;
     post({t:'st',m:'تجهيز الصورة...',id:id});
-    var bmp=await createImageBitmap(blob),c=toCanvas(bmp),g=grayOf(c),w=await getWorker();
+    var bmp=await toBmp(blob),c=toCanvas(bmp),g=grayOf(c);
+    post({t:'st',m:'تحليل الصورة...',id:id});
+    var w=await getWorker();
     var t=findColumns(g,c.width,c.height),rows,mode;
     if(t){post({t:'st',m:'قراءة الجدول...',id:id});rows=await readTable(w,c,g,t,id);mode='table'}
     if(!rows||rows.length<2){post({t:'st',m:'قراءة النص...',id:id});rows=await readText(w,c,id);mode='text'}
