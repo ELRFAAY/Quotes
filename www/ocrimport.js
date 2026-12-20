@@ -158,15 +158,32 @@ function add(){
   if(window.QAdd)window.QAdd(it.map(function(x){return[x.name,x.qty,x.price]}));
   close();var m=$('impmsg');if(m)m.textContent='اتضاف '+it.length+' بند من الصورة. راجع الأسعار والكميات.';
 }
+function scanMode(){var m='auto';try{m=localStorage.getItem('scanmode')||'auto'}catch(e){}return m==='review'?'review':'auto'}
+/* normal mode: the table is recognised and its items go straight into the quote (name, qty, price; totals = qty x price are made by the quote) */
+function tryAuto(){
+  if(S.roles.indexOf('name')<0)return false;
+  var it=itemsOf().filter(function(x){return x.name&&(x.qty||x.price)});
+  if(!it.length)return false;
+  var sum=0,miss=0;it.forEach(function(x){if(x.Q!==null&&x.P!==null)sum+=x.Q*x.P;else miss++});
+  var wt=writtenTotal();
+  if(window.QAdd)window.QAdd(it.map(function(x){return[x.name,x.qty,x.price]}));
+  var t='اتضاف '+it.length+' بند من الجدول.';
+  if(miss)t+=' فيه '+miss+' بند ناقص كمية أو سعر، راجعهم.';
+  if(wt!==null&&!miss&&Math.abs(wt-sum)>=0.01)t+=' المجموع ('+sum.toLocaleString('en-US')+') مش زي المكتوب في الجدول ('+wt.toLocaleString('en-US')+')، راجع الأرقام.';
+  var m=$('impmsg');if(m)m.textContent=t;
+  S=null;return true;
+}
 function open(rows,url){
-  ui();bind();
   var m=build(rows);S={rows:m.rows,roles:m.roles};
   S.rows.forEach(function(r){fixRow(r,S.roles)});
+  if(scanMode()==='auto'&&tryAuto())return;
+  ui();bind();
   $('ogimg').src=url||'';$('ogd').style.display=url?'':'none';
   $('ogmsg').textContent='راجع الجدول وعدّل أي خانة. اختار نوع كل عمود، وشيل العلامة من أي صف مش بند.';
   render();$('og').classList.add('on');var tw=$('og').querySelector('.tw');if(tw){tw.scrollTop=0;tw.scrollLeft=0}
 }
-window.QOCR={run:run,open:open,_build:build,_fix:fixRow,_num:toNum};
+(function(){var sel=$('scanmode');if(!sel)return;sel.value=scanMode();sel.onchange=function(){try{localStorage.setItem('scanmode',sel.value)}catch(e){}}})();
+window.QOCR={run:run,open:open,mode:scanMode,_build:build,_fix:fixRow,_num:toNum};
 
 /* ---------- the button in the import box ---------- */
 function wire(){

@@ -20,7 +20,7 @@ im.save(txt)
 with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844}); c.route('https://appassets.questra/**',route)
     g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)))
-    g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
+    g.goto(URL); g.evaluate("localStorage.clear();localStorage.setItem('scanmode','review')"); g.reload()
     g.set_input_files('#file',str(txt)); g.wait_for_function("/ملقيتش جدول/.test(document.getElementById('impmsg').textContent)",timeout=120000)
     check(not g.evaluate("document.getElementById('og')&&document.getElementById('og').classList.contains('on')"),'no table -> message, no grid, page not read as free text: '+g.inner_text('#impmsg'))
     g.set_input_files('#file',str(IMG)); g.wait_for_selector('#og.on',timeout=200000)

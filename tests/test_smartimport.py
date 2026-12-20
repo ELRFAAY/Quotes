@@ -30,7 +30,7 @@ im=OUT/'img.pdf'; Image.open(IMG).convert('RGB').save(im,'PDF')   # image-only P
 with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844}); c.route('https://appassets.questra/**',route)
     g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.on('dialog',lambda d:(errs.append(d.message),d.accept()))
-    g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
+    g.goto(URL); g.evaluate("localStorage.clear();localStorage.setItem('scanmode','review')"); g.reload()
     check(g.evaluate("document.querySelectorAll('input[type=file]#file').length")==1 and g.evaluate("!document.getElementById('imgfile')"),'single import input')
     for f in (x,d):
         g.evaluate("document.getElementById('pd').open=true;document.getElementById('paste').value=''"); g.set_input_files('#file',str(f)); g.wait_for_function("document.getElementById('paste').value.includes('كابل')",timeout=20000)
