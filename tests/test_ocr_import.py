@@ -16,7 +16,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844}); c.route('https://appassets.questra/**',route)
     g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.on('dialog',lambda d:(errs.append(d.message),d.accept()))
     g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
-    g.set_input_files('#imgfile',str(IMG))
+    g.set_input_files('#file',str(IMG))
     g.wait_for_selector('#og.on',timeout=280000)
     n=g.evaluate("document.querySelectorAll('#ogt tr[data-r]').length"); check(n>=9,'rows in grid (%s)'%n)
     roles=g.evaluate("[].map.call(document.querySelectorAll('#ogt th select'),s=>s.value)"); print(roles)
