@@ -61,7 +61,7 @@
     var data={};KEYS.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)data[k]=v}catch(e){}});
     INV.exportAll().then(function(inv){
       var o=JSON.stringify({app:'questra',v:2,at:new Date().toISOString(),data:data,inv:inv}),d=new Date();
-      var name='نسخة احتياطية '+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
+      var name='عالم التبريد نسخة احتياطية '+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
       if(window.Android&&Android.save){var b=new TextEncoder().encode(o),s='';for(var i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));Android.save(name,btoa(s))}
       else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'application/json'}));a.download=name;a.click()}
       bmsg('جاري الحفظ... ابعت الملف لنفسك عشان تلاقيه على الموبايل الجديد');

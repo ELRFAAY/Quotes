@@ -15,7 +15,7 @@ with sync_playwright() as p:
     check(g.evaluate('document.documentElement.dataset.theme')=='dark','auto theme = dark when the phone is dark')
     # no "كويسترا" word in the visible app
     g.click('#menu'); g.wait_for_timeout(300)
-    check('كويسترا' not in g.inner_text('body'),'no app-name word in the menu')
+    check('كويسترا' not in g.inner_text('body') and 'عالم التبريد' in g.inner_text('#drawer'),'menu shows عالم التبريد, not كويسترا')
     check(g.is_visible('#dgear') and g.evaluate("!!document.querySelector('#drawer .pane').firstElementChild.querySelector('#dgear')"),'gear at the top of the menu')
     check(g.evaluate("document.querySelectorAll('#drawer svg.ic').length")>=5,'menu icons')
     g.click('#dgear'); check(g.is_visible('#profile'),'gear opens the settings')
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     # backup holds blur
     g.click('#menu'); g.click('#dm'); g.click('#bsave'); g.wait_for_timeout(200)
     import base64
-    s=g.evaluate('window.__saves')[-1]; o=json.loads(base64.b64decode(s['b64']).decode()); check('blur' in o['data'],'backup keeps the eye setting'); check(not s['name'].startswith('كويسترا'),'backup name: '+s['name'])
+    s=g.evaluate('window.__saves')[-1]; o=json.loads(base64.b64decode(s['b64']).decode()); check('blur' in o['data'],'backup keeps the eye setting'); check(s['name'].startswith('عالم التبريد'),'backup name: '+s['name'])
     # clock buttons
     g.click('#menu'); g.click('#da'); g.fill('#atin','03:03'); g.click('.clk[data-for=atin]')
     v=g.input_value('#atin'); check(v!='03:03' and len(v)==5,'clock button fills now (%s)'%v)
