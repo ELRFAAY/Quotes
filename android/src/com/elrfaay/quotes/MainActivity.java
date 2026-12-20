@@ -20,6 +20,8 @@ import android.os.Looper;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.Toast;
@@ -50,6 +52,34 @@ public class MainActivity extends Activity {
                 try { startActivityForResult(p.createIntent(), REQ_FILE); }
                 catch (Exception e) { filecb = null; cb.onReceiveValue(null); return false; }
                 return true;
+            }
+        });
+        /* Offline OCR lives in assets/ocr and is served on a virtual https origin so Web Workers and fetch work
+           (the main page stays on file:///android_asset so saved data keeps its origin). */
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView w, String url) {
+                String pre = "https://appassets.questra/";
+                if (url == null || !url.startsWith(pre)) return null;
+                String path = url.substring(pre.length());
+                int q = path.indexOf('?'); if (q >= 0) path = path.substring(0, q);
+                if (path.length() == 0) path = "ocr.html";
+                if (path.contains("..")) return null;
+                try {
+                    java.io.InputStream in = getAssets().open("ocr/" + path);
+                    String mime = path.endsWith(".js") ? "text/javascript" : path.endsWith(".html") ? "text/html" : "application/octet-stream";
+                    WebResourceResponse r = new WebResourceResponse(mime, "utf-8", in);
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        java.util.HashMap<String, String> h = new java.util.HashMap<String, String>();
+                        h.put("Access-Control-Allow-Origin", "*");
+                        r.setResponseHeaders(h);
+                    }
+                    return r;
+                } catch (Exception e) { return null; }
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
+                if (url != null && (url.startsWith("file:///android_asset") || url.startsWith("https://appassets.questra/"))) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { }
+                return true;   /* same as before: links leave the app */
             }
         });
         web.addJavascriptInterface(new Bridge(), "Android");

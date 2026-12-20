@@ -127,7 +127,7 @@ var ATT=(function(){
       done(p);save();render();msg('اتسجل المكان (دقة '+Math.round(p.acc||0)+' متر)');
     }).catch(function(e){msg(e.message,true)});
   }
-  function addPlace(){locate(function(p){S.places.push({id:'p'+Date.now().toString(36),name:S.places.length?'فرع '+(S.places.length+1):'مكان الشغل',lat:p.lat,lon:p.lon})})}
+  function addPlace(){if(S.places.length>=2){msg('أقصى حاجة فرعين (مكانين شغل). امسح واحد لو عاوز تغيّره.',true);return}locate(function(p){S.places.push({id:'p'+Date.now().toString(36),name:S.places.length?'فرع '+(S.places.length+1):'مكان الشغل',lat:p.lat,lon:p.lon})})}
 
   /* ---- PDF report (canvas -> JPEG -> PDF, so Arabic is shaped by the WebView) ---- */
   function pdf(){

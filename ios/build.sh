@@ -8,7 +8,7 @@ rm -rf "$OUT"; mkdir -p "$APP"
 SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 xcrun --sdk iphoneos swiftc -sdk "$SDK" -target arm64-apple-ios15.0 -O -parse-as-library -module-name Questra ios/Sources/*.swift -o "$APP/Questra"
 cp ios/Info.plist "$APP/Info.plist"
-cp -R www "$APP/www"
+cp -R www "$APP/www"; rm -rf "$APP/www/ocr"   # OCR assets are Android only (13 MB)
 cp ios/icons/*.png "$APP/"
 plutil -lint "$APP/Info.plist"
 (cd "$OUT" && zip -qry Questra.ipa Payload)

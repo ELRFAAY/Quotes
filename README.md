@@ -14,3 +14,8 @@ New in 1.1: import items from PDF / Word (.docx) / Excel (.xlsx/.xls/.csv). Extr
 
 ## iPhone
 `releases/Questra_v9-ios-unsigned.ipa` (or Releases > "Latest build" > Questra-ios.ipa) is unsigned: install it with Sideloadly or AltStore using your Apple ID (re-sign every 7 days with a free account).
+
+
+## v3.1
+- Import items from a photo (offline OCR, Android only): pick an image, edit the grid (column roles, merge/delete rows and columns), add to the quote. See HANDOFF.md.
+- Attendance: at most 2 work places. New app icon (عالم التبريد logo).

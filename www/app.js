@@ -88,6 +88,10 @@ function make(kind){
   }).catch(function(e){alert('حصل خطأ: '+e.message)}).then(function(){btn.disabled=false});
 }
 $('add').onclick=function(){addItem();refresh()};
+window.QAdd=function(rows){
+  raw().forEach(function(r,i){if(!r.join('').trim())document.querySelectorAll('.item')[i].remove()});
+  rows.forEach(function(x){addItem(x[0],x[1],x[2])});refresh();
+};
 $('addPaste').onclick=function(){
   var txt=$('paste').value,msg=$('impmsg'),lines=[],ign=0;
   try{var r=QX.fromText(txt);lines=r.lines;ign=r.ignored}catch(e){lines=[]}
