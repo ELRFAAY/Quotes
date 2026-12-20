@@ -1,8 +1,8 @@
 /* Menu, sections, account (username, theme, backup), search and the hidden inventory. Loaded last. */
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي',search:'بحث',inventory:'البنود / الجرد'};
-  var KEYS=['username','att','draft','opts','units','theme','invpw'];
+  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي',payroll:'الراتب',profile:'الملف الشخصي',search:'بحث',inventory:'البنود / الجرد'};
+  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal'];
   var ANDROID_ONLY=!window.IOS;       /* inventory exists on Android only; search + the password gate are on both */
   var unlocked=false,invInited=false;
   function uname(){var u='';try{u=localStorage.getItem('username')||''}catch(e){}return u}
@@ -16,14 +16,17 @@
     $('mtitle').textContent=T[w];$('drawer').hidden=true;window.scrollTo(0,0);
     if(w==='account')$('uname').value=uname();
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
+    if(w==='payroll'||w==='profile')PAY.onShow(w);
     if(w==='inventory'&&!invInited){invInited=true;INV.init()}
     if(w==='inventory'&&INV.formOpen)INV.closeForm();
-    try{if(w==='quotes'||w==='attendance'||w==='account')localStorage.setItem('section',w)}catch(e){}
+    try{if(w==='quotes'||w==='attendance'||w==='account'||w==='payroll'||w==='profile')localStorage.setItem('section',w)}catch(e){}
   }
   function who(){var u=uname();$('duser').textContent=u?'المستخدم: '+u:''}
   $('menu').onclick=function(){$('drawer').hidden=!$('drawer').hidden};
   $('dq').onclick=function(){show('quotes')};$('da').onclick=function(){show('attendance')};$('dm').onclick=function(){show('account')};
   $('dinv').onclick=function(){show('inventory')};
+  $('dpay').onclick=function(){show('payroll')};$('dprof').onclick=function(){show('profile')};$('dhead').onclick=function(){show('profile')};$('pbtn').onclick=function(){show('profile')};
+  $('drawer').onclick=function(e){if(e.target===this)this.hidden=true}; /* tap outside the menu closes it */
   $('dback').onclick=function(){$('drawer').hidden=true};
   window.__back=function(){
     if(!$('drawer').hidden){$('drawer').hidden=true;return true}
@@ -49,7 +52,7 @@
     var n=$('uname').value.trim();
     if(!n){$('umsg').style.color='#b00020';$('umsg').textContent='اكتب الاسم الأول';return}
     try{localStorage.setItem('username',n)}catch(e){}
-    ATT.setName(n);who();$('umsg').style.color='#0a8a3a';$('umsg').textContent='اتحفظ الاسم، وبقى اسم الموظف في الحضور والتقرير';
+    ATT.setName(n);PAY.setName(n);who();$('umsg').style.color='#0a8a3a';$('umsg').textContent='اتحفظ الاسم، وبقى اسم الموظف في الحضور والتقرير';
   };
 
   /* ---- account: backup / restore (inventory with photos included when it exists) ---- */
@@ -101,7 +104,7 @@
     $('ilock').onclick=lock;
   }
 
-  lockUi();who();ATT.init(); /* always: re-creates the reminders after a restore or a new phone */
+  lockUi();who();ATT.init();PAY.init(); /* always: re-creates the reminders after a restore or a new phone */
   var s=null;try{s=localStorage.getItem('section')}catch(e){}
-  show(s==='attendance'||s==='account'?s:'quotes');
+  show(s==='attendance'||s==='account'||s==='payroll'||s==='profile'?s:'quotes');
 })();

@@ -26,7 +26,7 @@ with sync_playwright() as p:
     al=[json.loads(c[1]) for c in g.evaluate('window.__calls') if c[0]=='alarms'][-1]
     check(al[0]['hour']==8 and al[0]['min']==55 and al[1]['hour']==16 and al[1]['min']==55 and al[0]['off']==[6],'reminders 5 min before (08:55 / 16:55, Friday off)')
     g.click('#adoin'); g.wait_for_timeout(100); check('مكان الشغل' in g.inner_text('#amsg'),'blocks check-in without workplace')
-    check(not g.is_visible('#arad') and not g.is_visible('#agrace'),'radius + grace hidden before password'); g.click('#attendance summary'); check(not g.is_visible('#arad'),'still hidden inside settings'); g.click('#ahomebtn'); g.wait_for_timeout(200); check('اتسجل مكان الشغل' in g.inner_text('#amsg'),'workplace saved')
+    check(not g.is_visible('#arad') and not g.is_visible('#agrace'),'radius + grace hidden before password'); g.click('#attendance summary'); check(not g.is_visible('#arad'),'still hidden inside settings'); g.click('#aaddplace'); g.wait_for_timeout(200); check('اتسجل المكان' in g.inner_text('#amsg'),'workplace saved')
     g.fill('#atin','09:05'); g.click('#adoin'); g.wait_for_timeout(300); check('اتسجل الحضور الساعة 09:05' in g.inner_text('#amsg'),'check-in ok')
     g.evaluate("window.__loc={lat:30.06,lon:31.25,acc:8,mock:false}"); g.fill('#atout','17:00'); g.click('#adoout'); g.wait_for_timeout(300)
     check('بعيد' in g.inner_text('#amsg'),'far location rejected'); 

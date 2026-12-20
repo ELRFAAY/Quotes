@@ -105,7 +105,7 @@ $('addPaste').onclick=function(){
 };
 $('ic').onclick=function(){make('ic')};$('un').onclick=function(){make('un')};$('at').onclick=function(){make('at')};
 $('clear').onclick=function(){if(!confirm('تمسح العرض الحالي؟'))return;$('client').value='';$('date').value=today();$('items').innerHTML='';addItem();refresh()};
-document.addEventListener('input',function(e){if(e.target.id!=='paste')refresh()});
+var rt=0;document.addEventListener('input',function(e){if(e.target.id==='paste'||!e.target.closest||!e.target.closest('#quotes'))return;clearTimeout(rt);rt=setTimeout(refresh,120)});
 document.addEventListener('change',function(e){if(/^(fmt|mk|pct|co)$/.test(e.target.id))refresh()});
 (function(){
   var s=null;try{s=JSON.parse(localStorage.getItem('draft'))}catch(e){}

@@ -22,7 +22,7 @@ var ATT=(function(){
   function load(){
     var d=null;try{d=JSON.parse(localStorage.getItem('att'))}catch(e){}
     d=d||{};
-    return{name:d.name||'',inT:d.inT||'09:00',outT:d.outT||'17:00',off:Array.isArray(d.off)?d.off:[5],radius:d.radius||100,grace:d.grace||0,home:d.home||null,start:d.start||null,logs:d.logs||{}};
+    return{name:d.name||'',inT:d.inT||'09:00',outT:d.outT||'17:00',off:Array.isArray(d.off)?d.off:[5],radius:d.radius||100,grace:d.grace||0,places:Array.isArray(d.places)?d.places:(d.home&&d.home.lat!=null?[{id:'p1',name:'مكان الشغل',lat:d.home.lat,lon:d.home.lon}]:[]),start:d.start||null,logs:d.logs||{}};
   }
   function save(){try{localStorage.setItem('att',JSON.stringify(S))}catch(e){}}
   function p2(n){return(n<10?'0':'')+n}
@@ -61,13 +61,27 @@ var ATT=(function(){
     var T=M.t;
     $('astats').innerHTML='<div><b>'+hm(T.hours)+'</b>ساعات الشغل</div><div><b>'+T.present+'</b>أيام حضور</div><div><b>'+T.absent+'</b>أيام غياب</div><div><b>'+T.late+'</b>مرات تأخير</div><div><b>'+hm(T.lateMin)+'</b>إجمالي التأخير</div>';
     M.rows.forEach(function(r){
-      h+='<tr'+(r.absent?' class="ab"':'')+'><td>'+r.d+'</td><td>'+r.day+'</td><td>'+(r.in||(r.absent?'غياب':'—'))+'</td><td>'+(r.out||'—')+'</td><td>'+(r.h?hm(r.h):'—')+'</td><td>'+(r.late?hm(r.late):'—')+'</td><td>'+(S.logs[r.k]?'<button class="x" data-k="'+r.k+'">✕</button>':'')+'</td></tr>';
+      h+='<tr'+(r.absent?' class="ab"':'')+'><td>'+r.d+'</td><td>'+r.day+'</td><td>'+(r.in||(r.absent?'غياب':'—'))+placeLabel(S.logs[r.k],'inPlace')+'</td><td>'+(r.out||'—')+placeLabel(S.logs[r.k],'outPlace')+'</td><td>'+(r.h?hm(r.h):'—')+'</td><td>'+(r.late?hm(r.late):'—')+'</td><td>'+(S.logs[r.k]?'<button class="x" data-k="'+r.k+'">✕</button>':'')+'</td></tr>';
     });
     $('arows').innerHTML=h||'<tr><td colspan="7">مفيش تسجيلات في الشهر ده</td></tr>';
     var L=S.logs[key(new Date())]||{};
-    $('atoday').textContent=(L.in?'حضور '+L.in:'لسه ما سجلتش حضور')+(L.out?' — انصراف '+L.out:'');
-    $('ahome').textContent=S.home?'مكان الشغل متسجل (دايرة '+S.radius+' متر)':'مكان الشغل لسه ما اتحددش';
+    $('atoday').textContent=(L.in?'حضور '+L.in+(L.inPlace&&S.places.length>1?' ('+L.inPlace+')':''):'لسه ما سجلتش حضور')+(L.out?' — انصراف '+L.out+(L.outPlace&&S.places.length>1?' ('+L.outPlace+')':''):'');
+    renderPlaces();
   }
+  /* work places (branches): list in the settings + the "where am I signing in" choice */
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function renderPlaces(){
+    var h='';
+    S.places.forEach(function(p,i){
+      h+='<div class="row" data-i="'+i+'"><input class="pn" value="'+esc(p.name)+'" aria-label="اسم المكان"><button class="pu" style="flex:0 0 auto;width:auto">حدّث موقعي</button><button class="pd dng" style="flex:0 0 44px;width:44px">✕</button></div>';
+    });
+    $('aplaces').innerHTML=h||'<p style="font-size:13px;margin:4px 0">لسه ما اتحددش أي مكان شغل. اضغط الزرار اللي تحت وإنت واقف فيه (دايرة '+S.radius+' متر).</p>';
+    var sel=$('aplace'),old=sel.value;
+    sel.innerHTML='<option value="auto">تلقائي (أقرب فرع)</option>'+S.places.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('');
+    sel.value=[].some.call(sel.options,function(o){return o.value===old})?old:'auto';
+    $('aplwrap').hidden=S.places.length<2;
+  }
+  function placeLabel(L,k){return S.places.length>1&&L&&L[k]?'<small style="display:block;opacity:.7">'+esc(L[k])+'</small>':''}
   function fillSettings(){
     $('aname').value=S.name;$('ain').value=S.inT;$('aout').value=S.outT;$('arad').value=S.radius;$('agrace').value=S.grace;
     [].forEach.call(document.querySelectorAll('.aoff'),function(b){b.checked=S.off.indexOf(+b.value)>=0});
@@ -92,26 +106,28 @@ var ATT=(function(){
   function record(kind){
     var time=$(kind==='in'?'atin':'atout').value;
     if(!time)return msg('اختار الوقت الأول',true);
-    if(!S.home)return msg('حدد مكان الشغل الأول (من الإعدادات تحت)',true);
+    if(!S.places.length)return msg('حدد مكان الشغل الأول (من الإعدادات تحت)',true);
     var btn=$(kind==='in'?'adoin':'adoout');btn.disabled=true;msg('تأكيد الهوية...');
     native('auth','تسجيل '+(kind==='in'?'حضور':'انصراف')).then(function(){msg('بحدد موقعك...');return native('location')}).then(function(p){
       if(p.mock)throw new Error('الموقع ده مزيف، مش مقبول');
-      var d=Math.round(dist(S.home.lat,S.home.lon,p.lat,p.lon));
-      if(d>S.radius)throw new Error('إنت بعيد عن مكان الشغل بحوالي '+d+' متر');
+      var want=$('aplace').value,list=S.places.filter(function(x){return want==='auto'||S.places.length<2||x.id===want}),best=null,d=1e12;
+      list.forEach(function(x){var v=Math.round(dist(x.lat,x.lon,p.lat,p.lon));if(v<d){d=v;best=x}});
+      if(!best||d>S.radius)throw new Error('إنت بعيد عن '+(list.length>1?'أقرب فرع':'مكان الشغل')+' بحوالي '+d+' متر');
       var k=key(new Date()),L=S.logs[k]||(S.logs[k]={});
       if(!S.start)S.start=k;
       if(kind==='in')L.in=time;else L.out=time;
-      L[kind+'At']=new Date().toISOString();L[kind+'Dist']=d;
+      L[kind+'At']=new Date().toISOString();L[kind+'Dist']=d;L[kind+'Place']=best.name;
       save();render();msg('اتسجل '+(kind==='in'?'الحضور':'الانصراف')+' الساعة '+time);
     }).catch(function(e){msg(e.message,true)}).then(function(){btn.disabled=false});
   }
-  function setHome(){
+  function locate(done){
     msg('بحدد موقعك...');
     native('location').then(function(p){
       if(p.mock)throw new Error('الموقع ده مزيف');
-      S.home={lat:p.lat,lon:p.lon};save();render();msg('اتسجل مكان الشغل (دقة '+Math.round(p.acc||0)+' متر)');
+      done(p);save();render();msg('اتسجل المكان (دقة '+Math.round(p.acc||0)+' متر)');
     }).catch(function(e){msg(e.message,true)});
   }
+  function addPlace(){locate(function(p){S.places.push({id:'p'+Date.now().toString(36),name:S.places.length?'فرع '+(S.places.length+1):'مكان الشغل',lat:p.lat,lon:p.lon})})}
 
   /* ---- PDF report (canvas -> JPEG -> PDF, so Arabic is shaped by the WebView) ---- */
   function pdf(){
@@ -160,7 +176,13 @@ var ATT=(function(){
     $('atin').value=S.inT;$('atout').value=S.outT;
     fillSettings();render();pushAlarms();
     $('adoin').onclick=function(){record('in')};$('adoout').onclick=function(){record('out')};
-    $('ahomebtn').onclick=setHome;$('apdf').onclick=pdf;
+    $('aaddplace').onclick=addPlace;
+    $('aplaces').onchange=function(e){var r=e.target.closest&&e.target.closest('[data-i]');if(r&&e.target.className==='pn'){S.places[+r.getAttribute('data-i')].name=e.target.value.trim()||'مكان الشغل';save();render()}};
+    $('aplaces').onclick=function(e){
+      var r=e.target.closest&&e.target.closest('[data-i]');if(!r)return;var i=+r.getAttribute('data-i');
+      if(e.target.className.indexOf('pd')>=0){if(confirm('تمسح مكان الشغل ده؟')){S.places.splice(i,1);save();render()}}
+      else if(e.target.className.indexOf('pu')>=0)locate(function(p){S.places[i].lat=p.lat;S.places[i].lon=p.lon});
+    };$('apdf').onclick=pdf;
     $('amonth').onchange=render;
     ['aname','ain','aout','arad','agrace'].forEach(function(i){$(i).onchange=function(){readSettings();$('atin').value=S.inT;$('atout').value=S.outT}});
     [].forEach.call(document.querySelectorAll('.aoff'),function(b){b.onchange=readSettings});

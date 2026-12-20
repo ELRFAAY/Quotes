@@ -56,7 +56,7 @@ with sync_playwright() as p:
     g2.click('#menu'); g2.click('#dm'); g2.set_input_files('#bfile',str(OUT/'bk.json')); g2.wait_for_timeout(1200)
     g2.click('#sbtn'); g2.fill('#sq','7777'); g2.wait_for_timeout(200); check('تكييف شارب' in g2.inner_text('#ilist') and 'SH-24' in g2.inner_text('#ilist'),'inventory restored with new password')
     # dark mode
-    g2.click('#menu'); g2.click('#dm'); g2.select_option('#theme','dark'); 
+    g2.click('#menu'); g2.click('#dprof'); g2.select_option('#theme','dark'); 
     check(g2.evaluate('document.documentElement.dataset.theme')=='dark','dark theme applied')
     bg=g2.evaluate('getComputedStyle(document.body).backgroundColor'); check(bg=='rgb(17, 22, 28)','dark body colour '+bg)
     g2.screenshot(path=str(OUT/'dark_account.png'))
