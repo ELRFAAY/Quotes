@@ -14,7 +14,7 @@ def route(r):
 ITEMS="[].map.call(document.querySelectorAll('.item'),e=>[e.querySelector('.d').value,e.querySelector('.q').value,e.querySelector('.p').value])"
 with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844}); c.route('https://appassets.questra/**',route)
-    g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)))
+    g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.on('dialog',lambda d:d.accept())
     g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
     check(g.evaluate("document.getElementById('scanmode').value")=='text','default = text like the first versions')
     g.set_input_files('#file',str(IMG)); g.wait_for_function("/راجعهم/.test(document.getElementById('impmsg').textContent)",timeout=200000)
