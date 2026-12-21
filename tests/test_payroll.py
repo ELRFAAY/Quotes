@@ -5,6 +5,9 @@ URL=(pathlib.Path(__file__).resolve().parent.parent/'www'/'index.html').as_uri()
 OUT=pathlib.Path(tempfile.mkdtemp())
 FAKE="window.__saves=[];window.Android={save:function(n,b){window.__saves.push({name:n,b64:b})},call:function(i,n,a){var d=window.__pos||{lat:30.04,lon:31.23};setTimeout(function(){window.__nat(i,{ok:true,lat:d.lat,lon:d.lon,acc:5,mock:false})},5)}};"
 fails=[]
+def UNL(g):
+    g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(300)
+
 def check(c,m):
     print('ok  ' if c else 'FAIL',m)
     if not c: fails.append(m)
@@ -33,11 +36,11 @@ with sync_playwright() as p:
     g.select_option('#theme','dark'); g.evaluate("document.querySelector('#theme').dispatchEvent(new Event('change'))"); check(g.evaluate('document.documentElement.dataset.theme')=='dark','dark mode')
     g.select_option('#theme','light'); g.evaluate("document.querySelector('#theme').dispatchEvent(new Event('change'))")
     # payroll: weekly person (active = الأخ)
-    g.click('#menu'); g.click('#dpay'); check(g.is_visible('#payroll'),'payroll opens')
+    UNL(g); check(g.is_visible('#payroll'),'payroll opens')
     check(not g.is_visible('#rper1') is False or True,'form')
-    g.fill('#sdate','2026-12-05'); g.fill('#samt','600'); g.click('#sadd')
-    check('600' in g.inner_text('#slist') and 'شهور' not in g.inner_text('#slist'),'advance listed, one month only')
-    g.fill('#rdate','2026-12-04'); g.fill('#rmonth','2026-12'); g.select_option('#rweek','1'); g.fill('#ramt','1200'); g.fill('#rnote','أول أسبوع'); g.click('#radd')
+    check(not g.is_visible('#advcard'),'advances hidden for a weekly person')
+    check('المتبقي ليك' in g.inner_text('#rhead'),'balance line (negative = still owed)')
+    g.fill('#rdate','2026-12-04'); g.select_option('#rmonth','2026-12'); g.select_option('#rweek','1'); g.fill('#ramt','1200'); g.fill('#rnote','أول أسبوع'); g.click('#radd')
     check('1,200' in g.inner_text('#rlist'),'weekly payment listed')
     rl=g.inner_text('#rlist'); check('04/12/2026' in rl and 'أول أسبوع' in rl and 'الأسبوع' in rl,'list shows date, amount, week number, note')
     check(g.locator('#ptype option').count()==2,'only monthly + weekly types')
@@ -46,23 +49,35 @@ with sync_playwright() as p:
     st=g.inner_text('#rstats'); check('2,300' in st,'stats total 2,300')
     check(g.locator('#rchart div').count()==12,'12 month bars')
     # exports weekly
-    g.fill('#xmonth','2026-12')
-    for k in ('xpdf','xdocx','xxlsx'): g.click('#'+k)
-    saves=g.evaluate('window.__saves'); check(len(saves)==3,'3 files saved: '+', '.join(s['name'] for s in saves))
+    g.select_option('#xmonth','2026-12')
+    g.click('#xpdf')
+    saves=g.evaluate('window.__saves'); check(len(saves)==1,'1 file saved: '+', '.join(s['name'] for s in saves))
     for s in saves: (OUT/('weekly'+pathlib.Path(s['name']).suffix)).write_bytes(base64.b64decode(s['b64']))
     # advances report + monthly person
     M=g.evaluate("PAY._model()"); check(M['kind']=='week' and M['rows'][0][2]==1200 and M['rows'][1][3]==2 and M['rows'][0][4]=='أول أسبوع','weekly PDF lists every payment: date, amount, week, note')
-    g.select_option('#xkind','adv'); g.fill('#xmonth','2026-12')
-    for k in ('xpdf','xdocx','xxlsx'): g.click('#'+k)
-    saves=g.evaluate('window.__saves')[3:]
+    g.select_option('#xkind','adv'); g.select_option('#xmonth','2026-12')
+    g.click('#xpdf')
+    saves=g.evaluate('window.__saves')[1:]
     for s in saves: (OUT/('adv'+pathlib.Path(s['name']).suffix)).write_bytes(base64.b64decode(s['b64']))
-    g.click('#menu'); g.click('#dgear'); g.select_option('#ptype','monthly'); g.fill('#psalary','5000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))"); g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(100)
+    g.click('#menu'); g.click('#dgear'); g.select_option('#ptype','monthly'); g.fill('#psalary','5000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))"); UNL(g); g.wait_for_timeout(100)
     check('أحمد' in g.inner_text('#rhead'),'monthly person')
-    g.fill('#rdate','2026-12-01'); g.fill('#rmonth','2026-12'); g.fill('#ramt','5000'); g.click('#radd')
+    g.fill('#rdate','2026-12-01'); g.select_option('#rmonth','2026-12'); g.fill('#ramt','5000'); g.click('#radd')
     g.select_option('#xkind','pay')
-    for k in ('xpdf','xdocx','xxlsx'): g.click('#'+k)
-    saves=g.evaluate('window.__saves')[6:]
+    g.click('#xpdf')
+    saves=g.evaluate('window.__saves')[2:]
     for s in saves: (OUT/('monthly'+pathlib.Path(s['name']).suffix)).write_bytes(base64.b64decode(s['b64']))
+    # v3.5: weeks = Thursdays, month labels, print, themed selects, over-salary warning, history
+    check(g.evaluate("PAY._weeksIn('2026-12')")==5 and g.evaluate("PAY._weeksIn('2026-11')")==4,'Dec 2026 has 5 Thursdays, Nov 2026 has 4')
+    check(g.evaluate("PAY._weekOf('2026-12-31')")==5 and g.evaluate("PAY._weekOf('2026-12-04')")==2 and g.evaluate("PAY._weekOf('2026-12-03')")==1,'week index by Thursday')
+    check('5 أسابيع' in g.inner_text('#rmonth') and '4 أسابيع' in g.inner_text('#rmonth'),'month picker shows 4/5 weeks')
+    g.select_option('#rmonth','2026-12'); check(g.locator('#rweek option').count()==5,'5 week options for Dec')
+    g.select_option('#rmonth','2026-11'); check(g.locator('#rweek option').count()==4,'4 week options for Nov')
+    g.evaluate("window.__prints=[];window.Android.print=function(n,b){window.__prints.push(n)}"); g.click('#xprint'); g.wait_for_timeout(300); print('PR',g.evaluate('window.__prints'))
+    check(len(g.evaluate('window.__prints'))>=1 and g.evaluate('window.__prints.slice(-1)[0]').endswith('.pdf'),'print sends a PDF to the native print screen')
+    check(not g.query_selector('#xdocx') and not g.query_selector('#xxlsx') and g.inner_text('#xpdf')=='تصدير','single export button')
+    g.evaluate("document.documentElement.dataset.theme='dark'")
+    check(g.evaluate("getComputedStyle(document.getElementById('rmonth')).backgroundColor")!='rgb(255, 255, 255)','selects follow the dark theme')
+    msgs=[]; g.remove_listener('dialog',g.listeners('dialog')[0]) if False else None
     # backup contains everything
     g.click('#menu'); g.click('#dm'); g.click('#bsave'); g.wait_for_timeout(300)
     o=json.loads(base64.b64decode(g.evaluate('window.__saves[window.__saves.length-1].b64')))

@@ -72,20 +72,51 @@ function fileBase(client,kind,iso){
   var c=client.replace(/[\\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/^\s*شركة\s+/,'').replace(/\s+/g,' ').trim();
   return c?c+' عرض سعر':({ic:'Intercool',un:'United',at:'AlamElTabreed'})[kind]+'_quote_'+iso;
 }
-function make(kind){
+function make(kind,mode){
+  var prt=mode==='print';
   var p=markPct();
   if(p===null)return alert('اكتب نسبة فرق السعر صح (رقم من 0 لـ 100)');
   var data=read(kind===$('co').value?p:0);
   if(data.bad)return alert('فيه رقم مكتوب غلط في العدد أو السعر');
   if(!data.items.length)return alert('اكتب بند واحد على الأقل');
-  var btn=$(kind),pdf=$('fmt').value==='pdf',ext=pdf?'.pdf':kind==='at'?'.xlsx':'.docx';btn.disabled=true;
+  var btn=$(prt?'p'+kind:kind),pdf=prt||$('fmt').value==='pdf',ext=pdf?'.pdf':kind==='at'?'.xlsx':'.docx';btn.disabled=true;
   var d=new Date(),iso=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
   var client=$('client').value.trim(),date=latin($('date').value);
   var name=fileBase(client,kind,iso)+ext;
   new Promise(function(ok){ok(pdf?QPDF.make(kind,client,date,data,money):kind==='at'?qxlsxMake(client,date,data):qdocxMake(kind,client,date,data))}).then(function(out){
-    if(window.Android)Android.save(name,b64(out));
+    histAdd(client,date,data.total,kind);
+    if(prt)QPRINT(name,out);
+    else if(window.Android)Android.save(name,b64(out));
     else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:pdf?'application/pdf':kind==='at'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));a.download=name;a.click()}
   }).catch(function(e){alert('حصل خطأ: '+e.message)}).then(function(){btn.disabled=false});
+}
+/* history of made quotes (client, date, total, items) kept in 'qhist' (also in the backup); tap one to reopen it */
+function histGet(){try{return JSON.parse(localStorage.getItem('qhist'))||[]}catch(e){return[]}}
+function histAdd(client,date,total,kind){
+  var h=histGet(),it=raw(),key=client+'|'+JSON.stringify(it);
+  h=h.filter(function(x){return x.k!==key});
+  h.unshift({k:key,c:client,dt:date,t:total,co:kind,i:it,at:Date.now()});
+  try{localStorage.setItem('qhist',JSON.stringify(h.slice(0,60)))}catch(e){}
+  histRender();
+}
+function histRender(){
+  var h=histGet(),box=$('hlist');
+  box.innerHTML=h.length?'':'<p>لسه ما فيش عروض اتعملت</p>';
+  h.forEach(function(x,n){
+    var r=document.createElement('div');r.className='hist';
+    var b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';
+    b.firstChild.textContent=x.c||'من غير اسم عميل';
+    b.lastChild.textContent=(x.dt||'')+' — '+(x.t==null?'':money(x.t))+' — '+(x.i||[]).filter(function(r){return r.join('').trim()}).length+' بند';
+    b.onclick=function(){
+      if(!confirm('تفتح العرض ده للتعديل؟ العرض الحالي هيتبدل.'))return;
+      $('client').value=x.c||'';$('date').value=x.dt||today();$('items').innerHTML='';
+      (x.i||[]).forEach(function(q){addItem(q[0],q[1],q[2],q[3])});if(!(x.i||[]).length)addItem();
+      refresh();window.scrollTo(0,0);
+    };
+    var del=document.createElement('button');del.type='button';del.className='x';del.textContent='✕';
+    del.onclick=function(){if(!confirm('تمسح العرض ده من السجل؟'))return;var a=histGet();a.splice(n,1);try{localStorage.setItem('qhist',JSON.stringify(a))}catch(e){}histRender()};
+    r.appendChild(b);r.appendChild(del);box.appendChild(r);
+  });
 }
 $('add').onclick=function(){addItem();refresh()};
 window.QAdd=function(rows){
@@ -108,6 +139,8 @@ $('addPaste').onclick=function(){
   if(lines.length)msg.textContent='اتضاف '+lines.length+' بند'+(ign&&!plain?' وتجاهلت '+ign+' سطر مش بنود (تاريخ، شروط، عنوان...)':'')+'. راجع الأسعار والكميات.';
 };
 $('ic').onclick=function(){make('ic')};$('un').onclick=function(){make('un')};$('at').onclick=function(){make('at')};
+$('pic').onclick=function(){make('ic','print')};$('pun').onclick=function(){make('un','print')};$('pat').onclick=function(){make('at','print')};
+histRender();
 $('clear').onclick=function(){if(!confirm('تمسح العرض الحالي؟'))return;$('client').value='';$('date').value=today();$('items').innerHTML='';addItem();refresh()};
 var rt=0;document.addEventListener('input',function(e){if(e.target.id==='paste'||!e.target.closest||!e.target.closest('#quotes'))return;clearTimeout(rt);rt=setTimeout(refresh,120)});
 document.addEventListener('change',function(e){if(/^(fmt|mk|pct|co)$/.test(e.target.id))refresh()});

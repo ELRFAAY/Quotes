@@ -2,7 +2,7 @@
 (function(){
   var $=function(i){return document.getElementById(i)};
   var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي',payroll:'الراتب',profile:'الإعدادات',search:'بحث',inventory:'البنود / الجرد'};
-  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur'];
+  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur','qhist','bkat'];
   var ANDROID_ONLY=!window.IOS;       /* inventory exists on Android only; search + the password gate are on both */
   var unlocked=false,invInited=false;
   function uname(){var u='';try{u=localStorage.getItem('username')||''}catch(e){}return u}
@@ -12,6 +12,7 @@
   function lockUi(){$('apriv').hidden=!unlocked;$('dinv').hidden=!(unlocked&&ANDROID_ONLY);$('dlock').hidden=!unlocked}
   function show(w){
     if(w==='inventory'&&!(unlocked&&ANDROID_ONLY))w='quotes';
+    if(w==='payroll'&&!payOk){askPay(function(){show('payroll')});return}
     Object.keys(T).forEach(function(k){$(k).hidden=k!==w});
     $('mtitle').textContent=T[w];QUI.drawer(false);window.scrollTo(0,0);
     if(w==='account')$('uname').value=uname();
@@ -20,6 +21,20 @@
     if(w==='inventory'&&!invInited){invInited=true;INV.init()}
     if(w==='inventory'&&INV.formOpen)INV.closeForm();
     try{if(w==='quotes'||w==='attendance'||w==='account'||w==='payroll'||w==='profile')localStorage.setItem('section',w)}catch(e){}
+  }
+  /* payroll lock: fingerprint/face (the phone's own screen lock) first; when that is not there or is cancelled, the secret code */
+  var payOk=false;
+  function askPay(done){
+    function ok(){payOk=true;done()}
+    function code(msg){
+      var o=document.createElement('div');o.id='plock';
+      o.innerHTML='<div class="card"><b>الراتب مقفول</b><div style="margin:6px 0;font-size:14px">'+msg+'</div><input id="plpw" type="password" inputmode="numeric" dir="ltr" autocomplete="off"><div id="plm" class="neg" style="min-height:20px;margin-top:6px"></div><div class="row"><button class="main" id="plok" style="margin:0">فتح</button><button id="plno">إلغاء</button></div></div>';
+      document.body.appendChild(o);$('plpw').focus();
+      function go(){if(SEARCH.isSecret($('plpw').value)){o.remove();ok()}else $('plm').textContent='الرمز غلط'}
+      $('plok').onclick=go;$('plpw').onkeydown=function(e){if(e.key==='Enter')go()};$('plno').onclick=function(){o.remove()};
+    }
+    if(window.Android&&Android.call&&ATT.native)ATT.native('auth','فتح الراتب').then(ok).catch(function(){code('اكتب الرمز السري (البصمة مش متاحة أو اتلغت)')});
+    else code('اكتب الرمز السري');
   }
   function who(){var u=uname();$('duser').textContent=u?'المستخدم: '+u:''}
   $('menu').onclick=function(){QUI.drawer($('drawer').hidden)};
@@ -64,7 +79,7 @@
       var name='عالم التبريد نسخة احتياطية '+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
       if(window.Android&&Android.save){var b=new TextEncoder().encode(o),s='';for(var i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));Android.save(name,btoa(s))}
       else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'application/json'}));a.download=name;a.click()}
-      bmsg('جاري الحفظ... ابعت الملف لنفسك عشان تلاقيه على الموبايل الجديد');
+      try{localStorage.setItem('bkat',String(Date.now()))}catch(e){}bmsg('جاري الحفظ... ابعت الملف لنفسك عشان تلاقيه على الموبايل الجديد');
     }).catch(function(e){bmsg('النسخة فشلت: '+e.message,true)});
   };
   $('bfile').onchange=function(){
@@ -87,7 +102,7 @@
   function unlock(){
     unlocked=true;lockUi();$('sq').value='';$('sres').innerHTML='';show(ANDROID_ONLY?'inventory':'attendance');
   }
-  function lock(){unlocked=false;lockUi();show('quotes')}
+  function lock(){unlocked=false;payOk=false;lockUi();show('quotes')}
   $('dlock').onclick=lock;
   {
     $('sbtn').hidden=false;
@@ -104,6 +119,17 @@
     $('ilock').onclick=lock;
   }
 
+  /* monthly backup reminder: a bar under the title when the last backup is older than 30 days (snooze 3 days) */
+  (function(){
+    var DAY=864e5,now=Date.now(),last=+localStorage.getItem('bkat')||0,snz=+localStorage.getItem('bksnz')||0;
+    if(!last){try{localStorage.setItem('bkat',String(now))}catch(e){}return}  /* first run: start the 30 days now */
+    if(now-last<30*DAY||now<snz)return;
+    var b=document.createElement('div');b.className='card';b.style.cssText='border-color:var(--acc)';
+    b.innerHTML='<b>فاكر النسخة الاحتياطية؟</b><div style="margin:6px 0">عدّى أكتر من شهر على آخر نسخة.</div><div class="row"><button class="main" id="bkgo" style="margin:0">اعمل نسخة دلوقتي</button><button id="bkno">بعدين</button></div>';
+    $('bar').insertAdjacentElement('afterend',b);
+    $('bkgo').onclick=function(){b.remove();show('account')};
+    $('bkno').onclick=function(){try{localStorage.setItem('bksnz',String(Date.now()+3*DAY))}catch(e){}b.remove()};
+  })();
   lockUi();who();ATT.init();PAY.init(); /* always: re-creates the reminders after a restore or a new phone */
   var s=null;try{s=localStorage.getItem('section')}catch(e){}
   show(s==='attendance'||s==='account'||s==='payroll'||s==='profile'?s:'quotes');

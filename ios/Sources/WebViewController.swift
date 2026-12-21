@@ -16,6 +16,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     window.IOS = true;
     window.Android = {
       save: function (n, b) { window.webkit.messageHandlers.native.postMessage({ t: 'save', name: n, b64: b }); },
+      print: function (n, b) { window.webkit.messageHandlers.native.postMessage({ t: 'print', name: n, b64: b }); },
       call: function (i, n, a) { window.webkit.messageHandlers.native.postMessage({ t: 'call', id: i, name: n, arg: String(a || '') }); }
     };
     """
@@ -72,6 +73,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         guard let d = m.body as? [String: Any], let t = d["t"] as? String else { return }
         if t == "save" {
             save(name: d["name"] as? String ?? "file", b64: d["b64"] as? String ?? "")
+        } else if t == "print" {
+            printPDF(name: d["name"] as? String ?? "document", b64: d["b64"] as? String ?? "")
         } else if t == "call" {
             let id = (d["id"] as? NSNumber)?.intValue ?? -1
             let name = d["name"] as? String ?? ""
@@ -105,6 +108,19 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         vc.popoverPresentationController?.sourceView = view
         vc.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
         present(vc, animated: true)
+    }
+
+    // MARK: print (iOS print sheet with the available AirPrint printers)
+
+    private func printPDF(name: String, b64: String) {
+        guard let data = Data(base64Encoded: b64), UIPrintInteractionController.isPrintingAvailable else { return }
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .general
+        info.jobName = name
+        let pc = UIPrintInteractionController.shared
+        pc.printInfo = info
+        pc.printingItem = data
+        pc.present(animated: true, completionHandler: nil)
     }
 
     // MARK: Face ID (passcode as fallback)

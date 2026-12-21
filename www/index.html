@@ -46,6 +46,9 @@ button.eye{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid v
 .phead{display:flex;align-items:center;gap:10px}
 html[data-blur="1"] #rhead .kv b,html[data-blur="1"] #rlist .prow b,html[data-blur="1"] #rlist .wrow b,html[data-blur="1"] #rlist .kv b,html[data-blur="1"] #rstats .sgrid b,html[data-blur="1"] #rstats .kv b,html[data-blur="1"] #slist .prow b,html[data-blur="1"] #psum .kv b,html[data-blur="1"] #rchart span{filter:blur(7px);transition:filter .2s}
 html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
+.card{box-shadow:0 1px 3px rgba(0,0,0,.08)}.card>b:first-child{display:block;font-size:17px;color:var(--acc);margin-bottom:4px}button.main{border-radius:12px}input,select,textarea{min-height:46px}#plock{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#plock .card{width:100%;max-width:340px}.neg{color:var(--dng)}
+select,option,optgroup{background-color:var(--inb);color:var(--tx)}select{color-scheme:inherit}html[data-theme=dark] select,html[data-theme=dark] option{color-scheme:dark}
+.hist{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bd);padding:8px 0}.hist>button:first-child{text-align:start;flex:1;background:transparent;border:0;padding:4px}.hist small{display:block;opacity:.7}.hist .x{flex:0 0 40px;width:40px;padding:4px;border:0;background:transparent;color:var(--dng)}button.prt{background:transparent;border:1px solid var(--acc);color:var(--acc);margin-top:6px;padding:10px}
 </style></head><body>
 <div id="bar"><button id="menu" aria-label="القائمة">&#9776;</button><span id="mtitle"></span><button id="pbtn" aria-label="الملف الشخصي"><span class="avatar" id="pav"></span></button><button id="tbtn" aria-label="المظهر"></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
 <div id="drawer" hidden><div class="pane"><div class="dtop"><button id="dgear" class="gear" aria-label="الإعدادات" data-ic="gear"></button></div><div class="dhead" id="dhead"><span class="avatar" id="dav"></span><div><b class="dlogo">عالم التبريد</b><div id="duser" style="font-size:14px;margin:4px 0"></div></div></div><button id="dq" data-ic="doc">عروض الأسعار</button><button id="da" data-ic="clock">الحضور والانصراف</button><button id="dpay" data-ic="wallet">الراتب</button><button id="dm" data-ic="save">حسابي والنسخ الاحتياطي</button><button id="dinv" data-ic="box" hidden>البنود / الجرد</button><button id="dlock" class="dng" data-ic="lock" hidden>قفل الخانات المخفية</button><button id="dback" data-ic="x">إغلاق</button></div></div>
@@ -54,7 +57,7 @@ html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 <label>التاريخ</label><input id="date" dir="ltr">
 <div id="items"></div>
 <button id="add">+ بند جديد</button>
-<div class="imp"><label>استيراد بنود من ملف (PDF / Word / Excel)</label><input type="file" id="file" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xls,application/vnd.ms-excel,.csv,text/csv"><label style="margin-top:10px">استيراد من صورة (بيقرأ الجدول من غير إنترنت)</label><input type="file" id="imgfile" accept="image/*"><div id="impmsg"></div></div>
+<div class="imp"><label>استيراد بنود من ملف أو صورة (PDF / Word / Excel / صورة)</label><input type="file" id="file" accept="image/*,.pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xls,application/vnd.ms-excel,.csv,text/csv"><input type="file" id="imgfile" accept="image/*" hidden><div id="impmsg"></div></div>
 <details id="pd"><summary>لصق بنود (بيان | عدد | سعر)</summary><textarea id="paste" rows="5"></textarea><button id="addPaste">إضافة البنود</button></details>
 <div id="total"></div>
 <div class="opt">
@@ -65,23 +68,25 @@ html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 <button class="main" id="ic">حفظ Intercool (PDF)</button>
 <button class="main" id="un">حفظ United (PDF)</button>
 <button class="main" id="at">حفظ عالم التبريد (PDF)</button>
+<div class="row"><button class="prt" id="pic">طباعة Intercool</button><button class="prt" id="pun">طباعة United</button><button class="prt" id="pat">طباعة عالم التبريد</button></div>
+<details id="hd" class="card"><summary><b>سجل العروض السابقة</b></summary><div id="hlist"></div></details>
 <button id="clear" style="margin-top:18px">عرض سعر جديد (مسح)</button>
 </div>
 <div id="payroll" hidden>
 <div class="card"><div class="row"><select id="rperson" hidden></select><select id="ryear"></select></div><div id="rhead" style="margin-top:8px"></div></div>
 <div class="card"><b>تسجيل قبض</b>
 <div class="row"><div><label>التاريخ</label><input type="date" id="rdate"></div><div><label>المبلغ</label><input id="ramt" inputmode="decimal" dir="ltr"></div></div>
-<div class="row"><div id="rper1"><label>عن شهر</label><input type="month" id="rmonth"></div><div id="rper2"><label>الأسبوع</label><select id="rweek"><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option><option value="4">الرابع</option><option value="5">الخامس</option></select></div></div>
-<label>ملاحظات</label><input id="rnote"><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
+<div class="row"><div id="rper1"><label>عن شهر</label><select id="rmonth"></select></div><div id="rper2"><label>الأسبوع</label><select id="rweek"></select></div></div>
+<div id="rhint" style="font-size:13px;opacity:.85;margin-top:6px"></div><label>ملاحظات</label><input id="rnote"><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
 <div class="card"><b>القبض المسجل</b><div id="rlist"></div></div>
-<div class="card"><b id="slab">السلف</b>
+<div class="card" id="advcard"><b id="slab">السلف</b>
 <div class="row"><div><label>التاريخ</label><input type="date" id="sdate"></div><div><label>المبلغ</label><input id="samt" inputmode="decimal" dir="ltr"></div></div>
 <label>السبب</label><input id="sreason">
-<div id="smsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="sadd">تسجيل سلفة</button><div id="slist" style="margin-top:10px"></div></div>
+<div id="smsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="sadd">تسجيل سلفة</button><button id="sshow" type="button" style="margin-top:10px">عرض كل السلف</button><div id="slist" style="margin-top:10px" hidden></div></div>
 <div class="card"><b>إحصائيات</b><div id="rstats" style="margin-top:8px"></div><div id="rchart"></div></div>
 <div class="card"><b>تصدير سجل</b><label>نوع السجل</label><select id="xkind"><option value="pay">سجل القبض (حسب طريقة القبض)</option><option value="adv">سجل السلف (شهر واحد)</option></select>
-<label id="xmlab">الشهر</label><input type="month" id="xmonth">
-<div class="row"><button class="main" id="xpdf">PDF</button><button class="main" id="xdocx">Word</button><button class="main" id="xxlsx">Excel</button></div><div id="xmsg" style="min-height:22px;margin-top:6px"></div></div>
+<label id="xmlab">الشهر</label><select id="xmonth"></select>
+<button class="main" id="xpdf">تصدير</button><button class="prt" id="xprint">طباعة</button><div id="xmsg" style="min-height:22px;margin-top:6px"></div></div>
 </div>
 <div id="profile" hidden>
 <div class="card"><div class="phead"><div class="avatar big" id="pphoto"></div><div>
@@ -142,4 +147,4 @@ html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 <label>أماكن الشغل (الفروع)</label><div id="aplaces"></div><button id="aaddplace">+ مكان شغل جديد (وأنا واقف فيه)</button>
 <p style="font-size:13px">التنبيه بيجيلك قبل ميعاد الحضور والانصراف بـ5 دقايق.</p></details>
 </div>
-<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="ui.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>
+<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="print.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="smartimport.js"></script><script src="ui.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>

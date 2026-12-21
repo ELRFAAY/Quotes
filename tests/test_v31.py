@@ -3,6 +3,9 @@ import pathlib, json
 from playwright.sync_api import sync_playwright
 URL=(pathlib.Path(__file__).resolve().parent.parent/'www'/'index.html').as_uri()
 fails=[]
+def UNL(g):
+    g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(300)
+
 def check(c,m):
     print('ok  ' if c else 'FAIL',m)
     if not c: fails.append(m)
@@ -24,10 +27,10 @@ with sync_playwright() as p:
     g.evaluate("localStorage.setItem('persons',JSON.stringify([{id:'me',name:'x',payType:'split',salary:'1000'}]))"); g.reload(); g.click('#menu'); g.click('#dgear')
     check(g.input_value('#ptype')=='weekly','old split type migrated to weekly')
     g.select_option('#ptype','weekly'); g.fill('#psalary','1000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))")
-    g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(200)
+    UNL(g); g.wait_for_timeout(200)
     t=g.inner_text('#rhead'); check('1,000' in t and 'أسبوعي' in t,'weekly header: '+t.replace('\n',' | ')[:200])
     check(g.input_value('#ramt')=='1000','suggested weekly amount %s'%g.input_value('#ramt'))
-    g.fill('#rdate','2026-12-05'); g.fill('#rmonth','2026-12'); g.select_option('#rweek','1'); g.fill('#ramt','1500'); g.click('#radd')
+    g.fill('#rdate','2026-12-05'); g.select_option('#rmonth','2026-12'); g.select_option('#rweek','1'); g.fill('#ramt','1500'); g.click('#radd')
     check('1,500' in g.inner_text('#rlist'),'1500 listed')
     # eye blur
     g.click('#rhead .eye'); check(g.evaluate('document.documentElement.dataset.blur')=='1' and g.evaluate('localStorage.blur')=='1','eye hides amounts')

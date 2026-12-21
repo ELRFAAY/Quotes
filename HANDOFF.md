@@ -119,3 +119,13 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - Advances: one month only (no "months to deduct" field; the list and the export show the current / chosen month).
 - Tests updated: `tests/test_payroll.py`, `tests/test_v31.py`.
 - Note: the v3.x app lives on `main` (CI builds from main). `r-00-5313` is behind it (older extraction commits + the "راتب" zips), not merged.
+
+## v3.5 (2026-12-21, r-00-5313) — comment for the next account
+- `r-00-5313` now = main v3.4 + the user's "راتب" template files; it is the standing branch (CI builds it too). Ignore the old note above saying it is behind.
+- **Import fix (top priority)**: ONE import button (`www/smartimport.js`): type found from the first bytes; Word/Excel/CSV/text PDF read as before; **PDF with no text (our own PDFs are pictures, and scanned PDFs) is drawn page by page with pdf.js and sent to the offline OCR grid**; photos go to the same grid. OCR = Android only. `tests/test_smartimport.py`. Not tried on a real phone. Excel/Word still can add a junk "الدفع:" row (user can untick).
+- Payroll: weeks = number of Thursdays (`thursdays/weeksIn/weekOf` in pay.js); month pickers are selects labelled "N أسابيع"; week select follows the month; a date belongs to the first Thursday on/after it. Header shows month total and **"المتبقي ليك" negative while still owed**; hint with the weekly salary under the amount; warning when paid > salary/advances.
+- Advances card only for monthly people; list collapsed behind "عرض كل السلف".
+- Payroll lock: opening it asks the phone's biometric/screen lock (`ATT.native('auth')`); if missing/cancelled, asks the secret code (same one as the search box). Per session; "قفل" re-locks.
+- Single "تصدير" (PDF) + "طباعة" in payroll; print buttons for the 3 quote companies (`www/print.js` -> `Android.print` = PrintManager, iOS UIPrintInteractionController — iOS not compiled/tested).
+- Quote history (`qhist`, tap to reopen), monthly backup reminder (`bkat`), dropdowns follow the theme.
+- TODO: sign with the user's real keystore (`Quotes_signing_key.jks`, alias `Q`; password unknown, ask him; `./build.sh ks alias storepass keypass`); phone tests.

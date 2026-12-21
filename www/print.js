@@ -1,0 +1,11 @@
+/* QPRINT(name, pdfBytes): opens the phone's own print screen (printer list) for a PDF.
+   Android: Android.print(name, base64) -> PrintManager. iOS: native print sheet. Browser: print the PDF in a hidden frame. */
+function QPRINT(name,bytes){
+  var s='';for(var i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  var b=btoa(s);
+  if(window.Android&&Android.print){Android.print(name,b);return}
+  var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';
+  f.src=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  f.onload=function(){try{f.contentWindow.print()}catch(e){alert('الطباعة مش متاحة هنا')}};
+  document.body.appendChild(f);setTimeout(function(){f.remove()},60000);
+}

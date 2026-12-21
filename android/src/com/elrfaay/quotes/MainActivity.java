@@ -17,6 +17,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
+import android.print.PrintManager;
+import java.io.FileOutputStream;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -130,6 +138,29 @@ public class MainActivity extends Activity {
                 i.setType(mime(name));
                 i.putExtra(Intent.EXTRA_TITLE, name);
                 try { startActivityForResult(i, REQ_SAVE); } catch (Exception e) { toast("مش قادر أفتح شاشة الحفظ"); }
+            }});
+        }
+        /** Opens the phone's print screen (printers list) for a PDF given as base64. */
+        @JavascriptInterface public void print(final String name, final String data) {
+            final byte[] pdf = Base64.decode(data, Base64.DEFAULT);
+            final String title = name == null ? "document" : name;
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    pm.print(title, new PrintDocumentAdapter() {
+                        @Override public void onLayout(PrintAttributes o, PrintAttributes n, CancellationSignal c, LayoutResultCallback cb, Bundle b) {
+                            if (c.isCanceled()) { cb.onLayoutCancelled(); return; }
+                            cb.onLayoutFinished(new PrintDocumentInfo.Builder(title).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN).build(), true);
+                        }
+                        @Override public void onWrite(PageRange[] pages, ParcelFileDescriptor dest, CancellationSignal c, WriteResultCallback cb) {
+                            try {
+                                OutputStream out = new FileOutputStream(dest.getFileDescriptor());
+                                out.write(pdf); out.flush();
+                                cb.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES});
+                            } catch (Exception e) { cb.onWriteFailed(e.getMessage()); }
+                        }
+                    }, null);
+                } catch (Exception e) { toast("الطباعة مش متاحة"); }
             }});
         }
         /** Async call from the page: result comes back through window.__nat(id, json). */

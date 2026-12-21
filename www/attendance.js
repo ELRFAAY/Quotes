@@ -189,5 +189,5 @@ var ATT=(function(){
     $('arows').onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k&&confirm('تمسح تسجيل اليوم ده؟')){delete S.logs[k];save();render()}};
   }
   function setName(n){if(!S)S=load();S.name=n;save();if($('aname'))$('aname').value=n}
-  return{init:init,month:month,setName:setName,state:function(){return S}};
+  return{native:native,init:init,month:month,setName:setName,state:function(){return S}};
 })();
