@@ -137,3 +137,6 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - Single "تصدير" (PDF) + "طباعة" in payroll; print buttons for the 3 quote companies (`www/print.js` -> `Android.print` = PrintManager, iOS UIPrintInteractionController — iOS not compiled/tested).
 - Quote history (`qhist`, tap to reopen), monthly backup reminder (`bkat`), dropdowns follow the theme.
 - TODO: sign with the user's real keystore (`Quotes_signing_key.jks`, alias `Q`; password unknown, ask him; `./build.sh ks alias storepass keypass`); phone tests.
+
+## v3.5.1 (2026-12-21) — comment for the next account
+- Import default restored "like the first versions": photo/scanned PDF -> OCR -> lines `name | qty | price` land in the paste box (`#paste`), he edits them and presses "إضافة البنود"; no table. Setting `scanmode` (الإعدادات): `text` (default) / `auto` (adds straight) / `review` (grid box). Code: `toText()` in `www/ocrimport.js`; `tests/test_scanmode.py` covers all three.

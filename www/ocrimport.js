@@ -158,7 +158,16 @@ function add(){
   if(window.QAdd)window.QAdd(it.map(function(x){return[x.name,x.qty,x.price]}));
   close();var m=$('impmsg');if(m)m.textContent='اتضاف '+it.length+' بند من الصورة. راجع الأسعار والكميات.';
 }
-function scanMode(){var m='auto';try{m=localStorage.getItem('scanmode')||'auto'}catch(e){}return m==='review'?'review':'auto'}
+function scanMode(){var m='text';try{m=localStorage.getItem('scanmode')||'text'}catch(e){}return m==='review'||m==='auto'?m:'text'}
+/* default mode (like the first versions): the read items appear as text lines in the paste box, he edits them and presses "إضافة البنود" */
+function toText(){
+  if(S.roles.indexOf('name')<0)return false;
+  var it=itemsOf().filter(function(x){return x.name&&(x.qty||x.price)});if(!it.length)return false;
+  var old=$('paste').value.trim(),ls=it.map(function(x){return x.name+' | '+x.qty+' | '+x.price});
+  $('paste').value=(old?old+'\n':'')+ls.join('\n');$('pd').open=true;
+  var m=$('impmsg');if(m)m.textContent='لقيت '+it.length+' بند. راجعهم وعدّل تحت واضغط "إضافة البنود".';
+  $('pd').scrollIntoView();S=null;return true;
+}
 /* normal mode: the table is recognised and its items go straight into the quote (name, qty, price; totals = qty x price are made by the quote) */
 function tryAuto(){
   if(S.roles.indexOf('name')<0)return false;
@@ -176,6 +185,7 @@ function tryAuto(){
 function open(rows,url){
   var m=build(rows);S={rows:m.rows,roles:m.roles};
   S.rows.forEach(function(r){fixRow(r,S.roles)});
+  if(scanMode()==='text'&&toText())return;
   if(scanMode()==='auto'&&tryAuto())return;
   ui();bind();
   $('ogimg').src=url||'';$('ogd').style.display=url?'':'none';

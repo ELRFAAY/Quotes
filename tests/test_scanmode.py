@@ -16,7 +16,11 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844}); c.route('https://appassets.questra/**',route)
     g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)))
     g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
-    check(g.evaluate("document.getElementById('scanmode').value")=='auto','default is normal (auto)')
+    check(g.evaluate("document.getElementById('scanmode').value")=='text','default = text like the first versions')
+    g.set_input_files('#file',str(IMG)); g.wait_for_function("/راجعهم/.test(document.getElementById('impmsg').textContent)",timeout=200000)
+    pv=g.input_value('#paste'); check(pv.count('|')>=16 and not g.evaluate("!!document.querySelector('#og.on')"),'text mode: lines in the paste box, no table (%d lines)'%len(pv.split('\n')))
+    g.click('#addPaste'); check(len([i for i in g.evaluate(ITEMS) if i[0]])>=8,'edit then add items'); g.click('#clear')
+    g.evaluate("(()=>{const s=document.getElementById('scanmode');s.value='auto';s.onchange()})()")
     g.set_input_files('#file',str(IMG)); g.wait_for_function("/اتضاف/.test(document.getElementById('impmsg').textContent)",timeout=200000)
     items=[i for i in g.evaluate(ITEMS) if i[0]]
     check(len(items)==8 and [i[1] for i in items]==['20','10','6','8','2','3','25','15'],'normal: items added straight to the quote (%d) qty %s'%(len(items),[i[1] for i in items]))
