@@ -120,17 +120,36 @@ function cropAgain(o){ /* blank the widest ink stretches = the Arabic word glued
   runs.forEach(function(r){if(r[1]-r[0]>med*2.2)for(var yy=0;yy<o.height;yy++)for(var xx=r[0];xx<r[1];xx++){var p=(yy*o.width+xx)*4;d[p]=d[p+1]=d[p+2]=255}});
   var c2=document.createElement('canvas');c2.width=o.width;c2.height=o.height;c2.getContext('2d').putImageData(im,0,0);return c2;
 }
+/* one cell with a time limit: a cell that hangs (slow phone / engine stuck) restarts the engine and is retried once, then skipped */
+var CELL_MS=window.QOCR_CELL_MS||40000,skipped=0,hungOnce=false;
+async function readCellSafe(cv,id,idx){
+  for(var attempt=0;attempt<2;attempt++){
+    try{
+      var w=await getWorker();
+      return await withTimeout((async function(){
+        if(window.QOCR_TEST_HANG===idx&&!hungOnce){hungOnce=true;await new Promise(function(){})}   /* test hook: simulate a stuck cell */
+        return readCell(w,cv);
+      })(),CELL_MS,'cell');
+    }catch(e){
+      try{if(worker)worker.terminate()}catch(_){}
+      worker=null;
+      if(attempt===0)post({t:'st',m:'خلية '+idx+' وقفت، بعيد تشغيل المحرك...',id:id});
+    }
+  }
+  skipped++;return '';
+}
 async function readTable(w,c,g,t,id){
   var W=c.width,rows=findRows(g,W,t.xs,t.y0,t.y1),xs=t.xs,cols=[];
   for(var i=0;i<xs.length-1;i++)cols.push([xs[i][1]+3,xs[i+1][0]-3]);
   cols.reverse();                              /* right to left */
-  var out=[],total=rows.length*cols.length,n=0;
+  var out=[],total=rows.length*cols.length,n=0;skipped=0;
   for(var r=0;r<rows.length;r++){
     var row=[];
     for(var k=0;k<cols.length;k++){
       var py=2;
       var cv=cropCell(c,cols[k][0],rows[r][0]-py,cols[k][1],rows[r][1]+py);
-      row.push(await readCell(w,cv));n++;post({t:'pr',n:n,total:total,id:id});
+      row.push(await readCellSafe(cv,id,n+1));n++;post({t:'pr',n:n,total:total,id:id});
+      if(skipped>=4)throw new Error('الموبايل مش قادر يقرا الجدول (خلايا كتير وقفت). جرب صورة أصغر أو الصق البنود يدوي.');
     }
     out.push(row);
   }

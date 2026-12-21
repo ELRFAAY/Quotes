@@ -12,7 +12,7 @@ window.addEventListener('message',function(e){
   var d=e.data;if(!d||d.q!=='ocr')return;
   if(d.t==='ready'&&ready){ready.ok();ready=null}
   var w=waiting[d.id];if(!w)return;
-  if(d.t==='st')w.prog(d.m);else if(d.t==='pr')w.prog('قراءة الجدول... '+Math.round(d.n/d.total*100)+'%');
+  if(d.t==='st')w.prog(d.m);else if(d.t==='pr')w.prog('قراءة الجدول... خلية '+d.n+' من '+d.total);
   else if(d.t==='done'){delete waiting[d.id];w.ok(d)}else if(d.t==='err'){delete waiting[d.id];w.no(new Error(d.m))}
 });
 function start(){
