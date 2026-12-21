@@ -5,18 +5,33 @@
    Result of 'done': {rows:[[cell,...],...], mode:'table'|'text'}; columns are in reading order
    (right to left when the table is Arabic = the order the person sees it from the right). */
 (function(){
+/* NOTE gzip:false: aapt unpacks the *.traineddata.gz assets and drops the .gz (the APK holds ara.traineddata / eng.traineddata), so the engine must ask for the plain names. */
 var BASE=location.origin+'/',worker=null;
 function post(m){m.q='ocr';parent.postMessage(m,'*')}
 function clean(s){return String(s||'').replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim()}
+var curId=0,ENGINE_MS=window.QOCR_ENGINE_MS||150000;
+function withTimeout(p,ms,msg){var t;return Promise.race([p,new Promise(function(_,no){t=setTimeout(function(){no(new Error(msg))},ms)})]).then(function(v){clearTimeout(t);return v},function(e){clearTimeout(t);throw e})}
+var STAT={'loading tesseract core':'تحميل محرك القراءة','initializing tesseract':'تشغيل محرك القراءة','loading language traineddata':'تحميل اللغة','initializing api':'تجهيز المحرك'};
 async function getWorker(){
   if(worker)return worker;
-  post({t:'st',m:'تحميل محرك القراءة...'});
-  worker=await Tesseract.createWorker(['ara','eng'],1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE,gzip:true,cacheMethod:'none',workerBlobURL:false});
-  await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});
+  post({t:'st',m:'تحميل محرك القراءة... (أول مرة بتاخد وقت)',id:curId});
+  try{
+    worker=await withTimeout(Tesseract.createWorker(['ara','eng'],1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE,gzip:false,cacheMethod:'none',workerBlobURL:false,
+      logger:function(m){if(m&&m.status){var n=STAT[m.status]||m.status,pc=typeof m.progress==='number'?' '+Math.round(m.progress*100)+'%':'';post({t:'st',m:n+'...'+pc,id:curId})}},
+      errorHandler:function(e){post({t:'err',id:curId,m:'محرك القراءة وقع: '+String(e&&e.message||e)})}}),ENGINE_MS,'محرك القراءة ما اشتغلش (فضل يحمّل أكتر من دقيقتين). اقفل التطبيق وافتحه وجرب تاني.');
+    await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});
+  }catch(e){worker=null;throw e}
   return worker;
 }
+/* decode the picture: createImageBitmap first, plain <img> as the fallback (some WebViews never answer createImageBitmap for cloned blobs) */
+async function toBmp(blob){
+  if(self.createImageBitmap){try{return await withTimeout(createImageBitmap(blob),15000,'bitmap')}catch(e){}}
+  return await new Promise(function(ok,no){var u=URL.createObjectURL(blob),i=new Image();
+    var t=setTimeout(function(){no(new Error('تعذر فتح الصورة (اتأخرت)'))},20000);
+    i.onload=function(){clearTimeout(t);ok(i)};i.onerror=function(){clearTimeout(t);no(new Error('تعذر فتح الصورة'))};i.src=u});
+}
 function toCanvas(bmp){
-  var w=bmp.width,h=bmp.height,s=w<1700?Math.min(3,1800/w):w>2600?2200/w:1;
+  var w=bmp.naturalWidth||bmp.width,h=bmp.naturalHeight||bmp.height,s=w<1700?Math.min(3,1800/w):w>2600?2200/w:1;
   var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
   var x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);
   return c;
@@ -105,17 +120,36 @@ function cropAgain(o){ /* blank the widest ink stretches = the Arabic word glued
   runs.forEach(function(r){if(r[1]-r[0]>med*2.2)for(var yy=0;yy<o.height;yy++)for(var xx=r[0];xx<r[1];xx++){var p=(yy*o.width+xx)*4;d[p]=d[p+1]=d[p+2]=255}});
   var c2=document.createElement('canvas');c2.width=o.width;c2.height=o.height;c2.getContext('2d').putImageData(im,0,0);return c2;
 }
+/* one cell with a time limit: a cell that hangs (slow phone / engine stuck) restarts the engine and is retried once, then skipped */
+var CELL_MS=window.QOCR_CELL_MS||40000,skipped=0,hungOnce=false;
+async function readCellSafe(cv,id,idx){
+  for(var attempt=0;attempt<2;attempt++){
+    try{
+      var w=await getWorker();
+      return await withTimeout((async function(){
+        if(window.QOCR_TEST_HANG===idx&&!hungOnce){hungOnce=true;await new Promise(function(){})}   /* test hook: simulate a stuck cell */
+        return readCell(w,cv);
+      })(),CELL_MS,'cell');
+    }catch(e){
+      try{if(worker)worker.terminate()}catch(_){}
+      worker=null;
+      if(attempt===0)post({t:'st',m:'خلية '+idx+' وقفت، بعيد تشغيل المحرك...',id:id});
+    }
+  }
+  skipped++;return '';
+}
 async function readTable(w,c,g,t,id){
   var W=c.width,rows=findRows(g,W,t.xs,t.y0,t.y1),xs=t.xs,cols=[];
   for(var i=0;i<xs.length-1;i++)cols.push([xs[i][1]+3,xs[i+1][0]-3]);
   cols.reverse();                              /* right to left */
-  var out=[],total=rows.length*cols.length,n=0;
+  var out=[],total=rows.length*cols.length,n=0;skipped=0;
   for(var r=0;r<rows.length;r++){
     var row=[];
     for(var k=0;k<cols.length;k++){
       var py=2;
       var cv=cropCell(c,cols[k][0],rows[r][0]-py,cols[k][1],rows[r][1]+py);
-      row.push(await readCell(w,cv));n++;post({t:'pr',n:n,total:total,id:id});
+      row.push(await readCellSafe(cv,id,n+1));n++;post({t:'pr',n:n,total:total,id:id});
+      if(skipped>=4)throw new Error('الموبايل مش قادر يقرا الجدول (خلايا كتير وقفت). جرب صورة أصغر أو الصق البنود يدوي.');
     }
     out.push(row);
   }
@@ -141,11 +175,16 @@ async function readText(w,c,id){
 }
 async function run(id,blob){
   try{
+    curId=id;
     post({t:'st',m:'تجهيز الصورة...',id:id});
-    var bmp=await createImageBitmap(blob),c=toCanvas(bmp),g=grayOf(c),w=await getWorker();
+    var bmp=await toBmp(blob),c=toCanvas(bmp),g=grayOf(c);
+    post({t:'st',m:'تحليل الصورة...',id:id});
+    var w=await getWorker();
     var t=findColumns(g,c.width,c.height),rows,mode;
-    if(t){post({t:'st',m:'قراءة الجدول...',id:id});rows=await readTable(w,c,g,t,id);mode='table'}
-    if(!rows||rows.length<2){post({t:'st',m:'قراءة النص...',id:id});rows=await readText(w,c,id);mode='text'}
+    /* TABLE ONLY: the user wants just the table of the file, never the whole page read as free text */
+    if(!t)throw new Error('notable');
+    post({t:'st',m:'قراءة الجدول...',id:id});rows=await readTable(w,c,g,t,id);mode='table';
+    if(!rows||!rows.length)throw new Error('notable');
     post({t:'done',id:id,rows:rows,mode:mode});
   }catch(e){post({t:'err',id:id,m:String(e&&e.message||e)})}
 }

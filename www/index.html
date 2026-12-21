@@ -57,7 +57,7 @@ select,option,optgroup{background-color:var(--inb);color:var(--tx)}select{color-
 <label>التاريخ</label><input id="date" dir="ltr">
 <div id="items"></div>
 <button id="add">+ بند جديد</button>
-<div class="imp"><label>استيراد بنود من ملف أو صورة (PDF / Word / Excel / صورة)</label><input type="file" id="file" accept="image/*,.pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xls,application/vnd.ms-excel,.csv,text/csv"><input type="file" id="imgfile" accept="image/*" hidden><div id="impmsg"></div></div>
+<div class="imp"><label>استيراد بنود (PDF / Word / Excel / صورة)</label><input type="file" id="file" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xls,application/vnd.ms-excel,.csv,text/csv,image/*"><div id="impmsg"></div></div>
 <details id="pd"><summary>لصق بنود (بيان | عدد | سعر)</summary><textarea id="paste" rows="5"></textarea><button id="addPaste">إضافة البنود</button></details>
 <div id="total"></div>
 <div class="opt">
@@ -97,6 +97,7 @@ select,option,optgroup{background-color:var(--inb);color:var(--tx)}select{color-
 <label>بداية الشغل</label><input type="date" id="pstart">
 <div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div><button id="pdel" class="dng" hidden>مسح الشخص ده</button></div>
 <div class="card" id="psum"></div>
+<div class="card"><b>قراءة الجدول من الصور والـPDF</b><label for="scanmode">طريقة القراءة</label><select id="scanmode"><option value="auto">عادي: يتعرف على الجدول ويضيف البنود لوحده</option><option value="review">متقدم: يعرض الجدول في مربع أراجعه الأول</option></select></div>
 <div class="card"><b>المظهر</b><label for="theme">الوضع</label><select id="theme"><option value="auto">تلقائي (زي الموبايل)</option><option value="light">فاتح</option><option value="dark">داكن</option></select><label>اللون</label><div class="pals" id="pals"></div></div>
 </div>
 <div id="account" hidden>

@@ -10,13 +10,16 @@ def check(c,m):
     if not c: fails.append(m)
 def route(r):
     p=r.request.url.split('appassets.questra/')[1].split('?')[0] or 'ocr.html'; f=OCR/p
+    if p.endswith('.traineddata') and (OCR/(p+'.gz')).exists():   # the APK carries these unpacked: aapt strips .gz
+        import gzip; return r.fulfill(body=gzip.decompress((OCR/(p+'.gz')).read_bytes()),content_type='application/octet-stream')
+    if p.endswith('.gz'): return r.fulfill(status=404,body='')
     if not f.exists(): return r.fulfill(status=404,body='')
     r.fulfill(body=f.read_bytes(),content_type='application/octet-stream' if p.endswith('.gz') else (mimetypes.guess_type(p)[0] or 'text/javascript'))
 with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844}); c.route('https://appassets.questra/**',route)
     g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.on('dialog',lambda d:(errs.append(d.message),d.accept()))
-    g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
-    g.set_input_files('#imgfile',str(IMG))
+    g.goto(URL); g.evaluate("localStorage.clear();localStorage.setItem('scanmode','review')"); g.reload()
+    g.set_input_files('#file',str(IMG))
     g.wait_for_selector('#og.on',timeout=280000)
     n=g.evaluate("document.querySelectorAll('#ogt tr[data-r]').length"); check(n>=9,'rows in grid (%s)'%n)
     roles=g.evaluate("[].map.call(document.querySelectorAll('#ogt th select'),s=>s.value)"); print(roles)

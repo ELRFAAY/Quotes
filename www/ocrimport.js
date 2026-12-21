@@ -12,7 +12,7 @@ window.addEventListener('message',function(e){
   var d=e.data;if(!d||d.q!=='ocr')return;
   if(d.t==='ready'&&ready){ready.ok();ready=null}
   var w=waiting[d.id];if(!w)return;
-  if(d.t==='st')w.prog(d.m);else if(d.t==='pr')w.prog('قراءة الجدول... '+Math.round(d.n/d.total*100)+'%');
+  if(d.t==='st')w.prog(d.m);else if(d.t==='pr')w.prog('قراءة الجدول... خلية '+d.n+' من '+d.total);
   else if(d.t==='done'){delete waiting[d.id];w.ok(d)}else if(d.t==='err'){delete waiting[d.id];w.no(new Error(d.m))}
 });
 function start(){
@@ -26,7 +26,13 @@ function start(){
 function run(file,prog){
   if(window.IOS)return Promise.reject(new Error('ios'));
   return (frame&&!ready?Promise.resolve():(prog('تشغيل محرك القراءة...'),start())).then(function(){
-    return new Promise(function(ok,no){var id=++seq;waiting[id]={ok:ok,no:no,prog:prog};frame.contentWindow.postMessage({q:'ocr',t:'run',id:id,blob:file},'*')});
+    return new Promise(function(ok,no){
+      var id=++seq,last='تجهيز الصورة...',idle=window.QOCR_IDLE_MS||150000,timer=null;
+      var arm=function(){clearTimeout(timer);timer=setTimeout(function(){delete waiting[id];no(new Error('القراءة وقفت عند: '+last+' — اقفل التطبيق وافتحه وجرب تاني، أو الصق البنود يدوي.'))},idle)};
+      var wrap=function(f){return function(x){clearTimeout(timer);f(x)}};
+      waiting[id]={ok:wrap(ok),no:wrap(no),prog:function(m){last=m;arm();prog(m)}};
+      arm();frame.contentWindow.postMessage({q:'ocr',t:'run',id:id,blob:file},'*');
+    });
   });
 }
 
@@ -96,13 +102,13 @@ function writtenTotal(){ /* the figure on the "Total" row of the photo */
 }
 
 /* ---------- UI ---------- */
-var css='#og{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);overflow:auto;padding:12px;display:none}#og.on{display:block}#og h3{margin:4px 0 8px}#og .tw{overflow:auto;border:1px solid var(--bd);border-radius:10px;background:var(--sf)}#og table{border-collapse:collapse;direction:rtl;min-width:100%}#og td,#og th{border:1px solid var(--bd);padding:2px;vertical-align:top}#og th{background:var(--bg);min-width:120px}#og td input{width:100%;min-width:110px;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;padding:8px 6px;box-sizing:border-box}#og td.n{width:34px;text-align:center;min-width:34px}#og td.n input{min-width:0;width:22px;height:22px}#og tr.off td{opacity:.4;text-decoration:line-through}#og tr.bad td.c{background:rgba(255,160,0,.18)}#og select{width:100%;font-size:14px;padding:6px}#og .cb{display:flex;gap:4px;margin-top:4px}#og .cb button,#og .rb{font-size:13px;padding:5px 6px;flex:1}#og .bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#og .bar button{flex:1;min-width:120px}#ogsum{margin:8px 0;font-size:15px}#ogimg{max-width:100%;border:1px solid var(--bd);border-radius:8px}#og .x{color:var(--dng)}';
+var css='#og{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}#og.on{display:flex}#og .ogc{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:14px;width:min(100%,540px);max-height:72%;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;box-shadow:0 8px 30px rgba(0,0,0,.4)}#og h3{margin:0 0 4px;font-size:16px}#ogmsg{font-size:13px;opacity:.8;margin-bottom:6px}#og .tw{overflow:auto;flex:1 1 auto;min-height:60px;border:1px solid var(--bd);border-radius:10px;background:var(--sf)}#og table{border-collapse:collapse;direction:rtl;min-width:100%}#og td,#og th{border:1px solid var(--bd);padding:1px;vertical-align:top}#og th{background:var(--bg);min-width:84px;position:sticky;top:0;z-index:1}#og td input{width:100%;min-width:76px;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;padding:6px 5px;box-sizing:border-box}#og td.n{width:30px;text-align:center;min-width:30px}#og td.n input{min-width:0;width:20px;height:20px;padding:0}#og tr.off td{opacity:.4;text-decoration:line-through}#og tr.bad td.c{background:rgba(255,160,0,.18)}#og select{width:100%;font-size:13px;padding:4px}#og .cb{display:flex;gap:3px;margin-top:3px}#og .cb button,#og .rb{font-size:12px;padding:4px 5px;flex:1}#og .bar{display:flex;gap:8px;margin:8px 0 0}#og .bar button{flex:1;min-width:0;padding:10px}#ogsum{margin:6px 0 0;font-size:13px}#ogimg{max-width:100%;border:1px solid var(--bd);border-radius:8px}#og details{font-size:13px}#og .x{color:var(--dng)}';
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ui(){
   if($('og'))return;
   var st=el('style');st.textContent=css;document.head.appendChild(st);
-  var o=el('div');o.id='og';o.innerHTML='<h3>البنود اللي اتقرت من الصورة</h3><div id="ogmsg"></div><details id="ogd"><summary>الصورة الأصلية</summary><img id="ogimg" alt=""></details><div class="tw"><table id="ogt"></table></div><div id="ogsum"></div><div class="bar"><button id="ogadd" class="main">إضافة للعرض</button><button id="ogx">إلغاء</button></div>';
+  var o=el('div');o.id='og';o.innerHTML='<div class="ogc"><h3>الجدول اللي اتقرا</h3><div id="ogmsg"></div><details id="ogd"><summary>الصورة الأصلية</summary><img id="ogimg" alt=""></details><div class="tw"><table id="ogt"></table></div><div id="ogsum"></div><div class="bar"><button id="ogadd" class="main">إضافة للعرض</button><button id="ogx">إلغاء</button></div></div>';
   document.body.appendChild(o);
   $('ogx').onclick=close;$('ogadd').onclick=add;
 }
@@ -152,15 +158,32 @@ function add(){
   if(window.QAdd)window.QAdd(it.map(function(x){return[x.name,x.qty,x.price]}));
   close();var m=$('impmsg');if(m)m.textContent='اتضاف '+it.length+' بند من الصورة. راجع الأسعار والكميات.';
 }
+function scanMode(){var m='auto';try{m=localStorage.getItem('scanmode')||'auto'}catch(e){}return m==='review'?'review':'auto'}
+/* normal mode: the table is recognised and its items go straight into the quote (name, qty, price; totals = qty x price are made by the quote) */
+function tryAuto(){
+  if(S.roles.indexOf('name')<0)return false;
+  var it=itemsOf().filter(function(x){return x.name&&(x.qty||x.price)});
+  if(!it.length)return false;
+  var sum=0,miss=0;it.forEach(function(x){if(x.Q!==null&&x.P!==null)sum+=x.Q*x.P;else miss++});
+  var wt=writtenTotal();
+  if(window.QAdd)window.QAdd(it.map(function(x){return[x.name,x.qty,x.price]}));
+  var t='اتضاف '+it.length+' بند من الجدول.';
+  if(miss)t+=' فيه '+miss+' بند ناقص كمية أو سعر، راجعهم.';
+  if(wt!==null&&!miss&&Math.abs(wt-sum)>=0.01)t+=' المجموع ('+sum.toLocaleString('en-US')+') مش زي المكتوب في الجدول ('+wt.toLocaleString('en-US')+')، راجع الأرقام.';
+  var m=$('impmsg');if(m)m.textContent=t;
+  S=null;return true;
+}
 function open(rows,url){
-  ui();bind();
   var m=build(rows);S={rows:m.rows,roles:m.roles};
   S.rows.forEach(function(r){fixRow(r,S.roles)});
+  if(scanMode()==='auto'&&tryAuto())return;
+  ui();bind();
   $('ogimg').src=url||'';$('ogd').style.display=url?'':'none';
-  $('ogmsg').textContent='عدّل أي خانة، اختار نوع كل عمود فوق، شيل العلامة من الصفوف اللي مش بنود، وادمج/امسح أعمدة وصفوف.';
-  render();$('og').classList.add('on');$('og').scrollTop=0;
+  $('ogmsg').textContent='راجع الجدول وعدّل أي خانة. اختار نوع كل عمود، وشيل العلامة من أي صف مش بند.';
+  render();$('og').classList.add('on');var tw=$('og').querySelector('.tw');if(tw){tw.scrollTop=0;tw.scrollLeft=0}
 }
-window.QOCR={run:run,open:open,_build:build,_fix:fixRow,_num:toNum};
+(function(){var sel=$('scanmode');if(!sel)return;sel.value=scanMode();sel.onchange=function(){try{localStorage.setItem('scanmode',sel.value)}catch(e){}}})();
+window.QOCR={run:run,open:open,mode:scanMode,_build:build,_fix:fixRow,_num:toNum};
 
 /* ---------- the button in the import box ---------- */
 function wire(){

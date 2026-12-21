@@ -2,7 +2,7 @@
 (function(){
   var $=function(i){return document.getElementById(i)};
   var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي',payroll:'الراتب',profile:'الإعدادات',search:'بحث',inventory:'البنود / الجرد'};
-  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur','qhist','bkat'];
+  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur','qhist','bkat','scanmode'];
   var ANDROID_ONLY=!window.IOS;       /* inventory exists on Android only; search + the password gate are on both */
   var unlocked=false,invInited=false;
   function uname(){var u='';try{u=localStorage.getItem('username')||''}catch(e){}return u}
