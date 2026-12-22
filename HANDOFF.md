@@ -172,3 +172,11 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - Attendance: clock icons `.clk.rec[data-rec=in|out]` record the current time (`ATT.record`), top buttons removed; history icon shows/hides the month table + PDF button.
 - Tests: new `tests/test_v39.py` passes. Fixed afterwards and passing: test_attendance, test_files, test_advcarry, test_history. STILL STALE (they test removed things: drawer, avatar button, username box, old clock fill): test_backup (needs a JSON state), test_payroll (`#pname` flow), test_search_inventory (inventory is now the `#ntinv` tab), test_v31. Rewrite or delete the removed-feature checks.
 - iOS build removed from CI (user paused iOS).
+
+## v3.9.1 (2026-12-22, versionCode 31) — user's complaints list (he spent many accounts on these; they are DONE, keep them working)
+1. Salary: the number typed in حسابي is ALWAYS the monthly salary. A weekly person gets a quarter each week (1000 -> 250; `weekAmt()` in pay.js = salary/4, not by Thursdays). Month total / "المتبقي" use the monthly salary. Label in the profile says so. (A 5-Thursday month: the 5th week is not counted, only 4 weeks are due.)
+2. Eye hides the whole "ملخص الشخص" card rows (`html[data-blur=1] #psum .kv{display:none}`).
+3. Eye blurs the "فاضل / الصافي" hint box under تسجيل القبض (`#rhint`), not only the hero.
+4. "مقارنة الشهور": only months from the start date / first payment or advance (first use = nothing listed, message "لسه مفيش قبض").
+5. Attendance: the clock icon is INSIDE the time bar (`.tin` wrapper, absolute at the end of the input) for both حضور and انصراف; none above the bar; tap = record now. Only other clock-like icon is the history icon in the top bar (opens the month log).
+Tests: `tests/test_v39b.py` (all five), `test_v39.py`. `test_thursday.py` is timing-flaky (rerun).

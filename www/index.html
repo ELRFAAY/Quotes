@@ -60,6 +60,9 @@ button.main{min-height:52px;font-size:17px}button{min-height:44px}.card button.x
 .kv.adv span,.kv.adv b,#slab,#slist .prow b{color:var(--dng)}
 .hero .big b.rem{color:var(--wrn)}.hero.ok .big b.rem{color:var(--ok)}
 html[data-blur="1"] .hero .big b,html[data-blur="1"] .hero .hs span:first-child{filter:blur(7px)}
+.tin{position:relative}.tin input{padding-inline-end:52px}.tin button.clk{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);margin:0;min-height:36px;width:40px;padding:0;border:0;color:var(--acc)}.tin button.clk svg.ic{width:24px;height:24px}
+/* the eye hides the person summary rows and the remaining hints completely */
+html[data-blur="1"] #psum .kv{display:none}html[data-blur="1"] #rhint .kv b,html[data-blur="1"] #rhint{filter:blur(7px)}
 </style></head><body>
 <div id="bar"><span id="mtitle"></span><button id="hbtn" class="hb" aria-label="السجل" data-ic="hist" hidden></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
 <nav id="nav"><button data-w="quotes" data-ic="doc">عروض</button><button data-w="attendance" data-ic="clock">حضور</button><button data-w="payroll" data-ic="wallet">راتب</button><button data-w="inventory" id="ntinv" data-ic="box" hidden>جرد</button><button data-w="profile" data-ic="user">حسابي</button></nav>
@@ -105,7 +108,7 @@ html[data-blur="1"] .hero .big b,html[data-blur="1"] .hero .hs span:first-child{
 <label class="btnlike">اختار صورة<input type="file" id="pfile" accept="image/*" hidden></label><label class="btnlike">صوّر<input type="file" id="pcam" accept="image/*" capture="user" hidden></label><button id="pphotodel" class="dng">مسح الصورة</button></div></div>
 <label>الاسم</label><input id="pname"><label>الوظيفة</label><input id="pjob"><label>التليفون</label><input id="pphone" inputmode="tel" dir="ltr">
 <label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option></select>
-<label>الراتب (الشهري أو الأسبوعي حسب الاختيار)</label><input id="psalary" inputmode="decimal" dir="ltr">
+<label>الراتب الشهري (لو بتقبض أسبوعي الأسبوع = الراتب ÷ 4: 1000 ÷ 4 = 250)</label><input id="psalary" inputmode="decimal" dir="ltr">
 <label>بداية الشغل</label><input type="date" id="pstart">
 <div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div><button id="pdel" class="dng" hidden>مسح الشخص ده</button></div>
 <div class="card" id="psum"></div>
@@ -151,7 +154,7 @@ html[data-blur="1"] .hero .big b,html[data-blur="1"] .hero .hs span:first-child{
 </div>
 <div id="attendance" hidden>
 <div class="card"><div id="atoday"></div>
-<div class="row"><div><label>وقت الحضور <button type="button" class="clk rec" data-rec="in" aria-label="سجّل الحضور دلوقتي" data-ic="clock"></button></label><input type="time" id="atin"></div><div><label>وقت الانصراف <button type="button" class="clk rec" data-rec="out" aria-label="سجّل الانصراف دلوقتي" data-ic="clock"></button></label><input type="time" id="atout"></div></div>
+<div class="row"><div><label>وقت الحضور</label><div class="tin"><input type="time" id="atin"><button type="button" class="clk rec" data-rec="in" aria-label="سجّل الحضور دلوقتي" data-ic="clock"></button></div></div><div><label>وقت الانصراف</label><div class="tin"><input type="time" id="atout"><button type="button" class="clk rec" data-rec="out" aria-label="سجّل الانصراف دلوقتي" data-ic="clock"></button></div></div></div>
 <div id="aplwrap" hidden><label>أسجل فين؟</label><select id="aplace"></select></div>
 <div id="amsg"></div></div>
 <div class="card"><label>الشهر</label><input type="month" id="amonth"><div id="astats" style="margin-top:10px"></div></div>
