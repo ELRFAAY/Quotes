@@ -7,7 +7,7 @@ with sync_playwright() as p:
     g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
     g.evaluate("""localStorage.setItem('persons',JSON.stringify([{id:'a',name:'علي',payType:'monthly',salary:1000}]));localStorage.setItem('person','a');
       localStorage.setItem('pay',JSON.stringify({payments:[],advances:[{id:'x',pid:'a',date:'2026-12-05',amt:1500,months:1,reason:''}]}))""")
-    g.reload(); g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(500)
+    g.reload(); g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=payroll]'); g.wait_for_timeout(500)
     plan=g.evaluate("PAY._dedPlan()"); print(plan)
     ok=plan.get('2026-12')==1000 and plan.get('2027-01')==500
     print('hint:',g.inner_text('#rhint')[:200]); print(errs)

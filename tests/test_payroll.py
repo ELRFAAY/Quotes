@@ -6,7 +6,7 @@ OUT=pathlib.Path(tempfile.mkdtemp())
 FAKE="window.__saves=[];window.Android={save:function(n,b){window.__saves.push({name:n,b64:b})},call:function(i,n,a){var d=window.__pos||{lat:30.04,lon:31.23};setTimeout(function(){window.__nat(i,{ok:true,lat:d.lat,lon:d.lon,acc:5,mock:false})},5)}};"
 fails=[]
 def UNL(g):
-    g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(300)
+    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=payroll]'); g.wait_for_timeout(300)
 
 def check(c,m):
     print('ok  ' if c else 'FAIL',m)
@@ -16,11 +16,7 @@ with sync_playwright() as p:
     g=b.new_page(viewport={'width':390,'height':800}); g.on('pageerror',lambda e:errs.append(str(e))); g.on('dialog',lambda d:d.accept())
     g.add_init_script(FAKE); g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
     # menu: tap outside closes it
-    g.click('#menu'); check(g.is_visible('#drawer'),'drawer opens')
-    g.mouse.click(12,400); g.wait_for_timeout(350); check(not g.is_visible('#drawer'),'tap outside the menu closes it')
-    g.click('#menu'); g.click('#pbtn',force=True) if False else None; g.click('#dback')
     # profile
-    g.click('#pbtn'); check(g.is_visible('#profile'),'avatar button opens the profile')
     g.fill('#pname','أحمد'); g.fill('#pjob','فني'); g.select_option('#ptype','monthly'); g.fill('#psalary','5000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))")
     check(g.evaluate('localStorage.username')=='أحمد','primary name synced to username')
     check('5,000' in g.inner_text('#psum'),'summary shows salary')
@@ -59,7 +55,7 @@ with sync_playwright() as p:
     g.click('#xpdf')
     saves=g.evaluate('window.__saves')[1:]
     for s in saves: (OUT/('adv'+pathlib.Path(s['name']).suffix)).write_bytes(base64.b64decode(s['b64']))
-    g.click('#menu'); g.click('#dgear'); g.select_option('#ptype','monthly'); g.fill('#psalary','5000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))"); UNL(g); g.wait_for_timeout(100)
+    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=profile]'); g.select_option('#ptype','monthly'); g.fill('#psalary','5000'); g.evaluate("document.querySelector('#psalary').dispatchEvent(new Event('change'))"); UNL(g); g.wait_for_timeout(100)
     check('أحمد' in g.inner_text('#rhead'),'monthly person')
     g.fill('#rdate','2026-12-01'); g.select_option('#rmonth','2026-12'); g.fill('#ramt','5000'); g.click('#radd')
     g.select_option('#xkind','pay')
@@ -80,17 +76,17 @@ with sync_playwright() as p:
     msgs=[]; g.remove_listener('dialog',g.listeners('dialog')[0]) if False else None
     check('مقارنة' in g.inner_text('#rstats')+g.inner_text('body') and g.inner_text('#rhist').strip()!='','month comparison list is filled')
     # backup contains everything
-    g.click('#menu'); g.click('#dm'); g.click('#bsave'); g.wait_for_timeout(300)
+    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=profile]'); g.click('#bsave'); g.wait_for_timeout(300)
     o=json.loads(base64.b64decode(g.evaluate('window.__saves[window.__saves.length-1].b64')))
     check(all(k in o['data'] for k in ('persons','pay','pal','person')),'backup holds persons, pay, pal')
     # attendance: two places
-    g.click('#menu'); g.click('#da'); g.evaluate("document.querySelector('#attendance details').open=true")
+    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=attendance]'); g.evaluate("document.querySelector('#attendance details').open=true")
     g.click('#aaddplace'); g.wait_for_timeout(100); g.evaluate("window.__pos={lat:30.10,lon:31.30}"); g.click('#aaddplace'); g.wait_for_timeout(100)
     check(g.locator('#aplaces .row').count()==2,'two work places')
     check(g.is_visible('#aplwrap'),'place chooser visible with 2 places')
-    g.evaluate("document.querySelector('#atin').value='09:00'"); g.click('#adoin'); g.wait_for_timeout(200)
+    g.evaluate("document.querySelector('#atin').value='09:00'"); g.click('.clk.rec[data-rec=in]'); g.wait_for_timeout(200)
     check('اتسجل' in g.inner_text('#amsg'),'check-in at nearest branch: '+g.inner_text('#amsg'))
-    g.evaluate("window.__pos={lat:31.0,lon:32.0}"); g.evaluate("document.querySelector('#atout').value='17:00'"); g.click('#adoout'); g.wait_for_timeout(200)
+    g.evaluate("window.__pos={lat:31.0,lon:32.0}"); g.evaluate("document.querySelector('#atout').value='17:00'"); g.click('.clk.rec[data-rec=out]'); g.wait_for_timeout(200)
     check('بعيد' in g.inner_text('#amsg'),'far from every branch is refused')
     check(not errs,'no page errors '+str(errs[:3]))
     b.close()

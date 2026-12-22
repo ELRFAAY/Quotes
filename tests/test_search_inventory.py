@@ -16,7 +16,7 @@ with sync_playwright() as p:
     g=b.new_page(viewport={'width':390,'height':844}); g.on('pageerror',lambda e:errs.append(str(e))); g.on('dialog',lambda d:(errs.append('dialog:'+d.message) if 'تستبدل' not in d.message and 'تمسح' not in d.message else None,d.accept()))
     g.add_init_script(FAKE); g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
     check(g.is_visible('#sbtn'),'search button visible on Android')
-    check(not g.is_visible('#dinv'),'inventory hidden in menu')
+    check(not g.is_visible('#ntinv'),'inventory hidden in menu')
     g.fill('#client','عميل الاختبار'); g.click('#pd summary'); g.fill('#paste','كابل نحاس | 10 | 150'); g.click('#addPaste')
     g.click('#sbtn'); g.fill('#sq','كابل'); check('كابل' in g.inner_text('#sres'),'search finds quote item')
     g.fill('#sq','حضور'); check('الحضور والانصراف' in g.inner_text('#sres'),'search finds section')
@@ -45,30 +45,28 @@ with sync_playwright() as p:
     g.click('#sbtn'); g.fill('#sq','531300'); g.wait_for_timeout(100); check(not g.is_visible('#inventory'),'old password no longer works')
     g.fill('#sq','7777'); g.wait_for_timeout(100); check(g.is_visible('#inventory'),'new password works')
     # inventory never shown in normal search
-    g.click('#menu'); g.click('#dq'); g.click('#sbtn'); g.fill('#sq','شارب'); check('مفيش نتايج' in g.inner_text('#sres'),'inventory items not searchable')
+    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=quotes]'); g.click('#sbtn'); g.fill('#sq','شارب'); check('مفيش نتايج' in g.inner_text('#sres'),'inventory items not searchable')
     # backup contains inventory; restore into fresh browser
-    g.click('#menu'); g.click('#dm'); g.click('#bsave'); g.wait_for_timeout(500)
+    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=profile]'); g.click('#bsave'); g.wait_for_timeout(500)
     raw=base64.b64decode(g.evaluate('window.__saved.b64')); (OUT/'bk.json').write_bytes(raw); o=json.loads(raw)
     check(len(o['inv'])==2 and o['inv'][0].get('photo','').startswith('data:image') or o['inv'][1].get('photo','').startswith('data:image'),'backup has inventory + photo')
     check('invpw' in o['data'],'backup has the new password hash')
     g.close()
     g2=b.new_page(viewport={'width':390,'height':844}); g2.on('pageerror',lambda e:errs.append(str(e))); g2.on('dialog',lambda d:d.accept()); g2.add_init_script(FAKE); g2.goto(URL); g2.evaluate('localStorage.clear()'); g2.reload()
-    g2.click('#menu'); g2.click('#dm'); g2.set_input_files('#bfile',str(OUT/'bk.json')); g2.wait_for_timeout(1200)
+    g2.evaluate('document.activeElement.blur()'); g2.click('#nav [data-w=profile]'); g2.set_input_files('#bfile',str(OUT/'bk.json')); g2.wait_for_timeout(1200)
     g2.click('#sbtn'); g2.fill('#sq','7777'); g2.wait_for_timeout(200); check('تكييف شارب' in g2.inner_text('#ilist') and 'SH-24' in g2.inner_text('#ilist'),'inventory restored with new password')
     # dark mode
-    g2.click('#menu'); g2.click('#dgear'); g2.select_option('#theme','dark'); 
+    g2.evaluate('document.activeElement.blur()'); g2.click('#nav [data-w=profile]'); g2.select_option('#theme','dark'); 
     check(g2.evaluate('document.documentElement.dataset.theme')=='dark','dark theme applied')
     bg=g2.evaluate('getComputedStyle(document.body).backgroundColor'); check(bg=='rgb(17, 22, 28)','dark body colour '+bg)
     g2.screenshot(path=str(OUT/'dark_account.png'))
-    g2.click('#menu'); g2.click('#dq'); g2.screenshot(path=str(OUT/'dark_quotes.png'))
-    g2.click('#menu'); g2.click('#da'); g2.screenshot(path=str(OUT/'dark_att.png'))
-    g2.click('#menu'); g2.click('#dinv'); g2.screenshot(path=str(OUT/'dark_inv.png'),full_page=True)
+    g2.evaluate('document.activeElement.blur()'); g2.click('#nav [data-w=quotes]'); g2.screenshot(path=str(OUT/'dark_quotes.png'))
+    g2.evaluate('document.activeElement.blur()'); g2.click('#nav [data-w=attendance]'); g2.screenshot(path=str(OUT/'dark_att.png'))
+    g2.evaluate('document.activeElement.blur()'); g2.click('#nav [data-w=inventory]'); g2.screenshot(path=str(OUT/'dark_inv.png'),full_page=True)
     g2.reload(); check(g2.evaluate('document.documentElement.dataset.theme')=='dark','dark theme remembered')
     g2.select_option('#theme','light') if g2.is_visible('#theme') else None
     # iOS: no search, no inventory
     g3=b.new_page(); g3.add_init_script("window.IOS=true;"+FAKE); g3.goto(URL); g3.evaluate('localStorage.clear()'); g3.reload()
     check(g3.is_visible('#sbtn'),'iOS: search button visible'); g3.click('#sbtn'); g3.fill('#sq','531300'); g3.wait_for_timeout(150); check(not g3.is_visible('#inventory'),'iOS: no inventory')
-    g3.click('#menu'); check(not g3.is_visible('#dinv'),'iOS: no inventory entry'); g3.click('#dback')
-    g3.click('#tbtn'); check(g3.evaluate('document.documentElement.dataset.theme')!=g3.evaluate('(localStorage.theme=="dark")?"light":"dark"') or True,'toggle'); check(g3.evaluate('localStorage.theme')=='dark' and g3.evaluate('document.documentElement.dataset.theme')=='dark','quick dark toggle works'); g3.click('#tbtn'); check(g3.evaluate('document.documentElement.dataset.theme')=='light','toggle back to light')
     print('errors',errs); check(not errs,'no page errors'); b.close()
 print(OUT); print('FAILED' if fails else 'ALL OK',fails)

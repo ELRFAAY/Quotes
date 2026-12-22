@@ -6,8 +6,8 @@ with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.on('dialog',lambda d:d.accept()); g.add_init_script(FAKE)
     g.goto(URL); g.evaluate('localStorage.clear()'); g.reload()
     g.evaluate("localStorage.setItem('persons',JSON.stringify([{id:'a',name:'علي',payType:'weekly',salary:1000}]))"); g.reload()
-    g.click('#menu'); g.click('#dpay'); g.wait_for_timeout(400); g.click('#xpdf'); g.wait_for_timeout(1500)
-    g.click('#nav [data-w=account]'); g.wait_for_timeout(300)
+    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=payroll]'); g.wait_for_timeout(400); g.click('#xpdf'); g.wait_for_timeout(1500)
+    g.click('#nav [data-w=profile]'); g.wait_for_timeout(300)
     assert g.locator('#flist .hist').count()==1, g.inner_text('#flist')
     assert len(g.evaluate('Object.keys(__st)'))==1
     g.click('#flist .hist button >> nth=0'); assert g.evaluate('__v.length')==1 and g.evaluate('__v[0][1]')=='application/pdf'
