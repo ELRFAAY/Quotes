@@ -105,15 +105,15 @@ var ATT=(function(){
 
   /* check in / out: face check, then location inside the workplace circle */
   function record(kind){
-    var time=$(kind==='in'?'atin':'atout').value;
-    if(!time)return msg('اختار الوقت الأول',true);
-    if(!S.places.length)return msg('حدد مكان الشغل الأول (من الإعدادات تحت)',true);
-    var btn=$(kind==='in'?'adoin':'adoout');btn.disabled=true;msg('تأكيد الهوية...');
+    var nw=new Date(),time=p2(nw.getHours())+':'+p2(nw.getMinutes());
+    if(!S.places.length)return msg('حدد مكان الشغل الأول (من حسابي ← إعدادات الحضور)',true);
+    var btn=document.querySelector('.clk.rec[data-rec="'+kind+'"]');if(btn.disabled)return;btn.disabled=true;msg('تأكيد الهوية...');
     native('auth','تسجيل '+(kind==='in'?'حضور':'انصراف')).then(function(){msg('بحدد موقعك...');return native('location')}).then(function(p){
       if(p.mock)throw new Error('الموقع ده مزيف، مش مقبول');
       var want=$('aplace').value,list=S.places.filter(function(x){return want==='auto'||S.places.length<2||x.id===want}),best=null,d=1e12;
       list.forEach(function(x){var v=Math.round(dist(x.lat,x.lon,p.lat,p.lon));if(v<d){d=v;best=x}});
       if(!best||d>S.radius)throw new Error('إنت بعيد عن '+(list.length>1?'أقرب فرع':'مكان الشغل')+' بحوالي '+d+' متر');
+      $(kind==='in'?'atin':'atout').value=time;
       var k=key(new Date()),L=S.logs[k]||(S.logs[k]={});
       if(!S.start)S.start=k;
       if(kind==='in')L.in=time;else L.out=time;
@@ -176,7 +176,7 @@ var ATT=(function(){
     $('amonth').value=cur.getFullYear()+'-'+p2(cur.getMonth()+1);
     $('atin').value=S.inT;$('atout').value=S.outT;
     fillSettings();render();pushAlarms();
-    $('adoin').onclick=function(){record('in')};$('adoout').onclick=function(){record('out')};
+    [].forEach.call(document.querySelectorAll('.clk.rec'),function(b){b.onclick=function(){record(b.getAttribute('data-rec'))}});
     $('aaddplace').onclick=addPlace;
     $('aplaces').onchange=function(e){var r=e.target.closest&&e.target.closest('[data-i]');if(r&&e.target.className==='pn'){S.places[+r.getAttribute('data-i')].name=e.target.value.trim()||'مكان الشغل';save();render()}};
     $('aplaces').onclick=function(e){
@@ -189,6 +189,9 @@ var ATT=(function(){
     [].forEach.call(document.querySelectorAll('.aoff'),function(b){b.onchange=readSettings});
     $('arows').onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k&&confirm('تمسح تسجيل اليوم ده؟')){delete S.logs[k];save();render()}};
   }
+  /* history icon (top bar): the month log stays hidden until it is tapped */
+  function setHist(on){$('attendance').classList.toggle('showh',on);$('hbtn').classList.toggle('on',on)}
+  function onShow(){setHist(false);$('hbtn').hidden=false;$('hbtn').onclick=function(){setHist(!$('attendance').classList.contains('showh'))}}
   function setName(n){if(!S)S=load();S.name=n;save();if($('aname'))$('aname').value=n}
-  return{setExtra:setExtra,native:native,init:init,month:month,setName:setName,state:function(){return S}};
+  return{onShow:onShow,setExtra:setExtra,native:native,init:init,month:month,setName:setName,state:function(){return S}};
 })();

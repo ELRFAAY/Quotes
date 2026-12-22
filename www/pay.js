@@ -94,7 +94,7 @@ var PAY=(function(){
     if(p&&p.photo){el.style.backgroundImage='url('+p.photo+')';el.textContent=''}
     else{el.style.backgroundImage='';el.textContent=p&&p.name?p.name.trim().charAt(0):'+'}
   }
-  function chrome(){var p=me();setAvatar($('pav'),p);setAvatar($('dav'),p)}
+  function chrome(){}
   function photoFrom(file,done){
     var r=new FileReader();
     r.onload=function(){
@@ -123,7 +123,7 @@ var PAY=(function(){
     pays.forEach(function(x){if(x.date.slice(0,4)===y)tot+=x.amt});
     var rest=0;mine(D.advances).forEach(function(a){rest+=advState(a).rest});
     var h='<div class="phead"><b>ملخص '+esc(p.name||'الشخص')+'</b>'+QUI.eyeBtn()+'</div>';
-    function kv(k,v){h+='<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'}
+    function kv(k,v,c){h+='<div class="kv'+(c?' '+c:'')+'"><span>'+k+'</span><b>'+v+'</b></div>'}
     kv('بيقبض',typeName(p));
     kv('الراتب',p.salary?fmt(+p.salary)+' جنيه':'—');
     kv('اتقبض في '+y,fmt(tot)+' جنيه');
@@ -151,7 +151,7 @@ var PAY=(function(){
     p.payType=$('ptype').value==='weekly'?'weekly':'monthly';
     var s=num($('psalary').value);p.salary=s===null||Number.isNaN(s)?'':String(s);p.start=$('pstart').value||'';
     savePersons();
-    if(p.id===P[0].id&&p.name){try{localStorage.setItem('username',p.name)}catch(e){}if(window.ATT)ATT.setName(p.name);if($('duser'))$('duser').textContent='المستخدم: '+p.name}
+    if(p.id===P[0].id&&p.name){try{localStorage.setItem('username',p.name)}catch(e){}if(window.ATT)ATT.setName(p.name);}
     chrome();renderSummary();pmsg('اتحفظ');
   }
   function initProfile(){
@@ -185,16 +185,15 @@ var PAY=(function(){
     var h='<div class="phead"><div class="avatar" id="rav"></div><div><b>'+esc(p.name||'الشخص')+'</b> <span class="tag">'+typeName(p)+'</span></div>'+QUI.eyeBtn()+'</div>';
     function kv(k,v){h+='<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'}
     kv(weekly?'الراتب في الأسبوع':'الراتب',sal?fmt(sal)+' جنيه':'لسه ما اتحددش (من الإعدادات)');
-    if(!weekly)kv('خصم السلف الشهر ده',fmt(ded)+' جنيه');
+    if(!weekly)kv('خصم السلف الشهر ده',fmt(ded)+' جنيه','adv');
     if(weekly){var wk=weekOf(todayIso()),got=mine(D.payments).some(function(x){return x.ym===nowYm&&x.week===wk});kv('الأسبوع الحالي ('+WEEKS[wk-1]+')',got?'اتقبض ✓':'لسه');}
     else{var got2=mine(D.payments).some(function(x){return x.ym===nowYm});kv('راتب '+monthName(nowYm),got2?'اتقبض ✓':'لسه — الصافي '+fmt(Math.max(0,sal-ded))+' جنيه')}
     if(sal){
       var due=weekly?sal*weeksIn(nowYm):sal,net=Math.max(0,due-ded),paid=0;
       mine(D.payments).forEach(function(x){if(x.ym===nowYm)paid+=x.amt});
-      var bal=r2(paid-net),pct=net>0?Math.max(0,Math.min(100,Math.round(paid/net*100))):100,st=bal>=0?'ok':(paid>0?'mid':'bad');
-      var big=bal<0?'-'+fmt(-bal):bal>0?'+'+fmt(bal):'0';
-      h='<div class="hero '+st+'">'+h+'<div class="hl">المتبقي ليك — '+monthName(nowYm)+(weekly?' ('+weeksIn(nowYm)+' أسابيع)':'')+'</div><div class="big" dir="ltr"><b>'+big+'</b> <small>جنيه</small></div>'
-        +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="hs"><span>اتقبض '+fmt(r2(paid))+' من '+fmt(net)+(ded?' (بعد السلف)':'')+'</span><span class="chip">'+(bal>=0?(bal>0?'زيادة':'خلص ✓'):paid>0?'جاري':'لسه')+'</span></div></div>';
+      var rem=Math.max(0,r2(net-paid)),extra=Math.max(0,r2(paid-net)),pct=net>0?Math.max(0,Math.min(100,Math.round(paid/net*100))):100,st=rem===0?'ok':(paid>0?'mid':'bad');
+      h='<div class="hero '+st+'">'+h+'<div class="hl">المتبقي من راتب '+monthName(nowYm)+(weekly?' ('+weeksIn(nowYm)+' أسابيع)':'')+'</div><div class="big" dir="ltr"><b class="rem">'+fmt(rem)+'</b> <small>جنيه</small></div>'
+        +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="hs"><span>اتقبض '+fmt(r2(paid))+' من '+fmt(net)+(ded?' (بعد السلف)':'')+'</span><span class="chip">'+(rem>0?(paid>0?'جاري':'لسه'):(extra>0?'زيادة '+fmt(extra):'خلص ✓'))+'</span></div></div>';
     }else h='<div class="hero mid">'+h+'</div>';
     $('rhead').innerHTML=h;setAvatar($('rav'),p);QUI.applyBlur();
   }
@@ -484,9 +483,11 @@ var PAY=(function(){
   }
 
   /* ---------- wiring ---------- */
+  /* history icon (top bar): the payments + advances lists stay hidden until it is tapped */
+  function setHist(on){$('payroll').classList.toggle('showh',on);$('hbtn').classList.toggle('on',on)}
   function onShow(w){
     if(w==='profile')renderProfile();
-    if(w==='payroll'){renderPayroll();resetForm()}
+    if(w==='payroll'){renderPayroll();resetForm();setHist(false);$('hbtn').hidden=false;$('hbtn').onclick=function(){setHist(!$('payroll').classList.contains('showh'))}}
   }
   function init(){load();initProfile();initPayroll();chrome();if(!jget('persons',null))savePersons()}
   function setName(n){if(!P.length)load();P[0].name=n;savePersons();chrome()}

@@ -164,3 +164,11 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - **"ملفاتي"** (top of حسابي): every `Android.save` now also keeps a private copy in `filesDir/docs` (`Android.keep`) and notes it in `localStorage.fhist` (last 60, older ones deleted). List: open (`Android.view`, PDF/Word/Excel viewer), share, print (PDF), delete, search. Code: wrapper at the end of `www/print.js`, `www/files.js`, natives in MainActivity (`keep/docB64/dropDoc/view`), `PhotoProvider` now serves pdf/docx/xlsx types. Android only (iOS postponed by the user). `tests/test_files.py`. The history is NOT in the backup file (copies live in the app's private folder; uninstalling removes them).
 - Sticky save bar still not done.
 - iOS: user postponed it; don't spend time on it until he says.
+
+## v3.9 (2026-12-22) — v3.8 + the v3.5 plan, on branch r-00-5313 (versionCode 30)
+- The user's phone has v3.8 (versionCode 29); the old `main` build (v3.5, versionCode 18) could not install over it. So the 3.5 plan was redone ON TOP OF v3.8 (no merge of the two histories). `main` is now obsolete: do not build from it.
+- Done: drawer/hamburger/top avatar/top theme button removed (top bar = title + history icon `#hbtn` + search). Bottom `#nav` (عروض / حضور / راتب / [جرد when unlocked] / حسابي). ONE page "حسابي" (`#profile`): identity, salary, scan mode, look, attendance settings (moved out of the attendance page; `#aname` stays hidden), ملفاتي, backup, lock button `#dlock`. Old `#account` and the username box are gone (`show('account')` maps to profile; the name is `pname`).
+- Payroll hero: "المتبقي من راتب <شهر>" never negative, orange (green at 0), chip "زيادة N" when overpaid; advances deduction red; the eye blurs the big amount; the history icon shows/hides the payments + advances lists (class `showh`, NOT `hist`: `.hist` is the files-list style).
+- Attendance: clock icons `.clk.rec[data-rec=in|out]` record the current time (`ATT.record`), top buttons removed; history icon shows/hides the month table + PDF button.
+- Tests: new `tests/test_v39.py` passes. Still stale (old drawer selectors): test_attendance, test_files, test_advcarry, test_backup, test_payroll, test_search_inventory, test_v31, test_history.
+- iOS build removed from CI (user paused iOS).

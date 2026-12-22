@@ -1,7 +1,9 @@
-/* Small UI helpers: line icons, animated drawer, "now" buttons, system dark flag, hide-amounts eye. Loaded before menu.js. */
+/* Small UI helpers: line icons, "now" buttons, system dark flag, hide-amounts eye. Loaded before menu.js. */
 var QUI=(function(){
   var $=function(i){return document.getElementById(i)};
   var IC={
+    hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -15,14 +17,6 @@ var QUI=(function(){
   };
   function icon(n){return'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
   function icons(root){[].forEach.call((root||document).querySelectorAll('[data-ic]'),function(b){if(b.querySelector('svg.ic'))return;b.insertAdjacentHTML('afterbegin',icon(b.getAttribute('data-ic')))})}
-
-  /* drawer: fade/slide in and out (the page used to snap) */
-  var tm=0;
-  function drawer(open){
-    var d=$('drawer');clearTimeout(tm);
-    if(open){d.hidden=false;d.classList.remove('out');d.classList.add('pre');void d.offsetWidth;d.classList.remove('pre')}
-    else if(!d.hidden){d.classList.add('out');tm=setTimeout(function(){d.hidden=true;d.classList.remove('out')},230)}
-  }
 
   /* the phone's dark mode: Android WebView does not pass it to CSS, the shell tells us */
   function sysDark(){
@@ -42,11 +36,11 @@ var QUI=(function(){
 
   /* clock buttons: put the current time in the time box next to them */
   document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('.clk');if(!b)return;e.preventDefault();
+    var b=e.target.closest&&e.target.closest('.clk:not(.rec)');if(!b)return;e.preventDefault();
     var i=$(b.getAttribute('data-for')),d=new Date(),p=function(n){return(n<10?'0':'')+n};
     if(i){i.value=p(d.getHours())+':'+p(d.getMinutes());i.dispatchEvent(new Event('change',{bubbles:true}))}
   });
 
   icons();applyBlur();
-  return{icon:icon,icons:icons,drawer:drawer,sysDark:sysDark,applyBlur:applyBlur,eyeBtn:eyeBtn,blurOn:blurOn};
+  return{icon:icon,icons:icons,sysDark:sysDark,applyBlur:applyBlur,eyeBtn:eyeBtn,blurOn:blurOn};
 })();
