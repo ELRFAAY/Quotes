@@ -194,3 +194,7 @@ Tests: `tests/test_v39b.py` (all five), `test_v39.py`. `test_thursday.py` is tim
 1. `www/manifest.webmanifest`, `www/pwa/` (icons from the launcher icon, `pwa.js`): home-screen icon, full screen, safe areas. On iPhone it sets `window.IOS` (no inventory, no photo reading). Does nothing inside the Android app.
 2. `www/sw.js`: opens without network (network first, saved copy when offline). Test: `tests/test_pwa.py` (Chromium with an iPhone user agent; NOT tried on a real iPhone).
 Next: 3) save/share/print on iPhone, 4) Face ID / Touch ID with WebAuthn (secret code stays as fallback). Then publish on GitHub Pages (needs the user's OK).
+
+## PWA steps 3-4 (2026-12-22)
+3. iPhone web: saving/sharing/printing opens a sheet with the iOS share button (`pwa.js`). 4. Face ID / Touch ID via WebAuthn for payroll and attendance; secret code stays the payroll fallback.
+User decision: DO NOT publish the app anywhere (no GitHub Pages, no releases). Commit with [skip ci]: the workflow otherwise uploads an APK to the public "latest" release. The web version cannot run on an iPhone without https hosting.

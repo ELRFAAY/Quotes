@@ -36,7 +36,7 @@
       function go(){if(SEARCH.isSecret($('plpw').value)){o.remove();ok()}else $('plm').textContent='الرمز غلط'}
       $('plok').onclick=go;$('plpw').onkeydown=function(e){if(e.key==='Enter')go()};$('plno').onclick=function(){o.remove()};
     }
-    if(window.Android&&Android.call&&ATT.native)ATT.native('auth','فتح الراتب').then(ok).catch(function(){code('اكتب الرمز السري (البصمة مش متاحة أو اتلغت)')});
+    if((window.QAUTH||(window.Android&&Android.call))&&ATT.native)ATT.native('auth','فتح الراتب').then(ok).catch(function(){code('اكتب الرمز السري (البصمة مش متاحة أو اتلغت)')});
     else code('اكتب الرمز السري');
   }
   [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){show(b.getAttribute('data-w'))}});

@@ -14,6 +14,7 @@ var ATT=(function(){
         var id=++NID;NCB[id]=function(r){r&&r.err?no(new Error(r.err)):ok(r)};Android.call(id,name,arg||'');return;
       }
       if(name==='location'&&navigator.geolocation)return navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,mock:false})},function(e){no(new Error('الموقع مش متاح'))});
+      if(name==='auth'&&window.QAUTH)return window.QAUTH().then(ok,no);
       ok({ok:true});
     });
   }
