@@ -9,7 +9,7 @@ permissions:
   contents: write
 jobs:
   ios:
-    name: كويسترا iOS
+    name: عالم التبريد iOS
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
           python3 scripts/bundle_single.py Questra-ios.html
           gh release upload latest Questra-ios.html --clobber
   android:
-    name: كويسترا Android
+    name: عالم التبريد Android
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

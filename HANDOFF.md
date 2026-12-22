@@ -156,3 +156,6 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - [step 6 done] Thursday reminder for weekly-paid people only: alarm id 3, 14:00, Thursdays only (`thuReminder()` in pay.js, `ATT.setExtra` merges it into the attendance alarm list because `AlarmReceiver.save` replaces the whole list). `tests/test_thursday.py`.
 - [step 7-8 done] Per-person "مقارنة الشهور" (last 12 months: received/due, remaining, ▲▼ vs previous month; `renderHist()`), search by client + month filter in the quote history (`#hq`, `#hm`; `tests/test_history.py`).
 ## v3.7 (2026-12-22) — whole batch finished: nav bar, hero card + status colours, bigger buttons, share PDF, Thursday reminder (weekly only), month comparison, history search. Deliberately NOT built (user said no): deductions/bonuses, Google Drive backup. Still open: real keystore signing (ask password), real-phone tests (print, share, biometric, OCR), iOS compile check, sticky save bar.
+
+## v3.7.1 — name
+- The app's name is **عالم التبريد** everywhere the user sees it (launcher label, notification title, iOS dialog, CI job names). "Questra" only remains in technical file names (`Questra-android.apk`, `Questra.ipa`, bundle executable) on purpose, so release links keep working. Don't call it كويسترا in UI text.

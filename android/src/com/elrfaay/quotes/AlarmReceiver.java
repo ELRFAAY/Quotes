@@ -89,7 +89,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             }
         } catch (Exception e) { }
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
-        b.setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle("كويسترا").setContentText(text).setContentIntent(open).setAutoCancel(true);
+        b.setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle("عالم التبريد").setContentText(text).setContentIntent(open).setAutoCancel(true);
         try { nm.notify(1000 + id, b.build()); } catch (Exception e) { }
     }
 }

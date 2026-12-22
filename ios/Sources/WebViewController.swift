@@ -212,7 +212,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
                 let off = (a["off"] as? [NSNumber])?.map { $0.intValue } ?? []
                 for wd in 1...7 where !off.contains(wd) {   /* weekday: Sunday = 1, same as the page sends */
                     let c = UNMutableNotificationContent()
-                    c.title = "كويسترا"
+                    c.title = "عالم التبريد"
                     c.body = text
                     c.sound = .default
                     var dc = DateComponents()
