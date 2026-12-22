@@ -100,8 +100,9 @@ function histAdd(client,date,total,kind){
   histRender();
 }
 function histRender(){
-  var h=histGet(),box=$('hlist');
-  box.innerHTML=h.length?'':'<p>لسه ما فيش عروض اتعملت</p>';
+  var q=($('hq').value||'').trim().toLowerCase(),mo=$('hm').value||'';
+  var all=histGet(),h=all.filter(function(x){return(!q||String(x.c||'').toLowerCase().indexOf(q)>=0)&&(!mo||new Date(x.at||0).toISOString().slice(0,7)===mo)}),box=$('hlist');
+  box.innerHTML=h.length?'':'<p>'+(all.length?'مفيش نتيجة للبحث ده':'لسه ما فيش عروض اتعملت')+'</p>';
   h.forEach(function(x,n){
     var r=document.createElement('div');r.className='hist';
     var b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';
@@ -114,7 +115,7 @@ function histRender(){
       refresh();window.scrollTo(0,0);
     };
     var del=document.createElement('button');del.type='button';del.className='x';del.textContent='✕';
-    del.onclick=function(){if(!confirm('تمسح العرض ده من السجل؟'))return;var a=histGet();a.splice(n,1);try{localStorage.setItem('qhist',JSON.stringify(a))}catch(e){}histRender()};
+    del.onclick=function(){if(!confirm('تمسح العرض ده من السجل؟'))return;var a=histGet(),k=a.indexOf(x);if(k>=0)a.splice(k,1);try{localStorage.setItem('qhist',JSON.stringify(a))}catch(e){}histRender()};
     r.appendChild(b);r.appendChild(del);box.appendChild(r);
   });
 }
@@ -140,7 +141,7 @@ $('addPaste').onclick=function(){
 };
 $('ic').onclick=function(){make('ic')};$('un').onclick=function(){make('un')};$('at').onclick=function(){make('at')};
 $('pic').onclick=function(){make('ic','print')};$('pun').onclick=function(){make('un','print')};$('pat').onclick=function(){make('at','print')};
-histRender();
+histRender();$('hq').oninput=histRender;$('hm').onchange=histRender;
 $('clear').onclick=function(){if(!confirm('تمسح العرض الحالي؟'))return;$('client').value='';$('date').value=today();$('items').innerHTML='';addItem();refresh()};
 var rt=0;document.addEventListener('input',function(e){if(e.target.id==='paste'||!e.target.closest||!e.target.closest('#quotes'))return;clearTimeout(rt);rt=setTimeout(refresh,120)});
 document.addEventListener('change',function(e){if(/^(fmt|mk|pct|co)$/.test(e.target.id))refresh()});

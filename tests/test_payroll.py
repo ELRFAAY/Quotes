@@ -78,6 +78,7 @@ with sync_playwright() as p:
     g.evaluate("document.documentElement.dataset.theme='dark'")
     check(g.evaluate("getComputedStyle(document.getElementById('rmonth')).backgroundColor")!='rgb(255, 255, 255)','selects follow the dark theme')
     msgs=[]; g.remove_listener('dialog',g.listeners('dialog')[0]) if False else None
+    check('مقارنة' in g.inner_text('#rstats')+g.inner_text('body') and g.inner_text('#rhist').strip()!='','month comparison list is filled')
     # backup contains everything
     g.click('#menu'); g.click('#dm'); g.click('#bsave'); g.wait_for_timeout(300)
     o=json.loads(base64.b64decode(g.evaluate('window.__saves[window.__saves.length-1].b64')))

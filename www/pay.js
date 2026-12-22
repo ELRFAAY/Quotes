@@ -244,6 +244,25 @@ var PAY=(function(){
     });
     $('slist').innerHTML=h||'<p style="font-size:14px;margin:6px 0">مفيش سلف متسجلة.</p>';
   }
+  /* last 12 months of the selected person: due (after advances), received, remaining, and the change vs the month before */
+  function renderHist(){
+    var pr=me(),sal=+pr.salary||0,weekly=pr.payType==='weekly',now=ymNow(),ms=[],i,m=now;
+    for(i=0;i<12;i++){ms.unshift(m);m=addM(m,-1)}
+    var rows=[],prev=null,mx=1;
+    ms.forEach(function(ym){
+      var paid=0;mine(D.payments).forEach(function(x){if(x.ym===ym)paid+=x.amt});
+      var due=sal?Math.max(0,(weekly?sal*weeksIn(ym):sal)-dedMonth(ym)):0;
+      rows.push({ym:ym,paid:r2(paid),due:r2(due)});if(paid>mx)mx=paid;if(due>mx)mx=due;
+    });
+    if(!rows.some(function(r){return r.paid>0})){$('rhist').innerHTML='<p style="font-size:14px">لسه مفيش قبض متسجل.</p>';return}
+    var h='';
+    rows.slice().reverse().forEach(function(r,k,arr){
+      var before=arr[k+1],d=before?r2(r.paid-before.paid):0,rest=r2(r.due-r.paid);
+      h+='<div class="hm"><div class="hmt"><b>'+monthName(r.ym)+'</b><span>'+fmt(r.paid)+' / '+fmt(r.due)+'</span></div><div class="bar"><i style="width:'+Math.round(r.paid/mx*100)+'%"></i></div><small>'
+        +(rest>0&&r.ym<now?'ناقص '+fmt(rest):rest>0?'فاضل '+fmt(rest):'مكتمل ✓')+(before&&d?' — '+(d>0?'▲ ':'▼ ')+fmt(Math.abs(d))+' عن الشهر اللي قبله':'')+'</small></div>';
+    });
+    $('rhist').innerHTML=h;
+  }
   function renderStats(){
     var y=$('ryear').value,pays=mine(D.payments).filter(inYear),tot=0,mx=0,byM={};
     pays.forEach(function(x){tot+=x.amt;if(x.amt>mx)mx=x.amt;byM[x.ym]=(byM[x.ym]||0)+x.amt});
@@ -263,7 +282,7 @@ var PAY=(function(){
       $('rstats').insertAdjacentHTML('beforeend','<div style="margin-top:8px">'+rows+'</div>');
     }
   }
-  function renderPayroll(){fillSelects();renderHead();renderList();renderAdv();renderStats()}
+  function renderPayroll(){fillSelects();renderHead();renderList();renderAdv();renderStats();renderHist()}
   function rmsg(id,t,bad){var e=$(id);e.style.color=bad?'var(--dng)':'var(--ok)';e.textContent=t}
   function addPayment(){
     var a=amountOf($('ramt')),date=$('rdate').value,ym=$('rmonth').value;
