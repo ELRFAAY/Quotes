@@ -140,3 +140,9 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 
 ## v3.5.1 (2026-12-21) — comment for the next account
 - Import default restored "like the first versions": photo/scanned PDF -> OCR -> lines `name | qty | price` land in the paste box (`#paste`), he edits them and presses "إضافة البنود"; no table. Setting `scanmode` (الإعدادات): `text` (default) / `auto` (adds straight) / `review` (grid box). Code: `toText()` in `www/ocrimport.js`; `tests/test_scanmode.py` covers all three.
+
+## v3.6 (2026-12-22) — comment for the next account
+- Advances: card is collapsed behind a header arrow (▾/▴, `#slab` toggles `#sbody`); monthly people only. Deductions are capped at the monthly salary: the extra moves to the next months (`dedPlan()` in pay.js, `tests/test_advcarry.py`).
+- Under the amount in "تسجيل القبض" (`#rhint`, `hintHtml()`): base/weekly salary, total of N weeks, advance deduction, net, already received, **what is left**, and for weekly people how many weeks are still unpaid.
+- Payroll lock unchanged: biometric/screen lock, else secret code.
+- Suggested next: UI redesign (see chat proposal), WhatsApp share of the receipt PDF, per-person salary history, reminders for Thursday.

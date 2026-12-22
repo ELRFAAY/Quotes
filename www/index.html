@@ -77,12 +77,12 @@ select,option,optgroup{background-color:var(--inb);color:var(--tx)}select{color-
 <div class="card"><b>تسجيل قبض</b>
 <div class="row"><div><label>التاريخ</label><input type="date" id="rdate"></div><div><label>المبلغ</label><input id="ramt" inputmode="decimal" dir="ltr"></div></div>
 <div class="row"><div id="rper1"><label>عن شهر</label><select id="rmonth"></select></div><div id="rper2"><label>الأسبوع</label><select id="rweek"></select></div></div>
-<div id="rhint" style="font-size:13px;opacity:.85;margin-top:6px"></div><label>ملاحظات</label><input id="rnote"><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
+<div id="rhint" style="font-size:14px;margin-top:6px"></div><label>ملاحظات</label><input id="rnote"><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
 <div class="card"><b>القبض المسجل</b><div id="rlist"></div></div>
-<div class="card" id="advcard"><b id="slab">السلف</b>
-<div class="row"><div><label>التاريخ</label><input type="date" id="sdate"></div><div><label>المبلغ</label><input id="samt" inputmode="decimal" dir="ltr"></div></div>
+<div class="card" id="advcard"><b id="slab" style="cursor:pointer">السلف</b>
+<div id="sbody" hidden><div class="row"><div><label>التاريخ</label><input type="date" id="sdate"></div><div><label>المبلغ</label><input id="samt" inputmode="decimal" dir="ltr"></div></div>
 <label>السبب</label><input id="sreason">
-<div id="smsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="sadd">تسجيل سلفة</button><button id="sshow" type="button" style="margin-top:10px">عرض كل السلف</button><div id="slist" style="margin-top:10px" hidden></div></div>
+<div id="smsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="sadd">تسجيل سلفة</button><div id="slist" style="margin-top:10px"></div></div></div>
 <div class="card"><b>إحصائيات</b><div id="rstats" style="margin-top:8px"></div><div id="rchart"></div></div>
 <div class="card"><b>تصدير سجل</b><label>نوع السجل</label><select id="xkind"><option value="pay">سجل القبض (حسب طريقة القبض)</option><option value="adv">سجل السلف (شهر واحد)</option></select>
 <label id="xmlab">الشهر</label><select id="xmonth"></select>
