@@ -184,10 +184,11 @@ var PAY=(function(){
     if(sal){
       var due=weekly?sal*weeksIn(nowYm):sal,net=Math.max(0,due-ded),paid=0;
       mine(D.payments).forEach(function(x){if(x.ym===nowYm)paid+=x.amt});
-      var bal=r2(paid-net);
-      h+='<div class="kv"><span>إجمالي راتب '+monthName(nowYm)+(weekly?' ('+weeksIn(nowYm)+' أسابيع)':'')+(ded?' بعد السلف':'')+'</span><b>'+fmt(net)+' جنيه</b></div>';
-      h+='<div class="kv"><span>المتبقي ليك (بالسالب)</span><b class="'+(bal<0?'neg':'')+'" dir="ltr">'+(bal<0?'-'+fmt(-bal):bal>0?'+'+fmt(bal)+' زيادة':'0 ✓')+(bal<0?' جنيه':'')+'</b></div>';
-    }
+      var bal=r2(paid-net),pct=net>0?Math.max(0,Math.min(100,Math.round(paid/net*100))):100,st=bal>=0?'ok':(paid>0?'mid':'bad');
+      var big=bal<0?'-'+fmt(-bal):bal>0?'+'+fmt(bal):'0';
+      h='<div class="hero '+st+'">'+h+'<div class="hl">المتبقي ليك — '+monthName(nowYm)+(weekly?' ('+weeksIn(nowYm)+' أسابيع)':'')+'</div><div class="big" dir="ltr"><b>'+big+'</b> <small>جنيه</small></div>'
+        +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="hs"><span>اتقبض '+fmt(r2(paid))+' من '+fmt(net)+(ded?' (بعد السلف)':'')+'</span><span class="chip">'+(bal>=0?(bal>0?'زيادة':'خلص ✓'):paid>0?'جاري':'لسه')+'</span></div></div>';
+    }else h='<div class="hero mid">'+h+'</div>';
     $('rhead').innerHTML=h;setAvatar($('rav'),p);QUI.applyBlur();
   }
   function suggest(){
