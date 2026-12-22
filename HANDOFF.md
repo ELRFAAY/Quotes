@@ -129,3 +129,13 @@ A half-done script from the previous account was pasted (ui.js/attendance.js/pay
 - Step 4 (attendance): clock icon beside each time box records (`ATT.record`), top record buttons removed; history icon toggles the month log; tests updated; version 3.5 / versionCode 18; build + links. Commit: `v3.5 step 4: clock records, history, release`
 Status log (newest last):
 - plan written (no code yet). Last comment: `v3.5 plan`
+
+### The user's final plan text (2026-12-22 15:18, verbatim meaning, any account must follow it; keep code clean, no duplication)
+1. Remove the 3-line drawer/hamburger from the top for good. Settings move INTO the profile page. Any old drawer option with no necessary replacement: delete or merge.
+2. Simplify the UI + unify settings: remove odd/duplicate elements; check that nothing in settings opens somewhere unexpected or shows twice; make the profile page cleaner and simpler.
+3. Bottom controls: quick controls (dark mode, profile avatar and similar) go to the bottom, following the current layout.
+4. Remaining-salary box + eye: the eye must hide/show the "remaining salary" box too; never show it negative (clear wording as actual remaining); colours: remaining = orange, advances = red.
+5. Attendance: delete the duplicated top record button/option in the attendance bar; the clock icon beside the check-in time box records the current time immediately when tapped (do not overlap the sun/neighbour icons).
+6. History icon: a clear time-log icon (back arrow around a clock, YouTube style).
+At the END the final message to him must list: every file changed + every old option deleted or moved.
+Working rules from him: every step = commit pushed to main + a HANDOFF note + a comment for the next account; every 2 steps tell him the last commit name.
