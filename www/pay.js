@@ -292,7 +292,7 @@ var PAY=(function(){
     $('rlist').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-del');if(id&&confirm('تمسح تسجيل القبض ده؟')){D.payments=D.payments.filter(function(x){return x.id!==id});savePay();renderPayroll()}};
     $('slist').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-sdel');if(id&&confirm('تمسح السلفة دي؟')){D.advances=D.advances.filter(function(x){return x.id!==id});savePay();renderPayroll();suggest()}};
     $('xkind').onchange=updExport;
-    $('xpdf').onclick=function(){exportAs('pdf')};$('xprint').onclick=function(){exportAs('print')};
+    $('xpdf').onclick=function(){exportAs('pdf')};$('xprint').onclick=function(){exportAs('print')};$('xshare').onclick=function(){exportAs('share')};
   }
 
   /* ---------- report model (same columns as the Word/Excel templates of the branch "راتب") ---------- */
@@ -450,6 +450,7 @@ var PAY=(function(){
     try{
       var out=pdfOut(M),nm=M.file.replace(/[\\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()+'.pdf';
       if(kind==='print'){QPRINT(nm,out);xm.style.color='var(--ok)';xm.textContent='جاري فتح الطباعة...';return}
+      if(kind==='share'){QSHARE(nm,out);xm.style.color='var(--ok)';xm.textContent='جاري فتح المشاركة...';return}
       saveFile(nm,out,'application/pdf');
       xm.style.color='var(--ok)';xm.textContent='جاري الحفظ...';
     }catch(e){xm.style.color='var(--dng)';xm.textContent='حصل خطأ: '+e.message}

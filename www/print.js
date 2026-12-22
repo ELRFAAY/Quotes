@@ -9,3 +9,12 @@ function QPRINT(name,bytes){
   f.onload=function(){try{f.contentWindow.print()}catch(e){alert('الطباعة مش متاحة هنا')}};
   document.body.appendChild(f);setTimeout(function(){f.remove()},60000);
 }
+
+/* QSHARE(name, pdfBytes): share sheet (WhatsApp...) for a PDF */
+function QSHARE(name,bytes){
+  var s='';for(var i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  if(window.Android&&Android.share){Android.share(name,btoa(s));return}
+  var f=new File([bytes],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).catch(function(){});
+  else alert('المشاركة مش متاحة هنا');
+}

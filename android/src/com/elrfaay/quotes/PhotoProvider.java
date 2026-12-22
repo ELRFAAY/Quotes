@@ -26,8 +26,14 @@ public class PhotoProvider extends ContentProvider {
         return ParcelFileDescriptor.open(new File(dir, name), m);
     }
 
-    @Override public String getType(Uri uri) { return "image/jpeg"; }
-    @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
+    @Override public String getType(Uri uri) { String n = String.valueOf(uri.getLastPathSegment()).toLowerCase(); return n.endsWith(".pdf") ? "application/pdf" : "image/jpeg"; }
+    @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) {
+        String n = u.getLastPathSegment(); if (n == null) return null;
+        File f = new File(new File(getContext().getCacheDir(), "cam"), n);
+        android.database.MatrixCursor c = new android.database.MatrixCursor(new String[]{"_display_name", "_size"});
+        c.addRow(new Object[]{n, f.length()});
+        return c;
+    }
     @Override public Uri insert(Uri u, ContentValues v) { return null; }
     @Override public int delete(Uri u, String s, String[] a) { return 0; }
     @Override public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }

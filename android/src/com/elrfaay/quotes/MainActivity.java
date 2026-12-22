@@ -140,6 +140,22 @@ public class MainActivity extends Activity {
                 try { startActivityForResult(i, REQ_SAVE); } catch (Exception e) { toast("مش قادر أفتح شاشة الحفظ"); }
             }});
         }
+        /** Share sheet (WhatsApp etc.) for a PDF given as base64. */
+        @JavascriptInterface public void share(final String name, final String data) {
+            try {
+                final String fn = (name == null ? "document.pdf" : name).replaceAll("[\\\\/:*?\"<>|]", " ");
+                java.io.File dir = new java.io.File(getCacheDir(), "cam"); dir.mkdirs();
+                java.io.File f = new java.io.File(dir, fn);
+                FileOutputStream o = new FileOutputStream(f); o.write(Base64.decode(data, Base64.DEFAULT)); o.close();
+                final android.net.Uri uri = new android.net.Uri.Builder().scheme("content").authority("com.elrfaay.quotes.photos").appendPath(fn).build();
+                runOnUiThread(new Runnable() { public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("application/pdf"); i.putExtra(Intent.EXTRA_STREAM, uri); i.putExtra(Intent.EXTRA_SUBJECT, fn);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, "مشاركة"));
+                }});
+            } catch (Exception e) { toast("المشاركة مش متاحة"); }
+        }
         /** Opens the phone's print screen (printers list) for a PDF given as base64. */
         @JavascriptInterface public void print(final String name, final String data) {
             final byte[] pdf = Base64.decode(data, Base64.DEFAULT);

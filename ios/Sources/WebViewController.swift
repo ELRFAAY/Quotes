@@ -17,6 +17,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     window.Android = {
       save: function (n, b) { window.webkit.messageHandlers.native.postMessage({ t: 'save', name: n, b64: b }); },
       print: function (n, b) { window.webkit.messageHandlers.native.postMessage({ t: 'print', name: n, b64: b }); },
+      share: function (n, b) { window.webkit.messageHandlers.native.postMessage({ t: 'share', name: n, b64: b }); },
       call: function (i, n, a) { window.webkit.messageHandlers.native.postMessage({ t: 'call', id: i, name: n, arg: String(a || '') }); }
     };
     """
@@ -73,6 +74,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         guard let d = m.body as? [String: Any], let t = d["t"] as? String else { return }
         if t == "save" {
             save(name: d["name"] as? String ?? "file", b64: d["b64"] as? String ?? "")
+        } else if t == "share" {
+            sharePDF(name: d["name"] as? String ?? "document.pdf", b64: d["b64"] as? String ?? "")
         } else if t == "print" {
             printPDF(name: d["name"] as? String ?? "document", b64: d["b64"] as? String ?? "")
         } else if t == "call" {
@@ -107,6 +110,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         vc.popoverPresentationController?.sourceView = view
         vc.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+        present(vc, animated: true)
+    }
+
+    private func sharePDF(name: String, b64: String) {
+        guard let data = Data(base64Encoded: b64) else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name.replacingOccurrences(of: "/", with: " "))
+        try? data.write(to: url)
+        let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        vc.popoverPresentationController?.sourceView = view
         present(vc, animated: true)
     }
 
