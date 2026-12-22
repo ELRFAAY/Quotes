@@ -164,3 +164,13 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - **"ملفاتي"** (top of حسابي): every `Android.save` now also keeps a private copy in `filesDir/docs` (`Android.keep`) and notes it in `localStorage.fhist` (last 60, older ones deleted). List: open (`Android.view`, PDF/Word/Excel viewer), share, print (PDF), delete, search. Code: wrapper at the end of `www/print.js`, `www/files.js`, natives in MainActivity (`keep/docB64/dropDoc/view`), `PhotoProvider` now serves pdf/docx/xlsx types. Android only (iOS postponed by the user). `tests/test_files.py`. The history is NOT in the backup file (copies live in the app's private folder; uninstalling removes them).
 - Sticky save bar still not done.
 - iOS: user postponed it; don't spend time on it until he says.
+
+## v3.5 plan (2026-12-22, session 6) - the user asked for it in 4 steps; each step = one commit pushed to main + a note here
+Request (his words, short): remove the 3-line menu (still there); simpler app, nothing odd; settings go into the profile (one place, no duplicates); history = clock-with-arrow icon like YouTube; the "remaining salary" box hides with the eye too, never negative, orange (advances stay red); attendance: the clock icon next to the time box must RECORD the current time (remove the top "تسجيل حضور/انصراف" buttons); dark mode + profile photo + such things go down (in the profile page, not the top bar).
+A half-done script from the previous account was pasted (ui.js/attendance.js/pay.js/search.js patch). It assumes the new index.html (no drawer, `.clk.rec[data-rec=in|out]`, `#account` merged into `profile`); the index.html part was NOT in the repo, so each step redoes it.
+- Step 1 (nav): no drawer/hamburger. Bottom tab bar (عروض / حضور / راتب / حسابي). Top bar = title + history icon + search only. ui.js: remove drawer, add `hist` and `user` icons. Commit name: `v3.5 step 1: bottom tabs, no drawer`
+- Step 2 (حسابي): merge `#profile` + `#account` into ONE page "حسابي": photo, name, job, phone, pay type/salary, look (mode + colour), backup, attendance settings (hours, off days, secret radius/grace/places). Remove duplicates from the attendance details. Commit: `v3.5 step 2: one account page`
+- Step 3 (payroll): remaining never negative, orange; advances red; eye hides the remaining box; history icon toggles the payments/advances list. Commit: `v3.5 step 3: payroll colours, eye, history`
+- Step 4 (attendance): clock icon beside each time box records (`ATT.record`), top record buttons removed; history icon toggles the month log; tests updated; version 3.5 / versionCode 18; build + links. Commit: `v3.5 step 4: clock records, history, release`
+Status log (newest last):
+- plan written (no code yet). Last comment: `v3.5 plan`
