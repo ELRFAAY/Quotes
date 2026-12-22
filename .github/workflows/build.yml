@@ -1,5 +1,6 @@
 name: Build Questra
-# One run, two jobs (iOS on top, Android below). Each job publishes its file to the "latest" release
+# Android only (the iOS job was removed on 2026-12-22 until a way to run it on iPhone is found; the code stays in ios/ and scripts/).
+# The job publishes its file to the "latest" release
 # (Actions artifact storage is full on this account): repo > Releases > "Latest build".
 on:
   push:
@@ -8,26 +9,6 @@ on:
 permissions:
   contents: write
 jobs:
-  ios:
-    name: كويسترا iOS
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build unsigned IPA
-        run: ./ios/build.sh
-      - name: Publish to the "latest" release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cp build-ios/Questra.ipa Questra-ios.ipa
-          gh release create latest --title "Latest build" --notes "Newest Questra-android.apk (Android) and Questra-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
-          gh release upload latest Questra-ios.ipa --clobber
-      - name: Single-file version for iPhone (no signing needed)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 scripts/bundle_single.py Questra-ios.html
-          gh release upload latest Questra-ios.html --clobber
   android:
     name: كويسترا Android
     runs-on: ubuntu-latest
@@ -49,5 +30,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp out/*.apk Questra-android.apk
-          gh release create latest --title "Latest build" --notes "Newest Questra-android.apk (Android) and Questra-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
+          gh release create latest --title "Latest build" --notes "Newest Questra-android.apk built from main." --target "$GITHUB_SHA" 2>/dev/null || true
           gh release upload latest Questra-android.apk --clobber
