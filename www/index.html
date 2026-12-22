@@ -12,7 +12,7 @@ button.main{background:var(--acc);color:#fff;border:0;margin-top:10px;padding:14
 #tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--sf);border-top:1px solid var(--bd);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}#tabs button{flex:1;width:auto;border:0;background:transparent;color:var(--tx);opacity:.65;font-size:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}#tabs button.on{opacity:1;color:var(--acc);font-weight:bold}#tabs button svg{width:24px;height:24px;margin:0}#tabs .avatar{width:26px;height:26px;font-size:13px}body.kb #tabs{display:none}body{padding-bottom:78px}
 #attendance select{font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--bd2);padding:10px;width:100%;background:var(--inb);color:inherit}.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}#astats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#astats div{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;font-size:13px}#astats b{display:block;font-size:20px}
 #atable{width:100%;border-collapse:collapse;font-size:13px;background:var(--sf)}#atable td,#atable th{border:1px solid var(--bd);padding:5px;text-align:center}#atable tr.ab td{color:var(--dng)}#atable .x{width:auto;padding:0 6px;border:0;color:var(--dng);background:transparent}#amsg{min-height:22px;margin:8px 0;font-weight:bold}.days label{display:inline-block;margin:4px 8px}.days input{width:auto}
-.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}button.dng{color:var(--dng)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}.card h3{margin:0 0 4px;font-size:16px}button.dng{color:var(--dng)}
 #bar button svg{display:block}.res{display:block;width:100%;text-align:start;margin:6px 0;background:var(--sf)}.res small{display:block;opacity:.7}
 #isum{font-weight:bold;margin:8px 0}.inv .ihead{display:flex;gap:10px;align-items:flex-start}.inv img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:0 0 96px}.noimg{width:96px;height:96px;flex:0 0 96px;border:1px dashed var(--dash);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.7}.itxt div{font-size:14px;margin-top:2px}.mdl{border-top:1px solid var(--bd);margin-top:8px;padding-top:6px;font-size:14px}.mdl div{white-space:pre-wrap;opacity:.85}#iprev{max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;display:block}.mrow{background:transparent}
 html[data-pal=green]{--acc:#1b7f4b;--bg:#eef6f1}html[data-pal=green][data-theme=dark]{--acc:#2e9e63;--bg:#0f1713;--sf:#18221c;--inb:#202c25;--bd:#2b3b31;--bd2:#37493d;--bar:#14522f}
@@ -31,7 +31,7 @@ html[data-pal=gray]{--acc:#455a64;--bg:#eff2f4}html[data-pal=gray][data-theme=da
 
 /* motion + icons (light: opacity/transform only) */
 @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#quotes:not([hidden]),#attendance:not([hidden]),#payroll:not([hidden]),#profile:not([hidden]),#account:not([hidden]),#search:not([hidden]),#inventory:not([hidden]){animation:fi .25s ease}
+#quotes:not([hidden]),#attendance:not([hidden]),#payroll:not([hidden]),#profile:not([hidden]),#search:not([hidden]),#inventory:not([hidden]){animation:fi .25s ease}
 button{transition:transform .1s ease,opacity .15s ease,background-color .2s ease}button:active{transform:scale(.97)}
 .item,.card{animation:fi .22s ease}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -80,22 +80,18 @@ html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 <div id="profile" hidden>
 <div class="card"><div class="phead"><div class="avatar big" id="pphoto"></div><div>
 <label class="btnlike">اختار صورة<input type="file" id="pfile" accept="image/*" hidden></label><label class="btnlike">صوّر<input type="file" id="pcam" accept="image/*" capture="user" hidden></label><button id="pphotodel" class="dng">مسح الصورة</button></div></div>
-<label>الاسم</label><input id="pname"><label>الوظيفة</label><input id="pjob"><label>التليفون</label><input id="pphone" inputmode="tel" dir="ltr">
-<label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option></select>
-<label>الراتب (الشهري أو الأسبوعي حسب الاختيار)</label><input id="psalary" inputmode="decimal" dir="ltr">
-<label>بداية الشغل</label><input type="date" id="pstart">
-<div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div><button id="pdel" class="dng" hidden>مسح الشخص ده</button></div>
-<div class="card" id="psum"></div>
-<button id="dlock" class="dng" data-ic="lock" hidden>قفل الخانات المخفية</button>
-<div class="card"><b>المظهر</b><label for="theme">الوضع</label><select id="theme"><option value="auto">تلقائي (زي الموبايل)</option><option value="light">فاتح</option><option value="dark">داكن</option></select><label>اللون</label><div class="pals" id="pals"></div></div>
-</div>
-<div id="account" hidden>
-<div class="card"><label>اسم المستخدم</label><input id="uname"><button class="main" id="usave">حفظ الاسم</button><div id="umsg" style="margin-top:8px;font-weight:bold"></div></div>
-<div class="card"><b>النسخة الاحتياطية</b>
-<p style="font-size:13px">بتحفظ كل بياناتك في ملف: الاسم، تسجيلات الحضور، مكان الشغل، الإعدادات، آخر عرض سعر، والوحدات. لو غيّرت الموبايل: احفظ نسخة هنا، ابعت الملف لنفسك (واتساب مثلًا)، وعلى الموبايل الجديد دوس "استرجاع نسخة".</p>
-<button class="main" id="bsave">حفظ نسخة احتياطية</button>
-<label style="margin-top:14px">استرجاع نسخة (بيستبدل البيانات الحالية)</label><input type="file" id="bfile">
-<div id="bmsg" style="margin-top:8px;font-weight:bold"></div></div>
+<label>الاسم</label><input id="pname"><label>الوظيفة</label><input id="pjob"><label>التليفون</label><input id="pphone" inputmode="tel" dir="ltr"><div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div></div>
+<div class="card"><h3>الراتب</h3><label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option></select>
+<label>الراتب</label><input id="psalary" inputmode="decimal" dir="ltr"><label>بداية الشغل</label><input type="date" id="pstart"></div>
+<div class="card"><h3>الحضور والانصراف</h3>
+<div class="row"><div><label>الحضور الرسمي</label><input type="time" id="ain"></div><div><label>الانصراف الرسمي</label><input type="time" id="aout"></div></div>
+<label>أيام الإجازة</label><div class="days"><label><input type="checkbox" class="aoff" value="5"> الجمعة</label><label><input type="checkbox" class="aoff" value="6"> السبت</label><label><input type="checkbox" class="aoff" value="0"> الأحد</label><label><input type="checkbox" class="aoff" value="1"> الإثنين</label><label><input type="checkbox" class="aoff" value="2"> الثلاثاء</label><label><input type="checkbox" class="aoff" value="3"> الأربعاء</label><label><input type="checkbox" class="aoff" value="4"> الخميس</label></div>
+<div id="apriv" hidden><label>أماكن الشغل (فرعين بالكتير)</label><div id="aplaces"></div><button id="aaddplace">+ مكان شغل جديد (وأنا واقف فيه)</button>
+<div class="row"><div><label>نطاق مكان الشغل (متر)</label><input id="arad" inputmode="numeric"></div><div><label>سماحية التأخير (دقيقة)</label><input id="agrace" inputmode="numeric"></div></div>
+<button id="dlock" class="dng" data-ic="lock">إخفاء الخانات دي</button></div></div>
+<div class="card"><h3>المظهر</h3><label for="theme">الوضع</label><select id="theme"><option value="auto">تلقائي (زي الموبايل)</option><option value="light">فاتح</option><option value="dark">داكن</option></select><label>اللون</label><div class="pals" id="pals"></div></div>
+<div class="card"><h3>نسخة احتياطية</h3><p style="font-size:13px;margin:0 0 4px">بتحفظ كل بياناتك في ملف. على موبايل جديد: ابعت الملف لنفسك وارجّعه من هنا.</p>
+<button class="main" id="bsave">حفظ نسخة</button><label>استرجاع نسخة (بيستبدل البيانات الحالية)</label><input type="file" id="bfile"><div id="bmsg" style="margin-top:8px;font-weight:bold"></div></div>
 </div>
 <div id="search" hidden>
 <input id="sq" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ابحث في البرنامج...">
@@ -129,13 +125,6 @@ html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 <div class="card"><label>الشهر</label><input type="month" id="amonth"><div id="astats" style="margin-top:10px"></div></div>
 <table id="atable"><thead><tr><th>يوم</th><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>تأخير</th><th></th></tr></thead><tbody id="arows"></tbody></table>
 <button class="main" id="apdf">تصدير PDF للشهر</button>
-<details class="card"><summary>الإعدادات</summary>
-<label>اسم الموظف</label><input id="aname">
-<div class="row"><div><label>الحضور الرسمي</label><input type="time" id="ain"></div><div><label>الانصراف الرسمي</label><input type="time" id="aout"></div></div>
-<div class="row" id="apriv" hidden><div><label>نطاق مكان الشغل (متر)</label><input id="arad" inputmode="numeric"></div><div><label>سماحية التأخير (دقيقة)</label><input id="agrace" inputmode="numeric"></div></div>
-<label>أيام الإجازة</label><div class="days"><label><input type="checkbox" class="aoff" value="5"> الجمعة</label><label><input type="checkbox" class="aoff" value="6"> السبت</label><label><input type="checkbox" class="aoff" value="0"> الأحد</label><label><input type="checkbox" class="aoff" value="1"> الإثنين</label><label><input type="checkbox" class="aoff" value="2"> الثلاثاء</label><label><input type="checkbox" class="aoff" value="3"> الأربعاء</label><label><input type="checkbox" class="aoff" value="4"> الخميس</label></div>
-<label>أماكن الشغل (الفروع)</label><div id="aplaces"></div><button id="aaddplace">+ مكان شغل جديد (وأنا واقف فيه)</button>
-<p style="font-size:13px">التنبيه بيجيلك قبل ميعاد الحضور والانصراف بـ5 دقايق.</p></details>
 </div>
 <nav id="tabs"><button data-go="quotes" data-ic="doc">عروض</button><button data-go="attendance" data-ic="clock">حضور</button><button data-go="payroll" data-ic="wallet">راتب</button><button data-go="inventory" id="tinv" data-ic="box" hidden>جرد</button><button data-go="profile"><span class="avatar" id="pav"></span>حسابي</button><button id="tbtn" aria-label="المظهر"></button></nav>
 <script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="ui.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>

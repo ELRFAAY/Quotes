@@ -83,11 +83,11 @@ var ATT=(function(){
   }
   function placeLabel(L,k){return S.places.length>1&&L&&L[k]?'<small style="display:block;opacity:.7">'+esc(L[k])+'</small>':''}
   function fillSettings(){
-    $('aname').value=S.name;$('ain').value=S.inT;$('aout').value=S.outT;$('arad').value=S.radius;$('agrace').value=S.grace;
+    $('ain').value=S.inT;$('aout').value=S.outT;$('arad').value=S.radius;$('agrace').value=S.grace;
     [].forEach.call(document.querySelectorAll('.aoff'),function(b){b.checked=S.off.indexOf(+b.value)>=0});
   }
   function readSettings(){
-    S.name=$('aname').value.trim();S.inT=$('ain').value||'09:00';S.outT=$('aout').value||'17:00';
+    S.inT=$('ain').value||'09:00';S.outT=$('aout').value||'17:00';
     S.radius=Math.max(20,parseInt($('arad').value,10)||100);S.grace=Math.max(0,parseInt($('agrace').value,10)||0);
     S.off=[].filter.call(document.querySelectorAll('.aoff'),function(b){return b.checked}).map(function(b){return+b.value});
     save();pushAlarms();render();
@@ -106,7 +106,7 @@ var ATT=(function(){
   function record(kind){
     var time=$(kind==='in'?'atin':'atout').value;
     if(!time)return msg('اختار الوقت الأول',true);
-    if(!S.places.length)return msg('حدد مكان الشغل الأول (من الإعدادات تحت)',true);
+    if(!S.places.length)return msg('حدد مكان الشغل الأول (من حسابي ← الحضور والانصراف)',true);
     var btn=$(kind==='in'?'adoin':'adoout');btn.disabled=true;msg('تأكيد الهوية...');
     native('auth','تسجيل '+(kind==='in'?'حضور':'انصراف')).then(function(){msg('بحدد موقعك...');return native('location')}).then(function(p){
       if(p.mock)throw new Error('الموقع ده مزيف، مش مقبول');
@@ -184,10 +184,10 @@ var ATT=(function(){
       else if(e.target.className.indexOf('pu')>=0)locate(function(p){S.places[i].lat=p.lat;S.places[i].lon=p.lon});
     };$('apdf').onclick=pdf;
     $('amonth').onchange=render;
-    ['aname','ain','aout','arad','agrace'].forEach(function(i){$(i).onchange=function(){readSettings();$('atin').value=S.inT;$('atout').value=S.outT}});
+    ['ain','aout','arad','agrace'].forEach(function(i){$(i).onchange=function(){readSettings();$('atin').value=S.inT;$('atout').value=S.outT}});
     [].forEach.call(document.querySelectorAll('.aoff'),function(b){b.onchange=readSettings});
     $('arows').onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k&&confirm('تمسح تسجيل اليوم ده؟')){delete S.logs[k];save();render()}};
   }
-  function setName(n){if(!S)S=load();S.name=n;save();if($('aname'))$('aname').value=n}
+  function setName(n){if(!S)S=load();S.name=n;save()}
   return{init:init,month:month,setName:setName,state:function(){return S}};
 })();
