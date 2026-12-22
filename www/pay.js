@@ -65,7 +65,7 @@ var PAY=(function(){
     if(p&&p.photo){el.style.backgroundImage='url('+p.photo+')';el.textContent=''}
     else{el.style.backgroundImage='';el.textContent=p&&p.name?p.name.trim().charAt(0):'+'}
   }
-  function chrome(){var p=me();setAvatar($('pav'),p);setAvatar($('dav'),p)}
+  function chrome(){var p=me();setAvatar($('pav'),p)}
   function photoFrom(file,done){
     var r=new FileReader();
     r.onload=function(){
@@ -122,7 +122,7 @@ var PAY=(function(){
     p.payType=$('ptype').value==='weekly'?'weekly':'monthly';
     var s=num($('psalary').value);p.salary=s===null||Number.isNaN(s)?'':String(s);p.start=$('pstart').value||'';
     savePersons();
-    if(p.id===P[0].id&&p.name){try{localStorage.setItem('username',p.name)}catch(e){}if(window.ATT)ATT.setName(p.name);if($('duser'))$('duser').textContent='المستخدم: '+p.name}
+    if(p.id===P[0].id&&p.name){try{localStorage.setItem('username',p.name)}catch(e){}if(window.ATT)ATT.setName(p.name)}
     chrome();renderSummary();pmsg('اتحفظ');
   }
   function initProfile(){

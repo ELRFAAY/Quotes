@@ -1,7 +1,7 @@
 /* Menu, sections, account (username, theme, backup), search and the hidden inventory. Loaded last. */
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي',payroll:'الراتب',profile:'الإعدادات',search:'بحث',inventory:'البنود / الجرد'};
+  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',account:'حسابي والنسخ الاحتياطي',payroll:'الراتب',profile:'حسابي',search:'بحث',inventory:'البنود / الجرد'};
   var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur'];
   var ANDROID_ONLY=!window.IOS;       /* inventory exists on Android only; search + the password gate are on both */
   var unlocked=false,invInited=false;
@@ -9,11 +9,12 @@
 
   /* ---- sections ---- */
   /* the two attendance fields (radius, grace) and the inventory stay hidden until the secret password is typed in the search box */
-  function lockUi(){$('apriv').hidden=!unlocked;$('dinv').hidden=!(unlocked&&ANDROID_ONLY);$('dlock').hidden=!unlocked}
+  function lockUi(){$('apriv').hidden=!unlocked;$('tinv').hidden=!(unlocked&&ANDROID_ONLY);$('dlock').hidden=!unlocked}
   function show(w){
     if(w==='inventory'&&!(unlocked&&ANDROID_ONLY))w='quotes';
     Object.keys(T).forEach(function(k){$(k).hidden=k!==w});
-    $('mtitle').textContent=T[w];QUI.drawer(false);window.scrollTo(0,0);
+    $('mtitle').textContent=T[w];window.scrollTo(0,0);
+    [].forEach.call(document.querySelectorAll('#tabs [data-go]'),function(b){b.classList.toggle('on',b.getAttribute('data-go')===(w==='account'?'profile':w))});
     if(w==='account')$('uname').value=uname();
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
     if(w==='payroll'||w==='profile')PAY.onShow(w);
@@ -21,15 +22,11 @@
     if(w==='inventory'&&INV.formOpen)INV.closeForm();
     try{if(w==='quotes'||w==='attendance'||w==='account'||w==='payroll'||w==='profile')localStorage.setItem('section',w)}catch(e){}
   }
-  function who(){var u=uname();$('duser').textContent=u?'المستخدم: '+u:''}
-  $('menu').onclick=function(){QUI.drawer($('drawer').hidden)};
-  $('dq').onclick=function(){show('quotes')};$('da').onclick=function(){show('attendance')};$('dm').onclick=function(){show('account')};
-  $('dinv').onclick=function(){show('inventory')};
-  $('dpay').onclick=function(){show('payroll')};$('dgear').onclick=function(){show('profile')};$('dhead').onclick=function(){show('profile')};$('pbtn').onclick=function(){show('profile')};
-  $('drawer').onclick=function(e){if(e.target===this)QUI.drawer(false)}; /* tap outside the menu closes it */
-  $('dback').onclick=function(){QUI.drawer(false)};
+  [].forEach.call(document.querySelectorAll('#tabs [data-go]'),function(b){b.onclick=function(){show(b.getAttribute('data-go'))}});
+  /* the bottom bar hides while the keyboard is open */
+  document.addEventListener('focusin',function(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb')});
+  document.addEventListener('focusout',function(){document.body.classList.remove('kb')});
   window.__back=function(){
-    if(!$('drawer').hidden){QUI.drawer(false);return true}
     if(!$('inventory').hidden&&INV.formOpen()){INV.closeForm();return true}
     if(!$('quotes').hidden)return false;
     show('quotes');return true;
@@ -52,7 +49,7 @@
     var n=$('uname').value.trim();
     if(!n){$('umsg').style.color='#b00020';$('umsg').textContent='اكتب الاسم الأول';return}
     try{localStorage.setItem('username',n)}catch(e){}
-    ATT.setName(n);PAY.setName(n);who();$('umsg').style.color='#0a8a3a';$('umsg').textContent='اتحفظ الاسم، وبقى اسم الموظف في الحضور والتقرير';
+    ATT.setName(n);PAY.setName(n);$('umsg').style.color='#0a8a3a';$('umsg').textContent='اتحفظ الاسم، وبقى اسم الموظف في الحضور والتقرير';
   };
 
   /* ---- account: backup / restore (inventory with photos included when it exists) ---- */
@@ -104,7 +101,7 @@
     $('ilock').onclick=lock;
   }
 
-  lockUi();who();ATT.init();PAY.init(); /* always: re-creates the reminders after a restore or a new phone */
+  lockUi();ATT.init();PAY.init(); /* always: re-creates the reminders after a restore or a new phone */
   var s=null;try{s=localStorage.getItem('section')}catch(e){}
   show(s==='attendance'||s==='account'||s==='payroll'||s==='profile'?s:'quotes');
 })();
