@@ -205,3 +205,6 @@ User decision: DO NOT publish the app anywhere (no GitHub Pages, no releases). C
 - Waiting for (tomorrow): the user turns on Zero Trust / Access in the Cloudflare dashboard and sends the two emails. Then: create the project, deploy an empty page, protect BOTH the production pages.dev host and previews, verify the login is asked, only then deploy `www/` without `ocr/` (user uploads the zip).
 - The app holds the company stamp/signature images: never deploy it unprotected.
 - User rule: do not publish. Commit with [skip ci] (CI uploads an APK to the public "latest" release). The repo and that release are still public; the user was advised to make the repo private.
+
+## Hosting change (no payment card available)
+Zero Trust asks for a card, so it is dropped. `web/_worker.js` = password gate for Cloudflare Pages (secret `APP_PASS`, fails closed). Zip = `www/` without `ocr/` plus `_worker.js` at the root. Not deployed yet.
