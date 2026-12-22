@@ -180,3 +180,7 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 4. "مقارنة الشهور": only months from the start date / first payment or advance (first use = nothing listed, message "لسه مفيش قبض").
 5. Attendance: the clock icon is INSIDE the time bar (`.tin` wrapper, absolute at the end of the input) for both حضور and انصراف; none above the bar; tap = record now. Only other clock-like icon is the history icon in the top bar (opens the month log).
 Tests: `tests/test_v39b.py` (all five), `test_v39.py`. `test_thursday.py` is timing-flaky (rerun).
+
+## v3.9.3 (2026-12-22, versionCode 33)
+- Payroll header: the tag next to the name (`#ptag`, "أسبوعي ▾"/"شهري ▾") is a button; tapping it asks "بتقبض إزاي؟" (weekly / monthly, `askType()` in pay.js, saves through `saveProfile()` + `thuReminder()`).
+- The advances card (السلف) is shown for EVERYBODY (weekly too, it used to be monthly-only). Its arrow header says "مفيش سلفة (اضغط لو أخدت سلفة)" when none, otherwise this month's deduction; tap it to type an advance. The deduction line shows for weekly people as well and reduces the remaining. Test: `tests/test_v39c.py`.

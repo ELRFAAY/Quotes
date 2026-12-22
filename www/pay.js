@@ -181,12 +181,24 @@ var PAY=(function(){
     $('ryear').value=old&&(old==='all'||years.indexOf(old)>=0)?old:years[0];
   }
   function inYear(x){var y=$('ryear').value;return y==='all'||x.date.slice(0,4)===y}
+  /* tap the tag next to the name: "بتقبض إزاي؟" weekly / monthly */
+  function askType(){
+    var cur0=me().payType==='weekly'?'weekly':'monthly',o=document.createElement('div');o.id='plock';
+    o.innerHTML='<div class="card"><b>بتقبض إزاي؟</b><button class="main" data-t="weekly" style="margin:8px 0">'+(cur0==='weekly'?'✓ ':'')+'أسبوعي</button><button class="main" data-t="monthly" style="margin:8px 0">'+(cur0==='monthly'?'✓ ':'')+'شهري</button><button id="ptno">إلغاء</button></div>';
+    document.body.appendChild(o);
+    o.onclick=function(e){
+      var t=e.target.getAttribute&&e.target.getAttribute('data-t');
+      if(e.target.id==='ptno'||e.target===o){o.remove();return}
+      if(!t)return;
+      $('ptype').value=t;saveProfile();thuReminder();o.remove();renderPayroll();resetForm();
+    };
+  }
   function renderHead(){
     var p=me(),weekly=p.payType==='weekly',sal=+p.salary||0,nowYm=ymNow(),ded=dedMonth(nowYm);
-    var h='<div class="phead"><div class="avatar" id="rav"></div><div><b>'+esc(p.name||'الشخص')+'</b> <span class="tag">'+typeName(p)+'</span></div>'+QUI.eyeBtn()+'</div>';
+    var h='<div class="phead"><div class="avatar" id="rav"></div><div><b>'+esc(p.name||'الشخص')+'</b> <button type="button" class="tag tgl" id="ptag">'+typeName(p)+' ▾</button></div>'+QUI.eyeBtn()+'</div>';
     function kv(k,v){h+='<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'}
     kv('الراتب الشهري',sal?fmt(sal)+' جنيه':'لسه ما اتحددش (من حسابي)');
-    if(!weekly)kv('خصم السلف الشهر ده',fmt(ded)+' جنيه','adv');
+    kv('خصم السلف الشهر ده',fmt(ded)+' جنيه','adv');
     if(weekly){var wk=weekOf(todayIso()),got=mine(D.payments).some(function(x){return x.ym===nowYm&&x.week===wk});kv('الأسبوع الحالي ('+WEEKS[wk-1]+')',got?'اتقبض ✓':'لسه');}
     else{var got2=mine(D.payments).some(function(x){return x.ym===nowYm});kv('راتب '+monthName(nowYm),got2?'اتقبض ✓':'لسه — الصافي '+fmt(Math.max(0,sal-ded))+' جنيه')}
     if(sal){
@@ -196,7 +208,7 @@ var PAY=(function(){
       h='<div class="hero '+st+'">'+h+'<div class="hl">المتبقي من راتب '+monthName(nowYm)+(weekly?' ('+weeksIn(nowYm)+' أسابيع)':'')+'</div><div class="big" dir="ltr"><b class="rem">'+fmt(rem)+'</b> <small>جنيه</small></div>'
         +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="hs"><span>اتقبض '+fmt(r2(paid))+' من '+fmt(net)+(ded?' (بعد السلف)':'')+'</span><span class="chip">'+(rem>0?(paid>0?'جاري':'لسه'):(extra>0?'زيادة '+fmt(extra):'خلص ✓'))+'</span></div></div>';
     }else h='<div class="hero mid">'+h+'</div>';
-    $('rhead').innerHTML=h;setAvatar($('rav'),p);QUI.applyBlur();
+    $('rhead').innerHTML=h;setAvatar($('rav'),p);QUI.applyBlur();$('ptag').onclick=askType;
   }
   function suggest(){
     var p=me(),sal=+p.salary||0,ym=($('rmonth').value||ymNow());
@@ -236,8 +248,9 @@ var PAY=(function(){
   }
   function renderAdv(){
     var h='',nm=ymNow(),open=!$('sbody').hidden;
-    $('slab').textContent=(open?'▴ ':'▾ ')+'السلف — الشهر ده: '+fmt(dedMonth(nm))+' جنيه';
-    $('advcard').hidden=weeklyLike(me());
+    var has=mine(D.advances).length;
+    $('slab').textContent=(open?'▴ ':'▾ ')+(has?'السلف — الشهر ده: '+fmt(dedMonth(nm))+' جنيه':'السلف — مفيش سلفة (اضغط لو أخدت سلفة)');
+    $('advcard').hidden=false;
     mine(D.advances).sort(function(a,b){return a.date<b.date?1:-1}).forEach(function(a){
       var st=advState(a),n=Math.max(1,parseInt(a.months,10)||1);
       h+='<div class="prow"><div><b>'+fmt(a.amt)+' جنيه</b> — '+dmy(a.date)+'<small>'+(a.reason?esc(a.reason)+' — ':'')+(n>1?'على '+n+' شهور ('+fmt(r2(a.amt/n))+' في الشهر)':'مرة واحدة')+' — '+(st.done?'اتخصمت بالكامل':'اتخصم '+fmt(st.ded)+'، متبقي '+fmt(st.rest))+'</small></div><button class="x" data-sdel="'+esc(a.id)+'" aria-label="مسح">✕</button></div>';
