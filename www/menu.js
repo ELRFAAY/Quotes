@@ -14,6 +14,7 @@
     if(w==='inventory'&&!(unlocked&&ANDROID_ONLY))w='quotes';
     if(w==='payroll'&&!payOk){askPay(function(){show('payroll')});return}
     Object.keys(T).forEach(function(k){$(k).hidden=k!==w});
+    [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w)});
     $('mtitle').textContent=T[w];QUI.drawer(false);window.scrollTo(0,0);
     if(w==='account')$('uname').value=uname();
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
@@ -36,6 +37,7 @@
     if(window.Android&&Android.call&&ATT.native)ATT.native('auth','فتح الراتب').then(ok).catch(function(){code('اكتب الرمز السري (البصمة مش متاحة أو اتلغت)')});
     else code('اكتب الرمز السري');
   }
+  [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){show(b.getAttribute('data-w'))}});
   function who(){var u=uname();$('duser').textContent=u?'المستخدم: '+u:''}
   $('menu').onclick=function(){QUI.drawer($('drawer').hidden)};
   $('dq').onclick=function(){show('quotes')};$('da').onclick=function(){show('attendance')};$('dm').onclick=function(){show('account')};
