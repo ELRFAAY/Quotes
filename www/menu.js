@@ -16,7 +16,7 @@
     Object.keys(T).forEach(function(k){$(k).hidden=k!==w});
     [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w)});
     $('mtitle').textContent=T[w];QUI.drawer(false);window.scrollTo(0,0);
-    if(w==='account')$('uname').value=uname();
+    if(w==='account'){$('uname').value=uname();QFILES.init();$('fcard').hidden=!(window.Android&&Android.keep)}
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
     if(w==='payroll'||w==='profile')PAY.onShow(w);
     if(w==='inventory'&&!invInited){invInited=true;INV.init()}

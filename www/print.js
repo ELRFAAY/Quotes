@@ -18,3 +18,21 @@ function QSHARE(name,bytes){
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).catch(function(){});
   else alert('المشاركة مش متاحة هنا');
 }
+
+/* history of made files: every Android.save also keeps a private copy on the phone (Android.keep) and notes it in 'fhist' */
+(function(){
+  if(!window.Android||!Android.save||!Android.keep)return;
+  var orig=Android.save.bind(Android);
+  Android.save=function(name,b64){
+    try{
+      if(Android.keep(name,b64)){
+        var h=JSON.parse(localStorage.getItem('fhist')||'[]').filter(function(x){return x.n!==name});
+        h.unshift({n:name,at:Date.now(),sz:Math.round(b64.length*0.75)});
+        h.slice(60).forEach(function(x){try{Android.dropDoc(x.n)}catch(e){}});
+        localStorage.setItem('fhist',JSON.stringify(h.slice(0,60)));
+        if(window.QFILES)QFILES.render();
+      }
+    }catch(e){}
+    return orig(name,b64);
+  };
+})();

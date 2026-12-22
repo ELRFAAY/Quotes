@@ -159,3 +159,8 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 
 ## v3.7.1 — name
 - The app's name is **عالم التبريد** everywhere the user sees it (launcher label, notification title, iOS dialog, CI job names). "Questra" only remains in technical file names (`Questra-android.apk`, `Questra.ipa`, bundle executable) on purpose, so release links keep working. Don't call it كويسترا in UI text.
+
+## v3.8 (2026-12-22) — comment for the next account
+- **"ملفاتي"** (top of حسابي): every `Android.save` now also keeps a private copy in `filesDir/docs` (`Android.keep`) and notes it in `localStorage.fhist` (last 60, older ones deleted). List: open (`Android.view`, PDF/Word/Excel viewer), share, print (PDF), delete, search. Code: wrapper at the end of `www/print.js`, `www/files.js`, natives in MainActivity (`keep/docB64/dropDoc/view`), `PhotoProvider` now serves pdf/docx/xlsx types. Android only (iOS postponed by the user). `tests/test_files.py`. The history is NOT in the backup file (copies live in the app's private folder; uninstalling removes them).
+- Sticky save bar still not done.
+- iOS: user postponed it; don't spend time on it until he says.

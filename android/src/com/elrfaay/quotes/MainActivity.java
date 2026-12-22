@@ -140,6 +140,36 @@ public class MainActivity extends Activity {
                 try { startActivityForResult(i, REQ_SAVE); } catch (Exception e) { toast("مش قادر أفتح شاشة الحفظ"); }
             }});
         }
+        /** History of made files: a private copy under files/docs (stays until the user deletes it). */
+        private java.io.File docFile(String name) {
+            java.io.File d = new java.io.File(getFilesDir(), "docs"); d.mkdirs();
+            return new java.io.File(d, String.valueOf(name).replaceAll("[\\\\/:*?\"<>|]", " "));
+        }
+        @JavascriptInterface public boolean keep(String name, String data) {
+            try { FileOutputStream o = new FileOutputStream(docFile(name)); o.write(Base64.decode(data, Base64.DEFAULT)); o.close(); return true; } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public String docB64(String name) {
+            try {
+                java.io.File f = docFile(name); java.io.FileInputStream in = new java.io.FileInputStream(f);
+                byte[] b = new byte[(int) f.length()]; int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } in.close();
+                return Base64.encodeToString(b, Base64.NO_WRAP);
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void dropDoc(String name) { docFile(name).delete(); }
+        /** Opens a kept file in the phone's viewer (PDF/Word/Excel apps). */
+        @JavascriptInterface public void view(final String name, final String mime) {
+            try {
+                java.io.File src = docFile(name); java.io.File dir = new java.io.File(getCacheDir(), "cam"); dir.mkdirs();
+                java.io.File dst = new java.io.File(dir, src.getName());
+                java.io.FileInputStream in = new java.io.FileInputStream(src); FileOutputStream o = new FileOutputStream(dst);
+                byte[] b = new byte[8192]; int r; while ((r = in.read(b)) > 0) o.write(b, 0, r); in.close(); o.close();
+                final android.net.Uri uri = new android.net.Uri.Builder().scheme("content").authority("com.elrfaay.quotes.photos").appendPath(src.getName()).build();
+                runOnUiThread(new Runnable() { public void run() {
+                    Intent i = new Intent(Intent.ACTION_VIEW); i.setDataAndType(uri, mime); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try { startActivity(i); } catch (Exception e) { toast("مفيش برنامج يفتح الملف ده"); }
+                }});
+            } catch (Exception e) { toast("الملف مش موجود"); }
+        }
         /** Share sheet (WhatsApp etc.) for a PDF given as base64. */
         @JavascriptInterface public void share(final String name, final String data) {
             try {

@@ -26,7 +26,7 @@ public class PhotoProvider extends ContentProvider {
         return ParcelFileDescriptor.open(new File(dir, name), m);
     }
 
-    @Override public String getType(Uri uri) { String n = String.valueOf(uri.getLastPathSegment()).toLowerCase(); return n.endsWith(".pdf") ? "application/pdf" : "image/jpeg"; }
+    @Override public String getType(Uri uri) { String n = String.valueOf(uri.getLastPathSegment()).toLowerCase(); return n.endsWith(".pdf") ? "application/pdf" : n.endsWith(".docx") ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : n.endsWith(".xlsx") ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "image/jpeg"; }
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) {
         String n = u.getLastPathSegment(); if (n == null) return null;
         File f = new File(new File(getContext().getCacheDir(), "cam"), n);
