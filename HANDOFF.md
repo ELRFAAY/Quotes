@@ -174,7 +174,7 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - iOS build removed from CI (user paused iOS).
 
 ## v3.9.1 (2026-12-22, versionCode 31) — user's complaints list (he spent many accounts on these; they are DONE, keep them working)
-1. Salary: the number typed in حسابي is ALWAYS the monthly salary. A weekly person gets a quarter each week (1000 -> 250; `weekAmt()` in pay.js = salary/4, not by Thursdays). Month total / "المتبقي" use the monthly salary. Label in the profile says so. (A 5-Thursday month: the 5th week is not counted, only 4 weeks are due.)
+1. Salary (CORRECTED by the user, he only gave 4 weeks as an example): the number in حسابي is ALWAYS the monthly total. A weekly person takes ANY amount each week (e.g. 100) and the last week takes what is left, even in a 5-Thursday month. NOTHING is split or fixed per week: no weekly amount, no suggested amount for weekly people, remaining = monthly salary - advances - everything paid that month (all weeks). Old v3.9.1 /4 logic removed.
 2. Eye hides the whole "ملخص الشخص" card rows (`html[data-blur=1] #psum .kv{display:none}`).
 3. Eye blurs the "فاضل / الصافي" hint box under تسجيل القبض (`#rhint`), not only the hero.
 4. "مقارنة الشهور": only months from the start date / first payment or advance (first use = nothing listed, message "لسه مفيش قبض").

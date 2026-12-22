@@ -53,8 +53,7 @@ var PAY=(function(){
   /* a month has as many weeks as it has Thursdays (4 or 5); a date belongs to the first Thursday on or after it */
   function thursdays(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7),n=new Date(y,m,0).getDate(),r=[];for(var d=1;d<=n;d++)if(new Date(y,m-1,d).getDay()===4)r.push(d);return r}
   function weeksIn(ym){return thursdays(ym).length}
-  /* the salary in حسابي is ALWAYS the monthly one; a weekly person gets one quarter of it each week (1000 / 4 = 250), as the user asked */
-  function weekAmt(sal,ym){return r2(sal/4)}
+  /* the salary in حسابي is ALWAYS the monthly total. A weekly person takes any amount each week (the last week takes what is left), so nothing is split or fixed per week */
   function weekOf(iso){var t=thursdays(ymOf(iso)),d=+String(iso).slice(8,10)||1;for(var i=0;i<t.length;i++)if(d<=t[i])return i+1;return t.length}
   function monthOpts(sel,blank){
     var cur=sel.value,y0=new Date().getFullYear(),h=blank?'<option value="">سنة كاملة</option>':'';
@@ -128,7 +127,6 @@ var PAY=(function(){
     function kv(k,v,c){h+='<div class="kv'+(c?' '+c:'')+'"><span>'+k+'</span><b>'+v+'</b></div>'}
     kv('بيقبض',typeName(p));
     kv('الراتب الشهري',p.salary?fmt(+p.salary)+' جنيه':'—');
-    if(p.payType==='weekly'&&+p.salary)kv('الأسبوع الواحد',fmt(weekAmt(+p.salary,ymNow()))+' جنيه');
     kv('اتقبض في '+y,fmt(tot)+' جنيه');
     kv('سلف متبقية',fmt(rest)+' جنيه');
     if(p.id===P[0].id&&window.ATT&&ATT.state()){
@@ -188,7 +186,6 @@ var PAY=(function(){
     var h='<div class="phead"><div class="avatar" id="rav"></div><div><b>'+esc(p.name||'الشخص')+'</b> <span class="tag">'+typeName(p)+'</span></div>'+QUI.eyeBtn()+'</div>';
     function kv(k,v){h+='<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'}
     kv('الراتب الشهري',sal?fmt(sal)+' جنيه':'لسه ما اتحددش (من حسابي)');
-    if(weekly&&sal)kv('الأسبوع الواحد',fmt(weekAmt(sal,nowYm))+' جنيه');
     if(!weekly)kv('خصم السلف الشهر ده',fmt(ded)+' جنيه','adv');
     if(weekly){var wk=weekOf(todayIso()),got=mine(D.payments).some(function(x){return x.ym===nowYm&&x.week===wk});kv('الأسبوع الحالي ('+WEEKS[wk-1]+')',got?'اتقبض ✓':'لسه');}
     else{var got2=mine(D.payments).some(function(x){return x.ym===nowYm});kv('راتب '+monthName(nowYm),got2?'اتقبض ✓':'لسه — الصافي '+fmt(Math.max(0,sal-ded))+' جنيه')}
@@ -203,7 +200,8 @@ var PAY=(function(){
   }
   function suggest(){
     var p=me(),sal=+p.salary||0,ym=($('rmonth').value||ymNow());
-    var v=p.payType==='weekly'?weekAmt(sal,ym):Math.max(0,sal-dedMonth(ym));
+    var paidM=0;mine(D.payments).forEach(function(x){if(x.ym===ym)paidM+=x.amt});
+    var v=p.payType==='weekly'?0:Math.max(0,sal-dedMonth(ym)-paidM+paidM); /* weekly: he types the amount of the week himself */
     $('ramt').value=sal&&v>0?String(r2(v)):'';
     $('rhint').innerHTML=hintHtml(p,ym,sal);
   }
@@ -226,15 +224,14 @@ var PAY=(function(){
   }
   function hintHtml(p,ym,sal){
     if(!sal)return 'حدد الراتب الشهري من حسابي';
-    var weekly=p.payType==='weekly',n=weeksIn(ym),ded=dedMonth(ym),total=sal,wa=weekly?weekAmt(sal,ym):0,net=Math.max(0,r2(total-ded)),paid=0,rows=[];
+    var weekly=p.payType==='weekly',n=weeksIn(ym),ded=dedMonth(ym),total=sal,net=Math.max(0,r2(total-ded)),paid=0,rows=[];
     mine(D.payments).forEach(function(x){if(x.ym===ym)paid+=x.amt});
     function kv(a,b,c){rows.push('<div class="kv"><span>'+a+'</span><b'+(c?' class="'+c+'"':'')+'>'+b+'</b></div>')}
     kv('الراتب الشهري',fmt(sal)+' جنيه');
-    if(weekly)kv('الأسبوع الواحد (ربع الراتب)',fmt(wa)+' جنيه');
     if(ded)kv('خصم السلف',fmt(ded)+' جنيه');
     kv('الصافي',fmt(net)+' جنيه');kv('اتقبض',fmt(r2(paid))+' جنيه');
     var rest=r2(net-paid);kv('فاضل',rest>0?fmt(rest)+' جنيه':rest<0?'زيادة '+fmt(-rest)+' جنيه':'خلص ✓',rest<0?'neg':'');
-    if(weekly){var left=0;for(var w=1;w<=Math.min(n,4);w++){var wp=0;mine(D.payments).forEach(function(x){if(x.ym===ym&&x.week===w)wp+=x.amt});if(wp<wa-0.005)left++}kv('أسابيع لسه ما اتقبضتش',left+' من '+Math.min(n,4))}
+    if(weekly){var wn=0;mine(D.payments).forEach(function(x){if(x.ym===ym)wn++});kv('عدد مرات القبض في الشهر',wn+' (من '+n+' أسابيع)')}
     return rows.join('');
   }
   function renderAdv(){
@@ -299,9 +296,9 @@ var PAY=(function(){
     var dup=mine(D.payments).some(function(x){return x.ym===ym&&x.week===wk});
     var sal=+me().salary||0;
     if(sal){
-      var cap=weekly?weekAmt(sal,ym):Math.max(0,sal-dedMonth(ym)),paid=0;
-      mine(D.payments).forEach(function(x){if(x.ym===ym&&(!weekly||x.week===wk))paid+=x.amt});
-      if(paid+a>cap+0.005&&!confirm('تنبيه: إجمالي المقبوض '+fmt(paid+a)+' أكبر من '+(weekly?'راتب الأسبوع':'الراتب بعد خصم السلف')+' ('+fmt(cap)+'). تسجل برضو؟'))return;
+      var cap=Math.max(0,sal-dedMonth(ym)),paid=0;
+      mine(D.payments).forEach(function(x){if(x.ym===ym)paid+=x.amt});
+      if(paid+a>cap+0.005&&!confirm('تنبيه: إجمالي المقبوض '+fmt(paid+a)+' أكبر من '+'المتبقي من راتب الشهر'+' ('+fmt(cap)+'). تسجل برضو؟'))return;
     }
     if(dup&&!confirm('فيه قبض متسجل للفترة دي بالفعل. تسجل قبض تاني؟'))return;
     D.payments.push({id:newId(),pid:cur,date:date,amt:a,ym:ym,week:wk,note:$('rnote').value.trim()});
