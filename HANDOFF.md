@@ -146,3 +146,7 @@ The app is a WebView in apktool/smali (`android/smali`). Biometric, location, pe
 - Under the amount in "تسجيل القبض" (`#rhint`, `hintHtml()`): base/weekly salary, total of N weeks, advance deduction, net, already received, **what is left**, and for weekly people how many weeks are still unpaid.
 - Payroll lock unchanged: biometric/screen lock, else secret code.
 - Suggested next: UI redesign (see chat proposal), WhatsApp share of the receipt PDF, per-person salary history, reminders for Thursday.
+
+## v3.6.1 (2026-12-22) — comment for the next account
+- New app icon (polar bear + snowflake + globe, from the user's image) in `android/res/drawable/icon.png` (192px) and the 4 `ios/icons/AppIcon*.png`. iOS 1024 App Store icon not made (not needed for ad-hoc IPA). The PDF logo (`www/logo.js`) is a different thing and unchanged.
+- User approved this batch (do step by step, push each): bottom nav bar; payroll hero card (big "المتبقي" + progress bar); status colours; bigger buttons + sticky save/export; icons instead of long labels; share receipt PDF on WhatsApp; Thursday reminder (weekly-paid people only); per-person history with month comparison; search/filter in quote history. NOT wanted: deductions/bonuses, Google Drive backup.
