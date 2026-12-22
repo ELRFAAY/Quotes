@@ -136,11 +136,16 @@ var PAY=(function(){
   function renderHead(){
     var p=me(),weekly=p.payType==='weekly',sal=+p.salary||0,nowYm=ymNow(),ded=dedMonth(nowYm);
     var h='<div class="phead"><div class="avatar" id="rav"></div><div><b>'+esc(p.name||'الشخص')+'</b> <span class="tag">'+typeName(p)+'</span></div>'+QUI.eyeBtn()+'</div>';
-    function kv(k,v){h+='<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'}
+    function kv(k,v,c){h+='<div class="kv'+(c?' '+c:'')+'"><span>'+k+'</span><b>'+v+'</b></div>'}
     kv(weekly?'الراتب في الأسبوع':'الراتب',sal?fmt(sal)+' جنيه':'لسه ما اتحددش (من الإعدادات)');
-    kv('خصم السلف الشهر ده',fmt(ded)+' جنيه');
+    kv('خصم السلف الشهر ده',fmt(ded)+' جنيه','adv');
+    if(sal){ /* what is left of this month's salary: never below zero, orange, hidden by the eye */
+      var got=0;mine(D.payments).forEach(function(x){if(x.ym===nowYm)got+=x.amt});
+      var due=weekly?sal*Math.ceil(new Date(+nowYm.slice(0,4),+nowYm.slice(5,7),0).getDate()/7):sal;
+      kv('المتبقي من راتب '+monthName(nowYm),fmt(Math.max(0,r2(due-ded-got)))+' جنيه','rem');
+    }
     if(weekly){var wk=weekOf(todayIso()),got=mine(D.payments).some(function(x){return x.ym===nowYm&&x.week===wk});kv('الأسبوع الحالي ('+WEEKS[wk-1]+')',got?'اتقبض ✓':'لسه');}
-    else{var got2=mine(D.payments).some(function(x){return x.ym===nowYm});kv('راتب '+monthName(nowYm),got2?'اتقبض ✓':'لسه — الصافي '+fmt(Math.max(0,sal-ded))+' جنيه')}
+    else{var got2=mine(D.payments).some(function(x){return x.ym===nowYm});kv('راتب '+monthName(nowYm),got2?'اتقبض ✓':'لسه')}
     $('rhead').innerHTML=h;setAvatar($('rav'),p);QUI.applyBlur();
   }
   function suggest(){
@@ -384,9 +389,11 @@ var PAY=(function(){
   }
 
   /* ---------- wiring ---------- */
+  /* history icon (top bar): the payments + advances lists are hidden until it is tapped */
+  function setHist(on){$('payroll').classList.toggle('hist',on);$('hbtn').classList.toggle('on',on)}
   function onShow(w){
     if(w==='profile')renderProfile();
-    if(w==='payroll'){renderPayroll();resetForm()}
+    if(w==='payroll'){renderPayroll();resetForm();setHist(false);$('hbtn').hidden=false;$('hbtn').onclick=function(){setHist(!$('payroll').classList.contains('hist'))}}
   }
   function init(){load();initProfile();initPayroll();chrome();if(!jget('persons',null))savePersons()}
   function setName(n){if(!P.length)load();P[0].name=n;savePersons();chrome()}

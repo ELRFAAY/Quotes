@@ -13,6 +13,7 @@
     if(w==='inventory'&&!(unlocked&&ANDROID_ONLY))w='quotes';
     Object.keys(T).forEach(function(k){$(k).hidden=k!==w});
     $('mtitle').textContent=T[w];window.scrollTo(0,0);
+    $('hbtn').hidden=true;$('hbtn').onclick=null;   /* a section that has a history (payroll, attendance) shows it again in onShow */
     [].forEach.call(document.querySelectorAll('#tabs [data-go]'),function(b){b.classList.toggle('on',b.getAttribute('data-go')===w)});
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
     if(w==='payroll'||w==='profile')PAY.onShow(w);

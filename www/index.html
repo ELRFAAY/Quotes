@@ -41,6 +41,11 @@ button.eye{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid v
 .phead{display:flex;align-items:center;gap:10px}
 html[data-blur="1"] #rhead .kv b,html[data-blur="1"] #rlist .prow b,html[data-blur="1"] #rlist .wrow b,html[data-blur="1"] #rlist .kv b,html[data-blur="1"] #rstats .sgrid b,html[data-blur="1"] #rstats .kv b,html[data-blur="1"] #slist .prow b,html[data-blur="1"] #psum .kv b,html[data-blur="1"] #rchart span{filter:blur(7px);transition:filter .2s}
 html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
+/* payroll colours + history toggle */
+:root{--wrn:#d97706}html[data-theme=dark]{--wrn:#ffb454}
+.kv.rem span,.kv.rem b{color:var(--wrn)}.kv.adv span,.kv.adv b,#slab,#slist .prow b{color:var(--dng)}
+#payroll:not(.hist) .hcard{display:none}#hbtn.on{background:rgba(255,255,255,.22)}
+html[data-blur="1"] #rhead .kv.rem b{filter:blur(7px)}
 </style></head><body>
 <div id="bar"><span id="mtitle"></span><button id="hbtn" class="hb" aria-label="السجل" data-ic="hist" hidden></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
 <div id="quotes">
@@ -67,11 +72,11 @@ html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 <div class="row"><div><label>التاريخ</label><input type="date" id="rdate"></div><div><label>المبلغ</label><input id="ramt" inputmode="decimal" dir="ltr"></div></div>
 <div class="row"><div id="rper1"><label>عن شهر</label><input type="month" id="rmonth"></div><div id="rper2"><label>الأسبوع</label><select id="rweek"><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option><option value="4">الرابع</option><option value="5">الخامس</option></select></div></div>
 <label>ملاحظات</label><input id="rnote"><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
-<div class="card"><b>القبض المسجل</b><div id="rlist"></div></div>
+<div class="card hcard"><b>القبض المسجل</b><div id="rlist"></div></div>
 <div class="card"><b id="slab">السلف</b>
 <div class="row"><div><label>التاريخ</label><input type="date" id="sdate"></div><div><label>المبلغ</label><input id="samt" inputmode="decimal" dir="ltr"></div></div>
 <label>السبب</label><input id="sreason">
-<div id="smsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="sadd">تسجيل سلفة</button><div id="slist" style="margin-top:10px"></div></div>
+<div id="smsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="sadd">تسجيل سلفة</button><div id="slist" class="hcard" style="margin-top:10px"></div></div>
 <div class="card"><b>إحصائيات</b><div id="rstats" style="margin-top:8px"></div><div id="rchart"></div></div>
 <div class="card"><b>تصدير سجل</b><label>نوع السجل</label><select id="xkind"><option value="pay">سجل القبض (حسب طريقة القبض)</option><option value="adv">سجل السلف (شهر واحد)</option></select>
 <label id="xmlab">الشهر</label><input type="month" id="xmonth">
