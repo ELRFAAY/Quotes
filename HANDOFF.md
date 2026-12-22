@@ -189,3 +189,8 @@ Tests: `tests/test_v39b.py` (all five), `test_v39.py`. `test_thursday.py` is tim
 - تسجيل القبض: under the hint a button `#rmore` ("▾ زيادة / خصم / ملاحظات") opens `#rmorebox` with زيادة `#rbonus` (promotion/gift/bonus), خصم `#rcut` and ملاحظات `#rnote` (notes are hidden until the arrow). Saved on the payment as `bonus` / `cut`. Meaning: `amt` = the salary part, `bonus` = extra money on top (does NOT reduce the remaining; counts in "received" totals via `got(x)`), `cut` = deduction from that month's salary (lowers the amount due: remaining = salary - advances - cuts - paid). Shown in the head (+زيادة green / -خصم red), the hint, the payments list notes (`noteOf`) and exports.
 - Months before the first use are gone everywhere: `firstYm()` = first payment/advance month, else this month. Month dropdowns (`#rmonth`, `#xmonth`) run from it to +3 months, the yearly chart skips older months, the comparison starts there. (The profile start date is ignored on purpose.)
 - Tests: `tests/test_v39d.py`.
+
+## iPhone web version (PWA), steps 1-2 (2026-12-22)
+1. `www/manifest.webmanifest`, `www/pwa/` (icons from the launcher icon, `pwa.js`): home-screen icon, full screen, safe areas. On iPhone it sets `window.IOS` (no inventory, no photo reading). Does nothing inside the Android app.
+2. `www/sw.js`: opens without network (network first, saved copy when offline). Test: `tests/test_pwa.py` (Chromium with an iPhone user agent; NOT tried on a real iPhone).
+Next: 3) save/share/print on iPhone, 4) Face ID / Touch ID with WebAuthn (secret code stays as fallback). Then publish on GitHub Pages (needs the user's OK).
