@@ -198,3 +198,10 @@ Next: 3) save/share/print on iPhone, 4) Face ID / Touch ID with WebAuthn (secret
 ## PWA steps 3-4 (2026-12-22)
 3. iPhone web: saving/sharing/printing opens a sheet with the iOS share button (`pwa.js`). 4. Face ID / Touch ID via WebAuthn for payroll and attendance; secret code stays the payroll fallback.
 User decision: DO NOT publish the app anywhere (no GitHub Pages, no releases). Commit with [skip ci]: the workflow otherwise uploads an APK to the public "latest" release. The web version cannot run on an iPhone without https hosting.
+
+## Where things stand (2026-12-22, end of day) — read this first for the iPhone work
+- Branch `r-00-5313` is the standing branch for all work. PWA steps 1-4 are pushed (tests/test_pwa.py passes in Chromium with a virtual authenticator; NOT tried on a real iPhone).
+- Hosting plan: Cloudflare Pages (direct upload, not connected to GitHub) behind Cloudflare Access, allowed emails = the user and one colleague (login by One-time PIN). Nothing is deployed yet; no Pages project exists.
+- Waiting for (tomorrow): the user turns on Zero Trust / Access in the Cloudflare dashboard and sends the two emails. Then: create the project, deploy an empty page, protect BOTH the production pages.dev host and previews, verify the login is asked, only then deploy `www/` without `ocr/` (user uploads the zip).
+- The app holds the company stamp/signature images: never deploy it unprotected.
+- User rule: do not publish. Commit with [skip ci] (CI uploads an APK to the public "latest" release). The repo and that release are still public; the user was advised to make the repo private.
