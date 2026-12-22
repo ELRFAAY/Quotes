@@ -24,7 +24,14 @@ var PAY=(function(){
     if(!person(cur))cur=P[0].id;
     D=jget('pay',{});D.payments=Array.isArray(D.payments)?D.payments:[];D.advances=Array.isArray(D.advances)?D.advances:[];
   }
-  function savePersons(){jset('persons',P);try{localStorage.setItem('person',cur)}catch(e){}}
+  /* Thursday reminder (weekly-paid people only): a daily alarm that fires on Thursdays only (the app skips the days in "off") */
+  function thuReminder(){
+    try{
+      var names=P.filter(function(x){return x.payType==='weekly'}).map(function(x){return x.name||'شخص'});
+      if(window.ATT&&ATT.setExtra)ATT.setExtra(names.length?[{id:3,hour:14,min:0,text:'النهارده الخميس — سجّل قبض الأسبوع: '+names.slice(0,3).join('، '),off:[1,2,3,4,6,7]}]:[]);
+    }catch(e){}
+  }
+  function savePersons(){jset('persons',P);try{localStorage.setItem('person',cur)}catch(e){}thuReminder()}
   function savePay(){jset('pay',D)}
   function person(id){for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i];return null}
   function me(){return person(cur)||P[0]}
@@ -283,6 +290,7 @@ var PAY=(function(){
     savePay();rmsg('smsg','اتسجلت السلفة');$('samt').value='';$('sreason').value='';renderPayroll();suggest();
   }
   function initPayroll(){
+    thuReminder();
     $('rperson').onchange=function(){cur=this.value;savePersons();chrome();renderPayroll();resetForm()};
     $('ryear').onchange=function(){renderList();renderStats()};
     $('rmonth').onchange=function(){weekOpts();suggest()};$('rweek').onchange=suggest;

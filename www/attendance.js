@@ -93,13 +93,14 @@ var ATT=(function(){
     save();pushAlarms();render();
   }
   /* 5-minutes-before reminders for check-in and check-out; the app turns them into daily alarms */
+  var EXTRA=[];function setExtra(l){EXTRA=l||[];pushAlarms()}
   function pushAlarms(){
     var off=S.off.map(function(d){return d+1}); /* Calendar.DAY_OF_WEEK: Sunday=1 */
     var list=[[1,S.inT,'ميعاد الحضور'],[2,S.outT,'ميعاد الانصراف']].map(function(a){
       var m=(mins(a[1])||0)-5;if(m<0)m+=1440;
       return{id:a[0],hour:Math.floor(m/60),min:m%60,text:'باقي 5 دقايق على '+a[2]+' ('+a[1]+')',off:off};
     });
-    native('alarms',JSON.stringify(list)).catch(function(){});
+    native('alarms',JSON.stringify(list.concat(EXTRA))).catch(function(){});
   }
 
   /* check in / out: face check, then location inside the workplace circle */
@@ -189,5 +190,5 @@ var ATT=(function(){
     $('arows').onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k&&confirm('تمسح تسجيل اليوم ده؟')){delete S.logs[k];save();render()}};
   }
   function setName(n){if(!S)S=load();S.name=n;save();if($('aname'))$('aname').value=n}
-  return{native:native,init:init,month:month,setName:setName,state:function(){return S}};
+  return{setExtra:setExtra,native:native,init:init,month:month,setName:setName,state:function(){return S}};
 })();
