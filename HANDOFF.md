@@ -184,3 +184,8 @@ Tests: `tests/test_v39b.py` (all five), `test_v39.py`. `test_thursday.py` is tim
 ## v3.9.3 (2026-12-22, versionCode 33)
 - Payroll header: the tag next to the name (`#ptag`, "أسبوعي ▾"/"شهري ▾") is a button; tapping it asks "بتقبض إزاي؟" (weekly / monthly, `askType()` in pay.js, saves through `saveProfile()` + `thuReminder()`).
 - The advances card (السلف) is shown for EVERYBODY (weekly too, it used to be monthly-only). Its arrow header says "مفيش سلفة (اضغط لو أخدت سلفة)" when none, otherwise this month's deduction; tap it to type an advance. The deduction line shows for weekly people as well and reduces the remaining. Test: `tests/test_v39c.py`.
+
+## v3.9.4 (2026-12-22, versionCode 34)
+- تسجيل القبض: under the hint a button `#rmore` ("▾ زيادة / خصم / ملاحظات") opens `#rmorebox` with زيادة `#rbonus` (promotion/gift/bonus), خصم `#rcut` and ملاحظات `#rnote` (notes are hidden until the arrow). Saved on the payment as `bonus` / `cut`. Meaning: `amt` = the salary part, `bonus` = extra money on top (does NOT reduce the remaining; counts in "received" totals via `got(x)`), `cut` = deduction from that month's salary (lowers the amount due: remaining = salary - advances - cuts - paid). Shown in the head (+زيادة green / -خصم red), the hint, the payments list notes (`noteOf`) and exports.
+- Months before the first use are gone everywhere: `firstYm()` = first payment/advance month, else this month. Month dropdowns (`#rmonth`, `#xmonth`) run from it to +3 months, the yearly chart skips older months, the comparison starts there. (The profile start date is ignored on purpose.)
+- Tests: `tests/test_v39d.py`.

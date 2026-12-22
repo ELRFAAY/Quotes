@@ -64,6 +64,7 @@ html[data-blur="1"] .hero .big b,html[data-blur="1"] .hero .hs span:first-child{
 /* the eye hides the person summary rows and the remaining hints completely */
 html[data-blur="1"] #psum .kv{display:none}html[data-blur="1"] #rhint .kv b,html[data-blur="1"] #rhint{filter:blur(7px)}
 button.tag{width:auto;min-height:0;padding:3px 12px;margin:0 6px;border:0;border-radius:12px;font-size:13px;color:#fff;background:var(--acc)}
+button.more{background:transparent;border:1px dashed var(--bd2);margin:8px 0;min-height:40px;font-size:15px}.kv.bon span,.kv.bon b{color:var(--ok)}
 </style></head><body>
 <div id="bar"><span id="mtitle"></span><button id="hbtn" class="hb" aria-label="السجل" data-ic="hist" hidden></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
 <nav id="nav"><button data-w="quotes" data-ic="doc">عروض</button><button data-w="attendance" data-ic="clock">حضور</button><button data-w="payroll" data-ic="wallet">راتب</button><button data-w="inventory" id="ntinv" data-ic="box" hidden>جرد</button><button data-w="profile" data-ic="user">حسابي</button></nav>
@@ -93,7 +94,7 @@ button.tag{width:auto;min-height:0;padding:3px 12px;margin:0 6px;border:0;border
 <div class="card"><b>تسجيل قبض</b>
 <div class="row"><div><label>التاريخ</label><input type="date" id="rdate"></div><div><label>المبلغ</label><input id="ramt" inputmode="decimal" dir="ltr"></div></div>
 <div class="row"><div id="rper1"><label>عن شهر</label><select id="rmonth"></select></div><div id="rper2"><label>الأسبوع</label><select id="rweek"></select></div></div>
-<div id="rhint" style="font-size:14px;margin-top:6px"></div><label>ملاحظات</label><input id="rnote"><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
+<div id="rhint" style="font-size:14px;margin-top:6px"></div><button type="button" id="rmore" class="more">▾ زيادة / خصم / ملاحظات</button><div id="rmorebox" hidden><label>زيادة (ترقية / هدية / مكافأة)</label><input id="rbonus" inputmode="decimal" dir="ltr" placeholder="0"><label>خصم (جزاء / غياب ...)</label><input id="rcut" inputmode="decimal" dir="ltr" placeholder="0"><label>ملاحظات</label><input id="rnote"></div><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
 <div class="card hcard"><b>القبض المسجل</b><div id="rlist"></div></div>
 <div class="card" id="advcard"><b id="slab" style="cursor:pointer">السلف</b>
 <div id="sbody" hidden><div class="row"><div><label>التاريخ</label><input type="date" id="sdate"></div><div><label>المبلغ</label><input id="samt" inputmode="decimal" dir="ltr"></div></div>
