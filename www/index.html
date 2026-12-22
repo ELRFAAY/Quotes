@@ -44,7 +44,7 @@ html[data-blur="1"] #ramt,html[data-blur="1"] #psalary{filter:blur(7px)}
 /* payroll colours + history toggle */
 :root{--wrn:#d97706}html[data-theme=dark]{--wrn:#ffb454}
 .kv.rem span,.kv.rem b{color:var(--wrn)}.kv.adv span,.kv.adv b,#slab,#slist .prow b{color:var(--dng)}
-#payroll:not(.hist) .hcard{display:none}#hbtn.on{background:rgba(255,255,255,.22)}
+#payroll:not(.hist) .hcard,#attendance:not(.hist) .hcard{display:none}#hbtn.on{background:rgba(255,255,255,.22)}
 html[data-blur="1"] #rhead .kv.rem b{filter:blur(7px)}
 </style></head><body>
 <div id="bar"><span id="mtitle"></span><button id="hbtn" class="hb" aria-label="السجل" data-ic="hist" hidden></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
@@ -123,13 +123,12 @@ html[data-blur="1"] #rhead .kv.rem b{filter:blur(7px)}
 </div>
 <div id="attendance" hidden>
 <div class="card"><div id="atoday"></div>
-<div class="row"><div><label>وقت الحضور <button type="button" class="clk" data-for="atin" aria-label="الوقت الحالي" data-ic="clock"></button></label><input type="time" id="atin"></div><div><label>وقت الانصراف <button type="button" class="clk" data-for="atout" aria-label="الوقت الحالي" data-ic="clock"></button></label><input type="time" id="atout"></div></div>
+<div class="row"><div><label>وقت الحضور <button type="button" class="clk rec" data-rec="in" aria-label="سجّل الحضور دلوقتي" data-ic="clock"></button></label><input type="time" id="atin"></div><div><label>وقت الانصراف <button type="button" class="clk rec" data-rec="out" aria-label="سجّل الانصراف دلوقتي" data-ic="clock"></button></label><input type="time" id="atout"></div></div>
 <div id="aplwrap" hidden><label>أسجل فين؟</label><select id="aplace"></select></div>
-<div class="row"><button class="main" id="adoin">تسجيل حضور</button><button class="main" id="adoout">تسجيل انصراف</button></div>
 <div id="amsg"></div></div>
 <div class="card"><label>الشهر</label><input type="month" id="amonth"><div id="astats" style="margin-top:10px"></div></div>
-<table id="atable"><thead><tr><th>يوم</th><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>تأخير</th><th></th></tr></thead><tbody id="arows"></tbody></table>
-<button class="main" id="apdf">تصدير PDF للشهر</button>
+<div class="hcard"><table id="atable"><thead><tr><th>يوم</th><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>تأخير</th><th></th></tr></thead><tbody id="arows"></tbody></table>
+<button class="main" id="apdf">تصدير PDF للشهر</button></div>
 </div>
 <nav id="tabs"><button data-go="quotes" data-ic="doc">عروض</button><button data-go="attendance" data-ic="clock">حضور</button><button data-go="payroll" data-ic="wallet">راتب</button><button data-go="inventory" id="tinv" data-ic="box" hidden>جرد</button><button data-go="profile"><span class="avatar" id="pav"></span>حسابي</button><button id="tbtn" aria-label="المظهر"></button></nav>
 <script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="ui.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>

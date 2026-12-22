@@ -32,7 +32,7 @@ var QUI=(function(){
 
   /* clock buttons: put the current time in the time box next to them */
   document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('.clk');if(!b)return;e.preventDefault();
+    var b=e.target.closest&&e.target.closest('.clk:not(.rec)');if(!b)return;e.preventDefault();
     var i=$(b.getAttribute('data-for')),d=new Date(),p=function(n){return(n<10?'0':'')+n};
     if(i){i.value=p(d.getHours())+':'+p(d.getMinutes());i.dispatchEvent(new Event('change',{bubbles:true}))}
   });

@@ -17,6 +17,7 @@
     [].forEach.call(document.querySelectorAll('#tabs [data-go]'),function(b){b.classList.toggle('on',b.getAttribute('data-go')===w)});
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
     if(w==='payroll'||w==='profile')PAY.onShow(w);
+    if(w==='attendance')ATT.onShow();
     if(w==='inventory'&&!invInited){invInited=true;INV.init()}
     if(w==='inventory'&&INV.formOpen)INV.closeForm();
     try{if(w==='quotes'||w==='attendance'||w==='payroll'||w==='profile')localStorage.setItem('section',w)}catch(e){}
