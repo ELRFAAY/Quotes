@@ -31,3 +31,6 @@ jobs:
           cp out/*.apk AlamTabreed-android.apk
           gh release create latest --title "Latest build" --notes "Newest AlamTabreed-android.apk (Android) and AlamTabreed-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
           gh release upload latest AlamTabreed-android.apk --clobber
+          VC=$(grep -o 'versionCode="[0-9]*"' android/AndroidManifest.xml | grep -o '[0-9]*'); VN=$(grep -o 'versionName="[^"]*"' android/AndroidManifest.xml | cut -d'"' -f2)
+          echo "{\"versionCode\":$VC,\"versionName\":\"$VN\"}" > version.json
+          gh release upload latest version.json --clobber

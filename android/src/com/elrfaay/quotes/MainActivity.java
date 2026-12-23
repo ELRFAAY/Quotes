@@ -216,6 +216,7 @@ public class MainActivity extends Activity {
                     if ("auth".equals(name)) auth(id, arg);
                     else if ("location".equals(name)) location(id);
                     else if ("alarms".equals(name)) alarms(id, arg);
+                    else if ("update".equals(name)) update(id, arg);
                     else reply(id, err("أمر غير معروف"));
                 } catch (Exception e) { reply(id, err(String.valueOf(e.getMessage()))); }
             }});
@@ -228,6 +229,52 @@ public class MainActivity extends Activity {
         if (n.endsWith(".xlsx")) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         if (n.endsWith(".json")) return "application/json";
         return "application/pdf";
+    }
+    /* Self-update from the public GitHub release "latest": check = read version.json; install = download the APK and open the system installer. */
+    static final String REL = "https://github.com/ELRFAAY/Quotes/releases/download/latest/";
+    static String httpText(String u) throws Exception {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+        c.setConnectTimeout(15000); c.setReadTimeout(20000); c.setRequestProperty("User-Agent", "AlamTabreed");
+        java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        byte[] b = new byte[4096]; int r; while ((r = in.read(b)) > 0) o.write(b, 0, r); in.close();
+        return o.toString("UTF-8");
+    }
+    void update(final int id, final String arg) {
+        new Thread(new Runnable() { public void run() {
+            String res;
+            try {
+                if ("check".equals(arg)) {
+                    JSONObject o = new JSONObject(httpText(REL + "version.json?t=" + System.currentTimeMillis()));
+                    android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                    res = new JSONObject().put("ok", true).put("code", o.getInt("versionCode")).put("name", o.optString("versionName")).put("cur", pi.versionCode).put("curName", pi.versionName).toString();
+                } else {
+                    java.io.File dir = new java.io.File(getCacheDir(), "cam"); dir.mkdirs();
+                    java.io.File f = new java.io.File(dir, "update.apk");
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(REL + "AlamTabreed-android.apk").openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent", "AlamTabreed");
+                    java.io.InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(f);
+                    byte[] b = new byte[16384]; int r; long n = 0; while ((r = in.read(b)) > 0) { o.write(b, 0, r); n += r; } in.close(); o.close();
+                    if (n < 1000000) throw new Exception("الملف ناقص");
+                    final boolean[] ok = {true};
+                    runOnUiThread(new Runnable() { public void run() {
+                        try {
+                            if (android.os.Build.VERSION.SDK_INT >= 26 && !((Boolean) PackageManager.class.getMethod("canRequestPackageInstalls").invoke(getPackageManager()))) {
+                                ok[0] = false;
+                                startActivity(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", android.net.Uri.parse("package:" + getPackageName())));
+                            } else {
+                                android.net.Uri uri = new android.net.Uri.Builder().scheme("content").authority("com.elrfaay.quotes.photos").appendPath("update.apk").build();
+                                Intent i = new Intent(Intent.ACTION_VIEW); i.setDataAndType(uri, "application/vnd.android.package-archive");
+                                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i);
+                            }
+                        } catch (Exception e) { ok[0] = false; }
+                    }});
+                    Thread.sleep(600);
+                    res = ok[0] ? new JSONObject().put("ok", true).toString() : err("perm");
+                }
+            } catch (Exception e) { res = err(String.valueOf(e.getMessage())); }
+            final String out = res;
+            runOnUiThread(new Runnable() { public void run() { reply(id, out); } });
+        }}).start();
     }
     static String err(String m) { try { return new JSONObject().put("err", m).toString(); } catch (Exception e) { return "{\"err\":\"error\"}"; } }
     void reply(int id, String json) { web.evaluateJavascript("window.__nat&&window.__nat(" + id + "," + json + ")", null); }
