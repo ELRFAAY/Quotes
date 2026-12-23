@@ -9,13 +9,24 @@ var NAMES={ic:'Intercool',un:'United',at:'عالم التبريد'},DEFAULT_UNIT
 function getUnits(){var u=null;try{u=JSON.parse(localStorage.getItem('units'))}catch(e){}return Array.isArray(u)&&u.length?u:DEFAULT_UNITS.slice()}
 function saveUnits(u){try{localStorage.setItem('units',JSON.stringify(u))}catch(e){}}
 function fillUnits(sel,value){
-  var u=getUnits();if(value&&u.indexOf(value)<0)u.push(value);
+  var u=getUnits();if(value&&value!==NEWU&&u.indexOf(value)<0){u.push(value);saveUnits(u)}
   sel.innerHTML='';
   [['','الوحدة (عالم التبريد بس)']].concat(u.map(function(x){return[x,x]})).concat([[NEWU,'＋ وحدة جديدة...']]).forEach(function(o){
     var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op);
   });
   sel.value=value||'';
 }
+/* a typed new unit becomes real: saved in the units list and chosen in its row (also when the person never taps the add button) */
+function commitUnit(e){
+  var sel=e.querySelector('.u'),ni=e.querySelector('.nu'),nb=e.querySelector('.newu');
+  if(sel.value!==NEWU)return false;
+  var v=ni.value.replace(/[,،"<>&]/g,' ').replace(/\s+/g,' ').trim();
+  if(!v)return false;
+  var l=getUnits();if(l.indexOf(v)<0){l.push(v);saveUnits(l)}
+  document.querySelectorAll('.item .u').forEach(function(o){fillUnits(o,o===sel?v:o.value)});
+  nb.hidden=true;ni.value='';return true;
+}
+function commitUnits(){var c=false;[].forEach.call(document.querySelectorAll('.item'),function(e){if(commitUnit(e))c=true});return c}
 function addItem(d,q,p,u){
   var e=document.createElement('div');e.className='item';
   e.innerHTML='<input class="d" placeholder="البيان"><div class="row"><input class="q" inputmode="decimal" placeholder="العدد"><input class="p" inputmode="decimal" placeholder="سعر الوحدة"><button class="del">✕</button></div><div class="row"><select class="u" aria-label="الوحدة"></select></div><div class="row newu" hidden><input class="nu" placeholder="اسم الوحدة الجديدة"><button class="addu" type="button">إضافة</button></div>';
@@ -23,13 +34,9 @@ function addItem(d,q,p,u){
   var sel=e.querySelector('.u'),nb=e.querySelector('.newu'),ni=e.querySelector('.nu');
   fillUnits(sel,u||'');
   sel.onchange=function(){if(sel.value===NEWU){nb.hidden=false;ni.value='';ni.focus()}else nb.hidden=true;refresh()};
-  e.querySelector('.addu').onclick=function(){
-    var v=ni.value.replace(/[,،"<>&]/g,' ').replace(/\s+/g,' ').trim();
-    if(!v){nb.hidden=true;sel.value='';return}
-    var l=getUnits();if(l.indexOf(v)<0){l.push(v);saveUnits(l)}
-    document.querySelectorAll('.item .u').forEach(function(o){fillUnits(o,o===sel?v:o.value===NEWU?'':o.value)});
-    nb.hidden=true;refresh();
-  };
+  e.querySelector('.addu').onclick=function(){if(!commitUnit(e)){nb.hidden=true;sel.value=''}refresh()};
+  ni.onchange=function(){commitUnit(e);refresh()};
+  ni.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();commitUnit(e);refresh()}};
   e.querySelector('.del').onclick=function(){e.remove();refresh()};
   $('items').appendChild(e);
 }
@@ -74,6 +81,7 @@ function fileBase(client,kind,iso){
 }
 function make(kind,mode){
   var prt=mode==='print';
+  commitUnits();
   var p=markPct();
   if(p===null)return alert('اكتب نسبة فرق السعر صح (رقم من 0 لـ 100)');
   var data=read(kind===$('co').value?p:0);
