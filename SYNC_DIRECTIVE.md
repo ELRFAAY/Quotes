@@ -1,0 +1,12 @@
+FIXED_BRANCH: r-00-5313
+DEFAULT_BRANCH_REDIRECT: BRANCH_REDIRECT.md
+REQUIRE_BUILD_KEYWORD: true  # الكلمة المطلوبة: بيلد
+PLAN_LOCK_AND_CLOSURE: required
+AUTO_PUSH_PER_STEP: true
+REPORT_EVERY_STEPS: 1-2
+REPO_SCOPE_CHECK: required
+CREDIT_THRESHOLD_ALERT: 90/90+
+RISKY_HANDOFF_ON_LOW_CREDIT: true
+BUILD_POLLING_MODE: half-previous-duration
+BUILD_DEFAULT_CHECK_MINUTES: 5
+REPO_SCOPE: تطبيق "عالم التبريد" (Questra): أندرويد ونسخة آيفون ويب؛ عروض الأسعار، الراتب والسلف، الحضور، الجرد.
