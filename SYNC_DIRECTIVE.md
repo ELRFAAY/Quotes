@@ -1,6 +1,6 @@
 FIXED_BRANCH: r-00-5313
 DEFAULT_BRANCH_REDIRECT: BRANCH_REDIRECT.md
-REQUIRE_BUILD_KEYWORD: true  # الكلمة المطلوبة: بيلد
+REQUIRE_BUILD_KEYWORD: true  # الكلمة المطلوبة: بيلد، للـBuild فقط وليس للرفع
 PLAN_LOCK_AND_CLOSURE: required
 AUTO_PUSH_PER_STEP: true
 REPORT_EVERY_STEPS: 1-2
