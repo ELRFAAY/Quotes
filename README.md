@@ -1,3 +1,5 @@
+> **تنبيه:** الفرع الثابت المعتمد هو `r-00-5313`. انتقل إليه أولاً (راجع `BRANCH_REDIRECT.md`).
+
 # Questra (كويسترا)
 
 Android WebView app, package `com.elrfaay.quotes` (kept so existing installs update in place), v1.2 (versionCode 4), minSdk 24.
