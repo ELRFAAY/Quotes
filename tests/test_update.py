@@ -11,4 +11,12 @@ with sync_playwright() as p:
     g.click('#updnow'); g.wait_for_timeout(600)
     assert g.evaluate('__u')==['check','install'], g.evaluate('__u')
     assert 'افتح شاشة التثبيت' in g.inner_text('#updmsg')
+    # no 12-hour throttle any more: a check that happened a minute ago does not stop the next open from checking
+    g.evaluate("localStorage.setItem('updchk',String(Date.now()))"); g.evaluate('window.__u=[]'); g.reload(); g.wait_for_timeout(5000)
+    assert g.is_visible('#updbar'), 'bar shows even right after a previous check'
+    g.click('#updlater'); assert not g.is_visible('#updbar')
+    # the update page shows current + latest + time
+    g.click('#nav [data-w=profile]'); g.click('#updentry'); g.wait_for_timeout(600)
+    t=g.inner_text('#updinfo'); assert '1.0' in t and '9.9' in t and 'آخر تحقق' in t, t
+    assert 'github' not in g.inner_text('body').lower() and 'ELRFAAY' not in g.inner_text('body'), 'no repo name or link on screen'
     assert not errs,errs; print('ALL OK'); b.close()
