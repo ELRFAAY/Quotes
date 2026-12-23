@@ -1,8 +1,8 @@
 FIXED_BRANCH: r-00-5313
 DEFAULT_BRANCH_REDIRECT: BRANCH_REDIRECT.md
-REQUIRE_BUILD_KEYWORD: true  # الكلمة المطلوبة: بيلد، للـBuild فقط وليس للرفع
+BUILD_KEYWORD_SCOPE: build_only  # الكلمة المطلوبة للـ Build فقط: بيلد — الرفع لا ينتظرها
 PLAN_LOCK_AND_CLOSURE: required
-AUTO_PUSH_PER_STEP: true
+AUTO_PUSH_PER_STEP: true  # كل خطوة أو خطوتين تلقائياً
 REPORT_EVERY_STEPS: 1-2
 REPO_SCOPE_CHECK: required
 CREDIT_THRESHOLD_ALERT: 90/90+
