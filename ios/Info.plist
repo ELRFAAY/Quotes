@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>ar</string>
-    <key>CFBundleExecutable</key><string>Questra</string>
+    <key>CFBundleExecutable</key><string>AlamTabreed</string>
     <key>CFBundleIdentifier</key><string>com.elrfaay.quotes</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleName</key><string>Questra</string>
+    <key>CFBundleName</key><string>AlamTabreed</string>
     <key>CFBundleDisplayName</key><string>عالم التبريد</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>3.3</string>

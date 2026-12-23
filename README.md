@@ -1,11 +1,11 @@
 > **تنبيه:** الفرع الثابت المعتمد هو `r-00-5313`. انتقل إليه أولاً (راجع `BRANCH_REDIRECT.md`).
 
-# Questra (كويسترا)
+# عالم التبريد
 
 Android WebView app, package `com.elrfaay.quotes` (kept so existing installs update in place), v1.2 (versionCode 4), minSdk 24.
 Makes Intercool / United price quotes (client, date, items) and saves them as PDF.
 
-Download: `releases/Questra_v13-debug-signed.apk` (v2.2: + search, hidden inventory, dark mode). Also built by GitHub Actions: Actions > latest run > Artifacts > Questra-apk.
+Download: `releases/AlamTabreed_v13-debug-signed.apk` (v2.2: + search, hidden inventory, dark mode). Also built by GitHub Actions: Actions > latest run > Artifacts > Questra-apk.
 
 New in 1.1: import items from PDF / Word (.docx) / Excel (.xlsx/.xls/.csv). Extracted lines land in the paste box (`بيان | عدد | سعر`) for review, then "إضافة البنود".
 
@@ -15,7 +15,7 @@ New in 1.1: import items from PDF / Word (.docx) / Excel (.xlsx/.xls/.csv). Extr
 - `releases/` built APKs. Signing key is NOT in the repo.
 
 ## iPhone
-`releases/Questra_v9-ios-unsigned.ipa` (or Releases > "Latest build" > Questra-ios.ipa) is unsigned: install it with Sideloadly or AltStore using your Apple ID (re-sign every 7 days with a free account).
+`releases/AlamTabreed_v9-ios-unsigned.ipa` (or Releases > "Latest build" > AlamTabreed-ios.ipa) is unsigned: install it with Sideloadly or AltStore using your Apple ID (re-sign every 7 days with a free account).
 
 
 ## v3.1

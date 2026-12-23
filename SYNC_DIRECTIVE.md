@@ -9,4 +9,4 @@ CREDIT_THRESHOLD_ALERT: 90/90+
 RISKY_HANDOFF_ON_LOW_CREDIT: true
 BUILD_POLLING_MODE: half-previous-duration
 BUILD_DEFAULT_CHECK_MINUTES: 5
-REPO_SCOPE: تطبيق "عالم التبريد" (Questra): أندرويد ونسخة آيفون ويب؛ عروض الأسعار، الراتب والسلف، الحضور، الجرد.
+REPO_SCOPE: تطبيق "عالم التبريد": أندرويد ونسخة آيفون ويب؛ عروض الأسعار، الراتب والسلف، الحضور، الجرد.

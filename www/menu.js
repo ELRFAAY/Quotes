@@ -17,7 +17,8 @@
     Object.keys(T).forEach(function(k){$(k).hidden=k!==w});
     [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w)});
     $('mtitle').textContent=T[w];window.scrollTo(0,0);$('hbtn').hidden=true;
-    if(w==='profile'){QFILES.init();$('fcard').hidden=!(window.Android&&Android.keep)}
+    if(w==='profile'){QFILES.init();PROFILE.open('');$('mfiles').hidden=!(window.Android&&Android.keep)}
+    if(w==='quotes'){QHIST.open(false);$('hbtn').hidden=false;$('hbtn').onclick=QHIST.toggle}
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
     if(w==='payroll'||w==='profile')PAY.onShow(w);
     if(w==='attendance')ATT.onShow();
@@ -45,7 +46,8 @@
   document.addEventListener('focusout',function(){document.body.classList.remove('kb')});
   window.__back=function(){
     if(!$('inventory').hidden&&INV.formOpen()){INV.closeForm();return true}
-    if(!$('quotes').hidden)return false;
+    if(!$('quotes').hidden){if($('qhistory').hidden)return false;QHIST.open(false);return true}
+    if(!$('profile').hidden&&PROFILE.back())return true;
     show('quotes');return true;
   };
 
@@ -117,7 +119,7 @@
     var b=document.createElement('div');b.className='card';b.style.cssText='border-color:var(--acc)';
     b.innerHTML='<b>فاكر النسخة الاحتياطية؟</b><div style="margin:6px 0">عدّى أكتر من شهر على آخر نسخة.</div><div class="row"><button class="main" id="bkgo" style="margin:0">اعمل نسخة دلوقتي</button><button id="bkno">بعدين</button></div>';
     $('bar').insertAdjacentElement('afterend',b);
-    $('bkgo').onclick=function(){b.remove();show('profile')};
+    $('bkgo').onclick=function(){b.remove();show('profile');PROFILE.open('bak')};
     $('bkno').onclick=function(){try{localStorage.setItem('bksnz',String(Date.now()+3*DAY))}catch(e){}b.remove()};
   })();
   lockUi();ATT.init();PAY.init(); /* always: re-creates the reminders after a restore or a new phone */

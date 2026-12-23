@@ -122,7 +122,7 @@ var PAY=(function(){
   function renderProfile(){
     var p=me(),h='';
     setAvatar($('pphoto'),p);
-    $('pname').value=p.name||'';$('pjob').value=p.job||'';$('pphone').value=p.phone||'';
+    $('phname').textContent=p.name||'اكتب اسمك';$('phjob').textContent=p.job||'';$('pname').value=p.name||'';$('pjob').value=p.job||'';$('pphone').value=p.phone||'';
     $('ptype').value=p.payType==='weekly'?'weekly':'monthly';$('psalary').value=p.salary||'';$('pstart').value=p.start||'';
     renderSummary();renderPals();
   }
@@ -130,19 +130,16 @@ var PAY=(function(){
     var p=me(),y=String(new Date().getFullYear()),pays=mine(D.payments),tot=0;
     pays.forEach(function(x){if(x.date.slice(0,4)===y)tot+=got(x)});
     var rest=0;mine(D.advances).forEach(function(a){rest+=advState(a).rest});
-    var h='<div class="phead"><b>ملخص '+esc(p.name||'الشخص')+'</b>'+QUI.eyeBtn()+'</div>';
-    function kv(k,v,c){h+='<div class="kv'+(c?' '+c:'')+'"><span>'+k+'</span><b>'+v+'</b></div>'}
-    kv('بيقبض',typeName(p));
-    kv('الراتب الشهري',p.salary?fmt(+p.salary)+' جنيه':'—');
+    var h='<div class="phead"><b>ملخص سريع</b>'+QUI.eyeBtn()+'</div><div class="tiles">';
+    function kv(k,v){h+='<div class="card kv"><small>'+k+'</small><b>'+v+'</b></div>'}
+    kv('الراتب ('+typeName(p)+')',p.salary?fmt(+p.salary)+' جنيه':'—');
     kv('اتقبض في '+y,fmt(tot)+' جنيه');
     kv('سلف متبقية',fmt(rest)+' جنيه');
     if(p.id===P[0].id&&window.ATT&&ATT.state()){
       var n=new Date(),M=ATT.month(n.getFullYear(),n.getMonth());
-      kv('حضور الشهر ده',M.t.present+' يوم، غياب '+M.t.absent+'، تأخير '+M.t.late);
+      kv('حضور الشهر',M.t.present+' يوم<small>غياب '+M.t.absent+'، تأخير '+M.t.late+'</small>');
     }
-    if(p.job)kv('الوظيفة',esc(p.job));if(p.phone)kv('التليفون','<span dir="ltr">'+esc(p.phone)+'</span>');
-    if(p.start)kv('بداية الشغل',dmy(p.start));
-    $('psum').innerHTML=h;QUI.applyBlur();
+    $('psum').innerHTML=h+'</div>';QUI.applyBlur();
   }
   function renderPals(){
     var now='';try{now=localStorage.getItem('pal')||''}catch(e){}
@@ -160,7 +157,7 @@ var PAY=(function(){
     var s=num($('psalary').value);p.salary=s===null||Number.isNaN(s)?'':String(s);p.start=$('pstart').value||'';
     savePersons();
     if(p.id===P[0].id&&p.name){try{localStorage.setItem('username',p.name)}catch(e){}if(window.ATT)ATT.setName(p.name);}
-    chrome();renderSummary();pmsg('اتحفظ');
+    $('phname').textContent=p.name||'اكتب اسمك';$('phjob').textContent=p.job||'';chrome();renderSummary();pmsg('اتحفظ');
   }
   function initProfile(){
     ['pname','pjob','pphone','ptype','psalary','pstart'].forEach(function(i){$(i).onchange=saveProfile});
@@ -514,10 +511,9 @@ var PAY=(function(){
 
   /* ---------- wiring ---------- */
   /* history icon (top bar): the payments + advances lists stay hidden until it is tapped */
-  function setHist(on){$('payroll').classList.toggle('showh',on);$('hbtn').classList.toggle('on',on)}
   function onShow(w){
     if(w==='profile')renderProfile();
-    if(w==='payroll'){renderPayroll();resetForm();setHist(false);$('hbtn').hidden=false;$('hbtn').onclick=function(){setHist(!$('payroll').classList.contains('showh'))}}
+    if(w==='payroll'){renderPayroll();resetForm()}
   }
   function init(){load();initProfile();initPayroll();chrome();if(!jget('persons',null))savePersons()}
   function setName(n){if(!P.length)load();P[0].name=n;savePersons();chrome()}

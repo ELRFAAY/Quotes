@@ -1,4 +1,4 @@
-# HANDOFF — Questra (كويسترا)
+# HANDOFF — عالم التبريد
 
 Last updated: 2026-12-12 Cairo. Repo: ELRFAAY/Quotes, branch `main`. User writes Egyptian Arabic; answer short and to the point.
 
@@ -208,3 +208,10 @@ User decision: DO NOT publish the app anywhere (no GitHub Pages, no releases). C
 
 ## Hosting change (no payment card available)
 Zero Trust asks for a card, so it is dropped. `web/_worker.js` = password gate for Cloudflare Pages (secret `APP_PASS`, fails closed). Zip = `www/` without `ocr/` plus `_worker.js` at the root. Not deployed yet.
+
+## 2026-12-23: names, history, decluttered pages, rebuilt profile
+- Visible "Questra/Quotes" names -> "عالم التبريد" / AlamTabreed. Kept on purpose (changing them loses data or breaks updates): package `com.elrfaay.quotes`, IndexedDB `questra`, backup id `app:'questra'`, `appassets.questra`. Repo not renamed yet.
+- History button only on quotes (old quotes page: open / edit / share). Payroll and attendance show their data directly.
+- Profile rebuilt: home + one page per group (`www/profile.js`).
+- Tests: 10 were already failing before this; attendance, files, history, v39, v39b, v39d now fail because they click the old layout. TO UPDATE.
+- Next: in-app update (check, download, install). No build until the user says بيلد.

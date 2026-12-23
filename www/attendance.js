@@ -191,8 +191,7 @@ var ATT=(function(){
     $('arows').onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k&&confirm('تمسح تسجيل اليوم ده؟')){delete S.logs[k];save();render()}};
   }
   /* history icon (top bar): the month log stays hidden until it is tapped */
-  function setHist(on){$('attendance').classList.toggle('showh',on);$('hbtn').classList.toggle('on',on)}
-  function onShow(){setHist(false);$('hbtn').hidden=false;$('hbtn').onclick=function(){setHist(!$('attendance').classList.contains('showh'))}}
+  function onShow(){}
   function setName(n){if(!S)S=load();S.name=n;save();if($('aname'))$('aname').value=n}
   return{onShow:onShow,setExtra:setExtra,native:native,init:init,month:month,setName:setName,state:function(){return S}};
 })();

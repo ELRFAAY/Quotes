@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Packs www/ into ONE self-contained HTML file (no signing needed on iPhone).
-Usage: python3 scripts/bundle_single.py [out.html]   Default: build-single/Questra.html
+Usage: python3 scripts/bundle_single.py [out.html]   Default: build-single/AlamTabreed.html
 Open it inside an App Store app that previews local HTML (Documents by Readdle, Textastic, ...).
 window.IOS is set so the iPhone rules apply (no inventory); there is no native bridge (no Face ID / alarms)."""
 import re, sys, pathlib, json
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WWW = ROOT / 'www'
-out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'build-single' / 'Questra.html')
+out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'build-single' / 'AlamTabreed.html')
 html = (WWW / 'index.html').read_text(encoding='utf8')
 def safe(js): return js.replace('</script', '<\\/script')
 def inline(m):

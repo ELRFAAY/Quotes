@@ -1,4 +1,4 @@
-name: Build Questra
+name: Build عالم التبريد
 # One run, two jobs (iOS on top, Android below). Each job publishes its file to the "latest" release
 # (Actions artifact storage is full on this account): repo > Releases > "Latest build".
 on:
@@ -28,6 +28,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp out/*.apk Questra-android.apk
-          gh release create latest --title "Latest build" --notes "Newest Questra-android.apk (Android) and Questra-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
-          gh release upload latest Questra-android.apk --clobber
+          cp out/*.apk AlamTabreed-android.apk
+          gh release create latest --title "Latest build" --notes "Newest AlamTabreed-android.apk (Android) and AlamTabreed-ios.ipa (iPhone) built from main." --target "$GITHUB_SHA" 2>/dev/null || true
+          gh release upload latest AlamTabreed-android.apk --clobber

@@ -34,9 +34,9 @@ function addItem(d,q,p,u){
   $('items').appendChild(e);
 }
 function raw(){return [].map.call(document.querySelectorAll('.item'),function(e){var u=e.querySelector('.u').value;return[e.querySelector('.d').value,e.querySelector('.q').value,e.querySelector('.p').value,u===NEWU?'':u]})}
-function read(pct){
+function read(pct,rows){
   var items=[],total=0,bad=false,priced=false,k=10000+Math.round((pct||0)*100);
-  raw().forEach(function(r){
+  (rows||raw()).forEach(function(r){
     if(!r[0].trim()&&!r[1].trim()&&!r[2].trim())return;
     var q=num(r[1]),p=num(r[2]);
     if(Number.isNaN(q)||Number.isNaN(p)){bad=true;return}
@@ -84,7 +84,7 @@ function make(kind,mode){
   var client=$('client').value.trim(),date=latin($('date').value);
   var name=fileBase(client,kind,iso)+ext;
   new Promise(function(ok){ok(pdf?QPDF.make(kind,client,date,data,money):kind==='at'?qxlsxMake(client,date,data):qdocxMake(kind,client,date,data))}).then(function(out){
-    histAdd(client,date,data.total,kind);
+    histAdd(client,date,data.total,kind,kind===$('co').value?p:0);
     if(prt)QPRINT(name,out);
     else if(window.Android)Android.save(name,b64(out));
     else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:pdf?'application/pdf':kind==='at'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));a.download=name;a.click()}
@@ -92,10 +92,10 @@ function make(kind,mode){
 }
 /* history of made quotes (client, date, total, items) kept in 'qhist' (also in the backup); tap one to reopen it */
 function histGet(){try{return JSON.parse(localStorage.getItem('qhist'))||[]}catch(e){return[]}}
-function histAdd(client,date,total,kind){
+function histAdd(client,date,total,kind,pct){
   var h=histGet(),it=raw(),key=client+'|'+JSON.stringify(it);
   h=h.filter(function(x){return x.k!==key});
-  h.unshift({k:key,c:client,dt:date,t:total,co:kind,i:it,at:Date.now()});
+  h.unshift({k:key,c:client,dt:date,t:total,co:kind,p:pct||0,i:it,at:Date.now()});
   try{localStorage.setItem('qhist',JSON.stringify(h.slice(0,60)))}catch(e){}
   histRender();
 }
@@ -103,22 +103,45 @@ function histRender(){
   var q=($('hq').value||'').trim().toLowerCase(),mo=$('hm').value||'';
   var all=histGet(),h=all.filter(function(x){return(!q||String(x.c||'').toLowerCase().indexOf(q)>=0)&&(!mo||new Date(x.at||0).toISOString().slice(0,7)===mo)}),box=$('hlist');
   box.innerHTML=h.length?'':'<p>'+(all.length?'مفيش نتيجة للبحث ده':'لسه ما فيش عروض اتعملت')+'</p>';
-  h.forEach(function(x,n){
-    var r=document.createElement('div');r.className='hist';
-    var b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';
-    b.firstChild.textContent=x.c||'من غير اسم عميل';
-    b.lastChild.textContent=(x.dt||'')+' — '+(x.t==null?'':money(x.t))+' — '+(x.i||[]).filter(function(r){return r.join('').trim()}).length+' بند';
-    b.onclick=function(){
+  h.forEach(function(x){
+    var rows=(x.i||[]).filter(function(r){return r.join('').trim()});
+    var c=document.createElement('div');c.className='card qc';
+    c.innerHTML='<b></b><small></small><div class="view" hidden></div><div class="acts"><button type="button">فتح</button><button type="button">تعديل</button><button type="button">مشاركة</button><button type="button" class="x">✕</button></div>';
+    c.querySelector('b').textContent=x.c||'من غير اسم عميل';
+    c.querySelector('small').textContent=(x.dt||'')+' — '+(x.t==null?'':money(x.t))+' — '+rows.length+' بند';
+    var btn=c.querySelectorAll('.acts button'),view=c.querySelector('.view');
+    btn[0].onclick=function(){
+      if(!view.firstChild){var t=document.createElement('table');t.innerHTML='<tr><th>البيان</th><th>العدد</th><th>السعر</th></tr>';
+        rows.forEach(function(r){var tr=t.insertRow();[r[0],r[1]+' '+(r[3]||''),r[2]].forEach(function(v){tr.insertCell().textContent=v})});view.appendChild(t)}
+      view.hidden=!view.hidden;
+    };
+    btn[1].onclick=function(){
       if(!confirm('تفتح العرض ده للتعديل؟ العرض الحالي هيتبدل.'))return;
       $('client').value=x.c||'';$('date').value=x.dt||today();$('items').innerHTML='';
       (x.i||[]).forEach(function(q){addItem(q[0],q[1],q[2],q[3])});if(!(x.i||[]).length)addItem();
-      refresh();window.scrollTo(0,0);
+      refresh();QHIST.open(false);
     };
-    var del=document.createElement('button');del.type='button';del.className='x';del.textContent='✕';
-    del.onclick=function(){if(!confirm('تمسح العرض ده من السجل؟'))return;var a=histGet(),k=a.indexOf(x);if(k>=0)a.splice(k,1);try{localStorage.setItem('qhist',JSON.stringify(a))}catch(e){}histRender()};
-    r.appendChild(b);r.appendChild(del);box.appendChild(r);
+    btn[2].onclick=function(){histShare(x,btn[2])};
+    btn[3].onclick=function(){if(!confirm('تمسح العرض ده من السجل؟'))return;var a=histGet().filter(function(y){return y.k!==x.k});try{localStorage.setItem('qhist',JSON.stringify(a))}catch(e){}histRender()};
+    box.appendChild(c);
   });
 }
+/* share a saved quote as PDF without touching the one being written */
+function histShare(x,btn){
+  var pct=x.p;
+  if(pct==null){var base=read(0,x.i).total;pct=base&&x.t?Math.round((x.t/base-1)*10000)/100:0} /* older entries: work the markup out of the saved total */
+  var data=read(pct,x.i),iso=new Date(x.at||Date.now()).toISOString().slice(0,10),name=fileBase(x.c||'',x.co,iso)+'.pdf';
+  btn.disabled=true;
+  new Promise(function(ok){ok(QPDF.make(x.co,x.c||'',latin(x.dt||''),data,money))}).then(function(out){
+    if(window.QSHARE)QSHARE(name,out);
+    else if(window.Android)Android.save(name,b64(out));
+    else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.download=name;a.click()}
+  }).catch(function(e){alert('حصل خطأ: '+e.message)}).then(function(){btn.disabled=false});
+}
+window.QHIST={
+  open:function(on){$('qhistory').hidden=!on;$('qmain').hidden=on;$('hbtn').classList.toggle('on',on);$('mtitle').textContent=on?'العروض السابقة':'عروض الأسعار';if(on)histRender();window.scrollTo(0,0)},
+  toggle:function(){QHIST.open($('qhistory').hidden)}
+};
 $('add').onclick=function(){addItem();refresh()};
 window.QAdd=function(rows){
   raw().forEach(function(r,i){if(!r.join('').trim())document.querySelectorAll('.item')[i].remove()});
