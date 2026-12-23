@@ -24,11 +24,15 @@ var PAY=(function(){
     if(!person(cur))cur=P[0].id;
     D=jget('pay',{});D.payments=Array.isArray(D.payments)?D.payments:[];D.advances=Array.isArray(D.advances)?D.advances:[];
   }
-  /* Thursday reminder (weekly-paid people only): a daily alarm that fires on Thursdays only (the app skips the days in "off") */
+  /* pay-day reminder (weekly-paid people only): a daily 2pm alarm that fires only on the chosen pay day (the app skips the days in "off") */
   function thuReminder(){
     try{
-      var names=P.filter(function(x){return x.payType==='weekly'}).map(function(x){return x.name||'شخص'});
-      if(window.ATT&&ATT.setExtra)ATT.setExtra(names.length?[{id:3,hour:14,min:0,text:'النهارده الخميس — سجّل قبض الأسبوع: '+names.slice(0,3).join('، '),off:[1,2,3,4,6,7]}]:[]);
+      var w=P.filter(function(x){return x.payType==='weekly'});
+      if(window.ATT&&ATT.setExtra){
+        if(!w.length){ATT.setExtra([]);return}
+        var wd=(w[0].payDay===undefined||w[0].payDay===''?4:+w[0].payDay)||0,off=[1,2,3,4,5,6,7].filter(function(d){return d!==wd+1});
+        ATT.setExtra([{id:3,hour:14,min:0,text:'النهارده يوم القبض ('+DAYN[wd]+') — سجّلت قبضك ولا لسه؟',off:off}]);
+      }
     }catch(e){}
   }
   function savePersons(){jset('persons',P);try{localStorage.setItem('person',cur)}catch(e){}thuReminder()}
@@ -51,7 +55,10 @@ var PAY=(function(){
   function amountOf(el){var v=num(el.value);return v===null||Number.isNaN(v)?null:v}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   /* a month has as many weeks as it has Thursdays (4 or 5); a date belongs to the first Thursday on or after it */
-  function thursdays(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7),n=new Date(y,m,0).getDate(),r=[];for(var d=1;d<=n;d++)if(new Date(y,m-1,d).getDay()===4)r.push(d);return r}
+  /* the pay day is chosen in حسابي (default Thursday); the number of those days in a month = its weeks */
+  function payWd(){var p=P&&P.length?me():null,v=p&&p.payDay;return v===undefined||v===''||v===null?4:(+v||0)}
+  var DAYN=['الأحد','الإثنين','الثلاثاء','الأربع','الخميس','الجمعة','السبت'];
+  function thursdays(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7),n=new Date(y,m,0).getDate(),r=[],wd=payWd();for(var d=1;d<=n;d++)if(new Date(y,m-1,d).getDay()===wd)r.push(d);return r}
   function weeksIn(ym){return thursdays(ym).length}
   /* the salary in حسابي is ALWAYS the monthly total. A weekly person takes any amount each week (the last week takes what is left), so nothing is split or fixed per week */
   function weekOf(iso){var t=thursdays(ymOf(iso)),d=+String(iso).slice(8,10)||1;for(var i=0;i<t.length;i++)if(d<=t[i])return i+1;return t.length}
@@ -69,7 +76,7 @@ var PAY=(function(){
   }
   function weekOpts(){
     var ym=$('rmonth').value||ymNow(),t=thursdays(ym),old=$('rweek').value,h='';
-    for(var i=0;i<t.length;i++)h+='<option value="'+(i+1)+'">'+WEEKS[i]+' (خميس '+t[i]+')</option>';
+    for(var i=0;i<t.length;i++)h+='<option value="'+(i+1)+'">'+WEEKS[i]+' ('+DAYN[payWd()]+' '+t[i]+')</option>';
     $('rweek').innerHTML=h;$('rweek').value=+old<=t.length&&+old>0?old:'1';
   }
   function mine(list){return list.filter(function(x){return x.pid===cur})}
@@ -123,7 +130,7 @@ var PAY=(function(){
     var p=me(),h='';
     setAvatar($('pphoto'),p);
     $('phname').textContent=p.name||'اكتب اسمك';$('phjob').textContent=p.job||'';$('pname').value=p.name||'';$('pjob').value=p.job||'';$('pphone').value=p.phone||'';
-    $('ptype').value=p.payType==='weekly'?'weekly':'monthly';$('psalary').value=p.salary||'';$('pstart').value=p.start||'';
+    $('ptype').value=p.payType==='weekly'?'weekly':'monthly';$('ppayday').value=String(p.payDay===undefined||p.payDay===''?4:p.payDay);$('pdaybox').hidden=p.payType!=='weekly';$('psalary').value=p.salary||'';$('pstart').value=p.start||'';
     renderSummary();renderPals();
   }
   function renderSummary(){
@@ -153,14 +160,14 @@ var PAY=(function(){
   function saveProfile(){
     var p=me();
     p.name=$('pname').value.trim();p.job=$('pjob').value.trim();p.phone=$('pphone').value.trim();
-    p.payType=$('ptype').value==='weekly'?'weekly':'monthly';
+    p.payType=$('ptype').value==='weekly'?'weekly':'monthly';p.payDay=+$('ppayday').value;$('pdaybox').hidden=p.payType!=='weekly';
     var s=num($('psalary').value);p.salary=s===null||Number.isNaN(s)?'':String(s);p.start=$('pstart').value||'';
     savePersons();
     if(p.id===P[0].id&&p.name){try{localStorage.setItem('username',p.name)}catch(e){}if(window.ATT)ATT.setName(p.name);}
     $('phname').textContent=p.name||'اكتب اسمك';$('phjob').textContent=p.job||'';chrome();renderSummary();pmsg('اتحفظ');
   }
   function initProfile(){
-    ['pname','pjob','pphone','ptype','psalary','pstart'].forEach(function(i){$(i).onchange=saveProfile});
+    ['pname','pjob','pphone','ptype','ppayday','psalary','pstart'].forEach(function(i){$(i).onchange=saveProfile});
     function pick(inp){
       var f=inp.files&&inp.files[0];if(!f)return;
       photoFrom(f,function(url){inp.value='';if(!url)return pmsg('مقدرتش أقرأ الصورة',true);me().photo=url;savePersons();renderProfile();chrome();pmsg('اتحفظت الصورة')});
@@ -306,7 +313,33 @@ var PAY=(function(){
       $('rstats').insertAdjacentHTML('beforeend','<div style="margin-top:8px">'+rows+'</div>');
     }
   }
-  function renderPayroll(){fillSelects();renderHead();renderList();renderAdv();renderStats();renderHist()}
+  /* one dot per week of this month: green = received, ring = this week; tap a dot to fill the form for that week */
+  function renderDots(){
+    var box=$('wdots'),p=me(),ym=ymNow();
+    if(!weeklyLike(p)){box.innerHTML='';$('rquick').hidden=true;return}
+    var t=thursdays(ym),cur=weekOf(todayIso()),h='<small>'+DAYN[payWd()]+' كل أسبوع — الشهر ده '+t.length+' أسابيع</small>';
+    for(var i=1;i<=t.length;i++){
+      var got=mine(D.payments).some(function(x){return x.ym===ym&&x.week===i});
+      h+='<button type="button" data-w="'+i+'" class="'+(got?'got ':'')+(i===cur?'cur':'')+'" aria-label="'+WEEKS[i-1]+(got?' اتقبض':'')+'">'+i+'</button>';
+    }
+    box.innerHTML=h;$('rquick').hidden=false;
+    [].forEach.call(box.querySelectorAll('button'),function(b){b.onclick=function(){pickWeek(+b.getAttribute('data-w'))}});
+  }
+  function pickWeek(w){
+    var ym=ymNow(),t=thursdays(ym),d=t[w-1]||1;
+    $('rmonth').value=ym;weekOpts();$('rweek').value=String(w);
+    $('rdate').value=(w===weekOf(todayIso())?todayIso():ym+'-'+(d<10?'0':'')+d);
+    suggest();$('ramt').scrollIntoView({block:'center'});$('ramt').focus();
+  }
+  /* weekly: suggest what is left of the month divided by the weeks not yet received (he can type any amount) */
+  function quickWeek(){
+    var p=me(),ym=ymNow(),w=weekOf(todayIso()),sal=+p.salary||0;pickWeek(w);
+    var paid=0,left=0,n=weeksIn(ym);mine(D.payments).forEach(function(x){if(x.ym===ym)paid+=x.amt});
+    for(var i=1;i<=n;i++)if(!mine(D.payments).some(function(x){return x.ym===ym&&x.week===i}))left++;
+    var rem=Math.max(0,r2(sal-dedMonth(ym)-cutMonth(ym)-paid));
+    if(sal&&left&&rem>0)$('ramt').value=String(r2(rem/left));
+  }
+  function renderPayroll(){fillSelects();renderHead();renderDots();renderList();renderAdv();renderStats();renderHist()}
   function rmsg(id,t,bad){var e=$(id);e.style.color=bad?'var(--dng)':'var(--ok)';e.textContent=t}
   function addPayment(){
     var a=amountOf($('ramt')),date=$('rdate').value,ym=$('rmonth').value,bn=amountOf($('rbonus'))||0,ct=amountOf($('rcut'))||0;
@@ -340,7 +373,7 @@ var PAY=(function(){
     $('rmonth').onchange=function(){weekOpts();suggest()};$('rweek').onchange=suggest;
     $('rdate').onchange=function(){var d=this.value;if(!d)return;monthOpts($('rmonth'));$('rmonth').value=ymOf(d);weekOpts();$('rweek').value=String(weekOf(d));suggest()};
     $('radd').onclick=addPayment;$('sadd').onclick=addAdvance;
-    $('rmore').onclick=function(){var b=$('rmorebox');b.hidden=!b.hidden;this.textContent=(b.hidden?'▾':'▴')+' زيادة / خصم / ملاحظات'};
+    $('rquick').onclick=quickWeek;$('rmore').onclick=function(){var b=$('rmorebox');b.hidden=!b.hidden;this.textContent=(b.hidden?'▾':'▴')+' زيادة / خصم / ملاحظات'};
     $('slab').onclick=function(){$('sbody').hidden=!$('sbody').hidden;renderAdv()};
     $('rlist').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-del');if(id&&confirm('تمسح تسجيل القبض ده؟')){D.payments=D.payments.filter(function(x){return x.id!==id});savePay();renderPayroll()}};
     $('slist').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-sdel');if(id&&confirm('تمسح السلفة دي؟')){D.advances=D.advances.filter(function(x){return x.id!==id});savePay();renderPayroll();suggest()}};

@@ -6,7 +6,7 @@ OUT=pathlib.Path(tempfile.mkdtemp())
 FAKE="window.__saves=[];window.Android={save:function(n,b){window.__saves.push({name:n,b64:b})},call:function(i,n,a){var d=window.__pos||{lat:30.04,lon:31.23};setTimeout(function(){window.__nat(i,{ok:true,lat:d.lat,lon:d.lon,acc:5,mock:false})},5)}};"
 fails=[]
 def UNL(g):
-    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=payroll]'); g.wait_for_timeout(300)
+    g.evaluate('document.activeElement&&document.activeElement.blur()'); g.click('#nav [data-w=payroll]'); g.wait_for_timeout(400)
 
 def check(c,m):
     print('ok  ' if c else 'FAIL',m)

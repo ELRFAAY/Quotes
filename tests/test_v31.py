@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 URL=(pathlib.Path(__file__).resolve().parent.parent/'www'/'index.html').as_uri()
 fails=[]
 def UNL(g):
-    g.evaluate('document.activeElement.blur()'); g.click('#nav [data-w=payroll]'); g.wait_for_timeout(300)
+    g.evaluate('document.activeElement&&document.activeElement.blur()'); g.click('#nav [data-w=payroll]'); g.wait_for_timeout(400)
 
 def check(c,m):
     print('ok  ' if c else 'FAIL',m)

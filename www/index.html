@@ -76,6 +76,7 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 .psub h3{margin:8px 0}.pback{width:auto;margin:0}
 .outs{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin:10px 0}.outs button{margin:0}
 .qc .acts{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:8px}.qc .acts button{margin:0;padding:8px 4px;font-size:14px}.qc table{width:100%;font-size:13px;margin-top:8px}.qc small{display:block;opacity:.7}
+.wdots{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}.wdots button{width:46px;height:46px;min-height:46px;border-radius:50%;border:2px solid var(--bd2);background:var(--sf);color:inherit;font-weight:bold;padding:0;margin:0}.wdots button.got{background:var(--ok);border-color:var(--ok);color:#fff}.wdots button.cur{border-color:var(--wrn);box-shadow:0 0 0 3px rgba(217,119,6,.25)}.wdots small{display:block;width:100%;text-align:center;opacity:.7;font-size:12px}
 </style></head><body>
 <div id="bar"><span id="mtitle"></span><button id="hbtn" class="hb" aria-label="السجل" data-ic="hist" hidden></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
 <nav id="nav"><button data-w="quotes" data-ic="doc">عروض</button><button data-w="attendance" data-ic="clock">حضور</button><button data-w="payroll" data-ic="wallet">راتب</button><button data-w="inventory" id="ntinv" data-ic="box" hidden>جرد</button><button data-w="profile" data-ic="user">حسابي</button></nav>
@@ -100,11 +101,11 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 <div id="qhistory" hidden><div class="row"><input id="hq" placeholder="ابحث باسم العميل..." style="flex:2"><input id="hm" type="month" style="flex:1"></div><div id="hlist"></div></div>
 </div>
 <div id="payroll" hidden>
-<div class="card"><div class="row"><select id="rperson" hidden></select><select id="ryear"></select></div><div id="rhead" style="margin-top:8px"></div></div>
+<div class="card"><div class="row"><select id="rperson" hidden></select><select id="ryear"></select></div><div id="rhead" style="margin-top:8px"></div><div id="wdots" class="wdots"></div></div>
 <div class="card"><b>تسجيل قبض</b>
 <div class="row"><div><label>التاريخ</label><input type="date" id="rdate"></div><div><label>المبلغ</label><input id="ramt" inputmode="decimal" dir="ltr"></div></div>
 <div class="row"><div id="rper1"><label>عن شهر</label><select id="rmonth"></select></div><div id="rper2"><label>الأسبوع</label><select id="rweek"></select></div></div>
-<div id="rhint" style="font-size:14px;margin-top:6px"></div><button type="button" id="rmore" class="more">▾ زيادة / خصم / ملاحظات</button><div id="rmorebox" hidden><label>زيادة (ترقية / هدية / مكافأة)</label><input id="rbonus" inputmode="decimal" dir="ltr" placeholder="0"><label>خصم (جزاء / غياب ...)</label><input id="rcut" inputmode="decimal" dir="ltr" placeholder="0"><label>ملاحظات</label><input id="rnote"></div><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
+<div id="rhint" style="font-size:14px;margin-top:6px"></div><button type="button" class="main" id="rquick" hidden>قبض الأسبوع ده (تعبئة تلقائية)</button><button type="button" id="rmore" class="more">▾ زيادة / خصم / ملاحظات</button><div id="rmorebox" hidden><label>زيادة (ترقية / هدية / مكافأة)</label><input id="rbonus" inputmode="decimal" dir="ltr" placeholder="0"><label>خصم (جزاء / غياب ...)</label><input id="rcut" inputmode="decimal" dir="ltr" placeholder="0"><label>ملاحظات</label><input id="rnote"></div><div id="rmsg" style="min-height:22px;margin-top:6px;font-weight:bold"></div><button class="main" id="radd">تسجيل القبض</button></div>
 <div class="card"><b>القبض المسجل</b><div id="rlist"></div></div>
 <div class="card" id="advcard"><b id="slab" style="cursor:pointer">السلف</b>
 <div id="sbody" hidden><div class="row"><div><label>التاريخ</label><input type="date" id="sdate"></div><div><label>المبلغ</label><input id="samt" inputmode="decimal" dir="ltr"></div></div>
@@ -123,7 +124,7 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 <button id="dlock" class="dng" data-ic="lock" hidden>قفل الخانات المخفية</button>
 </div>
 <div class="psub" id="sub-me" hidden><button type="button" class="pback">› رجوع</button><h3>بياناتي والراتب</h3><div class="card"><div class="pacts"><label class="btnlike">اختار صورة<input type="file" id="pfile" accept="image/*" hidden></label><label class="btnlike">صوّر<input type="file" id="pcam" accept="image/*" capture="user" hidden></label><button id="pphotodel" class="dng">مسح الصورة</button></div><label>الاسم</label><input id="pname"><label>الوظيفة</label><input id="pjob"><label>التليفون</label><input id="pphone" inputmode="tel" dir="ltr">
-<label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option></select>
+<label>بيقبض إزاي؟</label><select id="ptype"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option></select><div id="pdaybox"><label>يوم القبض (كل أسبوع)</label><select id="ppayday"><option value="6">السبت</option><option value="0">الأحد</option><option value="1">الإثنين</option><option value="2">الثلاثاء</option><option value="3">الأربع</option><option value="4">الخميس</option><option value="5">الجمعة</option></select></div>
 <label>الراتب الشهري (إجمالي الشهر. لو بتقبض أسبوعي بتاخد منه أي مبلغ كل أسبوع، وآخر أسبوع بتاخد الباقي)</label><input id="psalary" inputmode="decimal" dir="ltr">
 <label>بداية الشغل</label><input type="date" id="pstart">
 <div id="pmsg" style="min-height:22px;margin-top:8px;font-weight:bold"></div><button id="pdel" class="dng" hidden>مسح الشخص ده</button></div></div>

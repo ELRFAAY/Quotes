@@ -215,3 +215,8 @@ Zero Trust asks for a card, so it is dropped. `web/_worker.js` = password gate f
 - Profile rebuilt: home + one page per group (`www/profile.js`).
 - Tests: 10 were already failing before this; attendance, files, history, v39, v39b, v39d now fail because they click the old layout. TO UPDATE.
 - Next: in-app update (check, download, install). No build until the user says بيلد.
+
+## 2026-12-23 (session 8) — comment for the next account
+- Pay day choice: `ppayday` select in حسابي > بياناتي والراتب (weekly people only, default Thursday). `payWd()` in pay.js drives the number of weeks per month (count of that weekday), week labels, and the reminder (`thuReminder()`: alarm id 3, 14:00, only on the chosen day, text "سجّلت قبضك ولا لسه؟").
+- Weekly payroll: week dots `#wdots` (green = received, ring = current; tap = fills the form for that week) and a one-tap button `#rquick` ("قبض الأسبوع ده": date/week + suggested amount = what is left / weeks not yet received).
+- `tests/test_payday.py` (new, passes), `tests/test_thursday.py` fixed. test_payroll/test_v31 are still stale (they were written for the old drawer; see STATUS).
