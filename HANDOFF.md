@@ -224,3 +224,8 @@ Zero Trust asks for a card, so it is dropped. `web/_worker.js` = password gate f
 - v3.11 (versionCode 36): build requested by the user ("بيلد", 2026-12-23 09:55). Pushed WITHOUT [skip ci] so GitHub Actions builds it; release `latest` gets AlamTabreed-android.apk + version.json.
 - v3.12 (versionCode 37): typed new unit is committed on blur/Enter/export (commitUnit/commitUnits in app.js), saved in `units`, and always reaches the PDF. fillUnits also saves a unit it meets that is not in the list yet. Pushed with [skip ci], not built yet.
 - v3.13 (versionCode 38): update.js checks on every app open and after 10 min in the background (no 12h throttle: that is why 3.12 never showed after 3.11 had checked), the update page checks when opened and shows current/latest/last-check time. No repo name or link is shown anywhere. Pushed with [skip ci], not built yet.
+
+## 2026-12-26: iPhone web version is LIVE
+- Cloudflare Pages behind a password (`web/_worker.js`). Deploy: Actions > "iPhone web deploy" > Run workflow (manual; it verifies the site answers 401 without the password). Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PAGES_PROJECT, APP_PASS. Do not write the URL or password in this repo.
+- `tests/test_current.py` covers the current screens and passes. Many older tests still target the old layout (to update or delete).
+- Not tried on a real iPhone yet.
