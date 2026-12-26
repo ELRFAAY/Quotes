@@ -1,0 +1,32 @@
+# Publishes the iPhone web version to Cloudflare Pages behind a password. Manual run only.
+name: iPhone web deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      APP_PASS: ${{ secrets.APP_PASS }}
+      PROJECT: ${{ secrets.PAGES_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check the password
+        run: test ${#APP_PASS} -ge 12 || { echo "APP_PASS missing or shorter than 12"; exit 1; }
+      - name: Prepare files
+        run: mkdir dist && cp -r www/. dist/ && rm -rf dist/ocr && cp web/_worker.js dist/
+      - name: Create project, set password, deploy
+        run: |
+          W="npx --yes wrangler@4.40.0"
+          $W pages project create "$PROJECT" --production-branch=main || echo "project exists"
+          printf '%s' "$APP_PASS" | $W pages secret put APP_PASS --project-name="$PROJECT"
+          $W pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
+      - name: Verify the site is locked
+        run: |
+          sleep 20
+          for p in / /index.html /img.js; do c=$(curl -s -o /dev/null -w '%{http_code}' "https://$PROJECT.pages.dev$p"); echo "$p $c"; test "$c" = 401; done
