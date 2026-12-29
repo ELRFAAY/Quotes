@@ -67,8 +67,8 @@
   function bmsg(t,bad){$('bmsg').style.color=bad?'#e0334a':'#0a8a3a';$('bmsg').textContent=t}
   $('bsave').onclick=function(){
     var data={};KEYS.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)data[k]=v}catch(e){}});
-    INV.exportAll().then(function(inv){
-      var o=JSON.stringify({app:'questra',v:2,at:new Date().toISOString(),data:data,inv:inv}),d=new Date();
+    Promise.all([INV.exportAll(),QDAY.exportPhotos()]).then(function(both){
+      var inv=both[0],o=JSON.stringify({app:'questra',v:2,at:new Date().toISOString(),data:data,inv:inv,day:both[1]}),d=new Date();
       var name='عالم التبريد نسخة احتياطية '+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
       if(window.Android&&Android.save){var b=new TextEncoder().encode(o),s='';for(var i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));Android.save(name,btoa(s))}
       else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'application/json'}));a.download=name;a.click()}
@@ -85,7 +85,7 @@
       if(!confirm('هتستبدل بيانات الموبايل ده بنسخة '+(o.at?o.at.slice(0,10):'')+' ('+logs+' يوم حضور'+(Array.isArray(o.inv)&&o.inv.length&&ANDROID_ONLY?'، '+o.inv.length+' بند مخزن':'')+'). تكمل؟')){inp.value='';return}
       KEYS.forEach(function(k){try{localStorage.removeItem(k);if(typeof o.data[k]==='string')localStorage.setItem(k,o.data[k])}catch(e){}});
       try{localStorage.setItem('section','profile')}catch(e){}
-      (ANDROID_ONLY&&Array.isArray(o.inv)?INV.importAll(o.inv):Promise.resolve()).catch(function(){}).then(function(){location.reload()});
+      (ANDROID_ONLY&&Array.isArray(o.inv)?INV.importAll(o.inv):Promise.resolve()).catch(function(){}).then(function(){return Array.isArray(o.day)?QDAY.importPhotos(o.day):0}).catch(function(){}).then(function(){location.reload()});
     };
     r.onerror=function(){bmsg('مقدرتش أقرأ الملف',true)};
     r.readAsText(f);

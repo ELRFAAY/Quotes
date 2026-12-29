@@ -8,13 +8,15 @@ with sync_playwright() as p:
     assert g.is_visible('#daybook') and not g.is_visible('#quotes')
     assert g.locator('#dbbr option').all_inner_texts()==['فرع البتراء','فرع نجوم الصفا']
     g.fill('#dbmon','2026-12'); g.fill('#dbopen','2370'); g.dispatch_event('#dbopen','change')
-    def add(d,**k):
-        g.click('#dbnew'); g.fill('#dbd',d)
-        for f,v in k.items(): g.fill('#db_'+f,v)
-        g.click('#dbfsave'); g.wait_for_timeout(80)
+    def add(kind,d,amt,desc,**k):
+        g.click('#dbnew'+kind); g.fill('#dbd',d); g.fill('#db_amt',amt); g.fill('#db_desc',desc)
+        for f,v in k.items():
+            if f in('pl','py'): g.select_option('#db_'+f,v)
+            else: g.fill('#db_'+f,v)
+        g.click('#dbfsave'); g.wait_for_timeout(120)
     # the user's sheet, row for row
-    add('2026-12-27',ea='20',ed='فطار'); add('2026-12-27',ea='50',ed='م عمرو')
-    add('2026-12-28',cl='نقدي',inv='53181',ra='1000',rd='فريون',pl='عرض سعر سيس',py='نقدي',ea='20',ed='فطار')
+    add('e','2026-12-27','20','فطار'); add('e','2026-12-27','50','م عمرو')
+    add('r','2026-12-28','1000','فريون',cl='نقدي',inv='53181',pl='عرض سعر سيس',py='نقدي'); add('e','2026-12-28','20','فطار')
     days=g.evaluate("QDAY._calc(QDAY._data().books['فرع البتراء'])")
     got=[(d['d'],d['prev'],d['rev'],d['exp'],d['net'],d['carried']) for d in days]
     assert got==[('2026-12-27',237000,0,7000,-7000,230000),('2026-12-28',230000,100000,2000,98000,328000)], got
@@ -23,7 +25,7 @@ with sync_playwright() as p:
     g.select_option('#dbbr','فرع نجوم الصفا'); g.wait_for_timeout(100)
     assert 'مفيش حركات' in g.inner_text('#dblist'); g.select_option('#dbbr','فرع البتراء')
     # edit + delete (two taps)
-    g.click('[data-ed]>> nth=0'); g.fill('#db_ea','25.50'); g.click('#dbfsave'); g.wait_for_timeout(80)
+    g.click('[data-ed]>> nth=0'); g.fill('#db_amt','25.50'); g.click('#dbfsave'); g.wait_for_timeout(80)
     d0=g.evaluate("QDAY._calc(QDAY._data().books['فرع البتراء'])[0]"); assert d0['exp']==2550+5000 and d0['carried']==237000-7550, d0
     n=g.locator('[data-dl]').count(); g.click('[data-dl]>> nth=0'); assert g.locator('[data-dl]').count()==n; g.click('[data-dl]>> nth=0'); g.wait_for_timeout(80)
     assert g.locator('[data-dl]').count()==n-1
