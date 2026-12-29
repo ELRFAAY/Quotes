@@ -373,6 +373,25 @@ var QDAY=(function(){
       }
     };
   }
+  /* import (from dayimport.js): days = {'yyyy-mm-dd':{open:piasters|null,rows:[{cl,inv,ra,rd,pl,py,ea,ed,nt}]}}.
+     A day that is imported again REPLACES that day in the branch (no duplicates). The stated opening balance is used only when
+     the branch has nothing before the first imported day. Returns a short report, or null when the branch is unknown. */
+  function importDays(branch,days){
+    load();var bk=S.books[branch];if(!bk)return null;
+    var ks=Object.keys(days).sort(),n=0,rep=0,gone=[],open=null,seq=0;
+    var first=ks[0],before=bk.rows.some(function(r){return r.d<first});
+    if(!before&&days[first]&&days[first].open!=null){bk.open=days[first].open;open=bk.open}
+    ks.forEach(function(k){
+      var had=false;bk.rows=bk.rows.filter(function(r){if(r.d===k){had=true;(r.ph||[]).forEach(function(x){gone.push(x)});return false}return true});
+      if(had)rep++;
+      days[k].rows.forEach(function(r){
+        var id='i'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,5);
+        bk.rows.push({id:id,d:k,cl:r.cl||'',inv:r.inv||'',ra:r.ra||0,rd:r.rd||'',pl:r.pl||'',py:r.py||'',ea:r.ea||0,ed:r.ed||'',nt:r.nt||'',ph:[]});n++;
+      });
+    });
+    save();gone.forEach(pdel);if(S.cur===branch)render();
+    return{days:ks.length,rows:n,replaced:rep,open:open};
+  }
   function onShow(){init();load();render()}
-  return{init:init,onShow:onShow,exportPhotos:exportPhotos,importPhotos:importPhotos,_toCents:toCents,_fmt:fmtC,_calc:calc,_monthOf:monthOf,_pdf:pdfOut,_model:model,_data:function(){return S},_reload:function(){load();render()}};
+  return{init:init,onShow:onShow,importDays:importDays,exportPhotos:exportPhotos,importPhotos:importPhotos,_toCents:toCents,_fmt:fmtC,_calc:calc,_monthOf:monthOf,_pdf:pdfOut,_model:model,_data:function(){return S},_reload:function(){load();render()}};
 })();
