@@ -14,7 +14,7 @@ button.main{background:var(--acc);color:#fff;border:0;margin-top:10px;padding:14
 #atable{width:100%;border-collapse:collapse;font-size:13px;background:var(--sf)}#atable td,#atable th{border:1px solid var(--bd);padding:5px;text-align:center}#atable tr.ab td{color:var(--dng)}#atable .x{width:auto;padding:0 6px;border:0;color:var(--dng);background:transparent}#amsg{min-height:22px;margin:8px 0;font-weight:bold}.days label{display:inline-block;margin:4px 8px}.days input{width:auto}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}button.dng{color:var(--dng)}
 #bar button svg{display:block}.res{display:block;width:100%;text-align:start;margin:6px 0;background:var(--sf)}.res small{display:block;opacity:.7}
-#isum{font-weight:bold;margin:8px 0}.inv .ihead{display:flex;gap:10px;align-items:flex-start}.inv img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:0 0 96px}.noimg{width:96px;height:96px;flex:0 0 96px;border:1px dashed var(--dash);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.7}.itxt div{font-size:14px;margin-top:2px}.mdl{border-top:1px solid var(--bd);margin-top:8px;padding-top:6px;font-size:14px}.mdl div{white-space:pre-wrap;opacity:.85}#iprev{max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;display:block}.mrow{background:transparent}
+#isum{font-weight:bold;margin:8px 0}details.igrp>summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.igt{margin-inline-start:auto;font-size:13px;opacity:.8}.irow{display:flex;gap:6px;align-items:center;border-top:1px solid var(--bd);padding:6px 0}.irow .in{flex:1;min-width:0}.irow small{display:block;opacity:.7;font-size:12px}.irow input.qi{width:76px;flex:0 0 76px;text-align:center;padding:6px;min-height:40px}.irow button.x{flex:0 0 40px;width:40px;padding:4px;border:0;background:transparent}.inv .ihead{display:flex;gap:10px;align-items:flex-start}.inv img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:0 0 96px}.noimg{width:96px;height:96px;flex:0 0 96px;border:1px dashed var(--dash);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.7}.itxt div{font-size:14px;margin-top:2px}.mdl{border-top:1px solid var(--bd);margin-top:8px;padding-top:6px;font-size:14px}.mdl div{white-space:pre-wrap;opacity:.85}#iprev{max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;display:block}.mrow{background:transparent}
 html[data-pal=green]{--acc:#1b7f4b;--bg:#eef6f1}html[data-pal=green][data-theme=dark]{--acc:#2e9e63;--bg:#0f1713;--sf:#18221c;--inb:#202c25;--bd:#2b3b31;--bd2:#37493d;--bar:#14522f}
 html[data-pal=orange]{--acc:#c2570c;--bg:#fbf3ec}html[data-pal=orange][data-theme=dark]{--acc:#e07a2b;--bg:#18130e;--sf:#231b14;--inb:#2c221a;--bd:#3d3023;--bd2:#4a3b2b;--bar:#8a3f07}
 html[data-pal=purple]{--acc:#6c3fb5;--bg:#f4f0fa}html[data-pal=purple][data-theme=dark]{--acc:#8a5fd0;--bg:#14111b;--sf:#1e1a28;--inb:#272235;--bd:#352e47;--bd2:#413858;--bar:#4a2a80}
@@ -79,7 +79,7 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 .wdots{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}.wdots button{width:46px;height:46px;min-height:46px;border-radius:50%;border:2px solid var(--bd2);background:var(--sf);color:inherit;font-weight:bold;padding:0;margin:0}.wdots button.got{background:var(--ok);border-color:var(--ok);color:#fff}.wdots button.cur{border-color:var(--wrn);box-shadow:0 0 0 3px rgba(217,119,6,.25)}.wdots small{display:block;width:100%;text-align:center;opacity:.7;font-size:12px}
 </style></head><body>
 <div id="bar"><span id="mtitle"></span><button id="hbtn" class="hb" aria-label="السجل" data-ic="hist" hidden></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
-<nav id="nav"><button data-w="quotes" data-ic="doc">عروض</button><button data-w="attendance" data-ic="clock">حضور</button><button data-w="payroll" data-ic="wallet">راتب</button><button data-w="inventory" id="ntinv" data-ic="box" hidden>جرد</button><button data-w="profile" data-ic="user">حسابي</button></nav>
+<nav id="nav"><button data-w="quotes" data-ic="doc">عروض</button><button data-w="attendance" data-ic="clock">حضور</button><button data-w="payroll" data-ic="wallet">راتب</button><button data-w="inventory" id="ntinv" data-ic="box" hidden>مخزن</button><button data-w="profile" data-ic="user">حسابي</button></nav>
 
 <div id="quotes">
 <div id="qmain">
@@ -151,16 +151,16 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 </div>
 <div id="inventory" hidden>
 <div id="ilistbox">
-<div class="card"><div class="row"><select id="ibranch"></select><input id="iq" placeholder="بحث في الجرد"></div><div id="isum"></div><div id="imsg" style="font-weight:bold;min-height:20px"></div>
+<div class="card"><div class="row"><select id="ibranch"></select><select id="itag"></select></div><input id="iq" placeholder="بحث في المخزن" style="margin-top:8px"><div id="isum"></div><div id="imsg" style="font-weight:bold;min-height:20px"></div>
 <button class="main" id="inew">+ بند جديد</button></div>
 <div id="ilist"></div>
-<details class="card"><summary>تغيير الباسورد / قفل الجرد</summary>
+<details class="card"><summary>تغيير الباسورد / قفل المخزن</summary>
 <label>باسورد جديد</label><input id="ipw1" type="password" autocomplete="off"><label>أكّد الباسورد</label><input id="ipw2" type="password" autocomplete="off">
-<button id="ipwsave">حفظ الباسورد الجديد</button><button id="ilock" class="dng" style="margin-top:10px">قفل الجرد (يختفي من القائمة)</button></details>
+<button id="ipwsave">حفظ الباسورد الجديد</button><button id="ilock" class="dng" style="margin-top:10px">قفل المخزن (يختفي من القائمة)</button></details>
 </div>
 <div id="iform" hidden class="card"><b id="iformttl"></b>
 <label>اسم البند</label><input id="iname">
-<label>الفرع</label><input id="ibr" list="ibranches"><datalist id="ibranches"></datalist>
+<label>الفرع</label><input id="ibr" list="ibranches"><datalist id="ibranches"></datalist><label>المجموعة (مساليب، كيعان...)</label><input id="itg" list="itags"><datalist id="itags"></datalist>
 <div class="row"><div><label>الكمية</label><input id="iqty" inputmode="decimal"></div><div><label>المنشأ</label><input id="iorig" list="iorigs"><datalist id="iorigs"></datalist></div></div>
 <label>الصورة</label>
 <div class="row"><label class="btnlike card" style="text-align:center;margin:0">&#128247; صوّر<input id="icam" type="file" accept="image/*" capture="environment" hidden></label><label class="btnlike card" style="text-align:center;margin:0">&#128444; من المعرض<input id="igal" type="file" accept="image/*" hidden></label></div>
@@ -177,4 +177,4 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 <div><table id="atable"><thead><tr><th>يوم</th><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>تأخير</th><th></th></tr></thead><tbody id="arows"></tbody></table>
 <button class="main" id="apdf">تصدير PDF للشهر</button></div>
 </div>
-<script src="img.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="print.js"></script><script src="update.js"></script><script src="files.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="smartimport.js"></script><script src="ui.js"></script><script src="profile.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>
+<script src="img.js"></script><script src="catalog.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="print.js"></script><script src="update.js"></script><script src="files.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="smartimport.js"></script><script src="ui.js"></script><script src="profile.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>

@@ -1,8 +1,8 @@
 /* Menu, sections, account (username, theme, backup), search and the hidden inventory. Loaded last. */
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',payroll:'الراتب',profile:'حسابي',search:'بحث',inventory:'البنود / الجرد'};
-  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur','qhist','bkat','scanmode'];
+  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',payroll:'الراتب',profile:'حسابي',search:'بحث',inventory:'المخزن'};
+  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur','qhist','bkat','scanmode','invseed'];
   var ANDROID_ONLY=!window.IOS;       /* inventory exists on Android only; search + the password gate are on both */
   var unlocked=false,invInited=false;
   function uname(){var u='';try{u=localStorage.getItem('username')||''}catch(e){}return u}
@@ -81,7 +81,7 @@
       var o=null;try{o=JSON.parse(r.result)}catch(e){}
       if(!o||o.app!=='questra'||!o.data){bmsg('الملف ده مش نسخة احتياطية من التطبيق',true);inp.value='';return}
       var logs=0;try{logs=Object.keys(JSON.parse(o.data.att||'{}').logs||{}).length}catch(e){}
-      if(!confirm('هتستبدل بيانات الموبايل ده بنسخة '+(o.at?o.at.slice(0,10):'')+' ('+logs+' يوم حضور'+(Array.isArray(o.inv)&&o.inv.length&&ANDROID_ONLY?'، '+o.inv.length+' بند جرد':'')+'). تكمل؟')){inp.value='';return}
+      if(!confirm('هتستبدل بيانات الموبايل ده بنسخة '+(o.at?o.at.slice(0,10):'')+' ('+logs+' يوم حضور'+(Array.isArray(o.inv)&&o.inv.length&&ANDROID_ONLY?'، '+o.inv.length+' بند مخزن':'')+'). تكمل؟')){inp.value='';return}
       KEYS.forEach(function(k){try{localStorage.removeItem(k);if(typeof o.data[k]==='string')localStorage.setItem(k,o.data[k])}catch(e){}});
       try{localStorage.setItem('section','profile')}catch(e){}
       (ANDROID_ONLY&&Array.isArray(o.inv)?INV.importAll(o.inv):Promise.resolve()).catch(function(){}).then(function(){location.reload()});
