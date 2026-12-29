@@ -65,13 +65,17 @@ var QDAY=(function(){
   /* ---- the sums (days in date order; rows of one day keep the order they were typed in) ---- */
   function hasLeft(r){return!!(r.ra||r.rd||r.cl||r.inv||r.pl||r.py)}
   function hasRight(r){return!!(r.ea||r.ed)}
+  /* Only CASH goes into the box: revenue paid by transfer / InstaPay / Vodafone Cash / on credit is listed and counted in the stats, but it is NOT part of the day's revenue total or the carried balance (same rule as the user's sheet: اجمالي الإيرادات = نقدي). Rows with no payment type count as cash. */
+  var NONCASH={'تحويل':1,'انستاباي':1,'فونكاش':1,'فودافونكاش':1,'اجله':1,'اجل':1};
+  function payKey(p){return String(p||'').replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,'')}
+  function isCash(py){return !NONCASH[payKey(py)]}
   function calc(bk){
     var idx=bk.rows.map(function(r,i){return{r:r,i:i}});
     idx.sort(function(a,b){return a.r.d<b.r.d?-1:a.r.d>b.r.d?1:a.i-b.i});
     var days=[],carry=bk.open||0,cur=null;
     idx.forEach(function(x){
-      if(!cur||cur.d!==x.r.d){cur={d:x.r.d,rows:[],prev:carry,rev:0,exp:0};days.push(cur)}
-      cur.rows.push(x.r);cur.rev+=x.r.ra||0;cur.exp+=x.r.ea||0;
+      if(!cur||cur.d!==x.r.d){cur={d:x.r.d,rows:[],prev:carry,rev:0,xfer:0,exp:0};days.push(cur)}
+      cur.rows.push(x.r);if(isCash(x.r.py))cur.rev+=x.r.ra||0;else cur.xfer+=x.r.ra||0;cur.exp+=x.r.ea||0;
       cur.net=cur.rev-cur.exp;cur.carried=cur.prev+cur.net;carry=cur.carried;
     });
     return days;
@@ -393,5 +397,5 @@ var QDAY=(function(){
     return{days:ks.length,rows:n,replaced:rep,open:open};
   }
   function onShow(){init();load();render()}
-  return{init:init,onShow:onShow,importDays:importDays,exportPhotos:exportPhotos,importPhotos:importPhotos,_toCents:toCents,_fmt:fmtC,_calc:calc,_monthOf:monthOf,_pdf:pdfOut,_model:model,_data:function(){return S},_reload:function(){load();render()}};
+  return{isCash:isCash,init:init,onShow:onShow,importDays:importDays,exportPhotos:exportPhotos,importPhotos:importPhotos,_toCents:toCents,_fmt:fmtC,_calc:calc,_monthOf:monthOf,_pdf:pdfOut,_model:model,_data:function(){return S},_reload:function(){load();render()}};
 })();

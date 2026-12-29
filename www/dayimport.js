@@ -44,8 +44,11 @@ window.DAYIMP=(function(){
   function readFile(file){
     return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(new Error('تعذر قراءة الملف'))};r.readAsArrayBuffer(file)}).then(function(buf){
       return new Promise(function(ok,no){if(window.XLSX)return ok();var s=document.createElement('script');s.src='lib/xlsx.full.min.js';s.onload=ok;s.onerror=function(){no(new Error('تعذر تحميل قارئ الإكسل'))};document.head.appendChild(s)}).then(function(){
-        var wb=XLSX.read(buf,{type:'array'}),out={};
-        wb.SheetNames.forEach(function(n){parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),out)});
+        var wb=XLSX.read(buf,{type:'array'}),out={},used=[];
+        /* every sheet separately; a workbook often keeps an older copy of the same days on another sheet: take the sheet with the most days first, and a date already taken is never added again from another sheet (no doubled rows) */
+        var per=wb.SheetNames.map(function(n){var o={};parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),o);return{n:n,o:o,k:Object.keys(o).length}}).filter(function(x){return x.k}).sort(function(a,b){return b.k-a.k});
+        per.forEach(function(x){var add=0;Object.keys(x.o).forEach(function(d){if(!out[d]){out[d]=x.o[d];add++}});if(add)used.push(x.n.trim()+' ('+add+' يوم)')});
+        Object.defineProperty(out,'_sheets',{value:used});
         return out;
       });
     });
@@ -57,7 +60,7 @@ window.DAYIMP=(function(){
     return readFile(file).then(function(days){
       if(!Object.keys(days).length){msg('معرفتش ألاقي يومية في الملف. لازم يبقى فيه أعمدة: مبلغ الإيراد، مبلغ المصروفات، تاريخ.',true);return}
       var r=QDAY.importDays(br,days);if(!r){msg('الفرع مش موجود',true);return}
-      msg('اتضاف '+r.days+' يوم ('+r.rows+' حركة) على '+br+(r.replaced?' — '+r.replaced+' يوم كان موجود واتبدل':'')+(r.open!=null?' — رصيد أول المدة '+fmtOpen(r.open):'')+'. شوفها في تاب يومية.');
+      msg('اتضاف '+r.days+' يوم ('+r.rows+' حركة) على '+br+(days._sheets&&days._sheets.length?' — من شيت '+days._sheets.join(' + '):'')+(r.replaced?' — '+r.replaced+' يوم كان موجود واتبدل':'')+(r.open!=null?' — رصيد أول المدة '+fmtOpen(r.open):'')+'. شوفها في تاب يومية.');
     }).catch(function(e){msg('فشل الاستيراد: '+e.message,true)});
   }
   function fillBranches(){var s=$('dimpbr');if(!s)return;var v=s.value;s.innerHTML=QBR.list().map(function(b){return'<option>'+b.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');if(v)s.value=v}
