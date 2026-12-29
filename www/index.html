@@ -77,9 +77,10 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 .outs{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin:10px 0}.outs button{margin:0}
 .qc .acts{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:8px}.qc .acts button{margin:0;padding:8px 4px;font-size:14px}.qc table{width:100%;font-size:13px;margin-top:8px}.qc small{display:block;opacity:.7}
 .wdots{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}.wdots button{width:46px;height:46px;min-height:46px;border-radius:50%;border:2px solid var(--bd2);background:var(--sf);color:inherit;font-weight:bold;padding:0;margin:0}.wdots button.got{background:var(--ok);border-color:var(--ok);color:#fff}.wdots button.cur{border-color:var(--wrn);box-shadow:0 0 0 3px rgba(217,119,6,.25)}.wdots small{display:block;width:100%;text-align:center;opacity:.7;font-size:12px}
+.dbday>b{display:block;font-size:16px;color:var(--acc);margin-bottom:6px}.dbe{border-bottom:1px dashed var(--bd);padding:6px 0}.dbl{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:15px}.dbl small{flex-basis:100%;color:var(--tx);opacity:.65;font-size:12px}.dbp{color:var(--ok)}.dbm{color:var(--dng)}.dbn{font-size:13px;opacity:.75;margin-top:2px}.dba{display:flex;gap:8px;margin-top:6px}.dba button{flex:0 0 auto;width:auto;padding:4px 14px;font-size:13px;margin:0}.dbtot{margin-top:8px;background:var(--bg);border-radius:8px;padding:2px 10px}.dbtot .kv.last{font-weight:bold;color:var(--acc)}#dbstats>b{display:block;margin-top:10px;color:var(--acc)}
 </style></head><body>
 <div id="bar"><span id="mtitle"></span><button id="hbtn" class="hb" aria-label="السجل" data-ic="hist" hidden></button><button id="sbtn" aria-label="بحث" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
-<nav id="nav"><button data-w="quotes" data-ic="doc">عروض</button><button data-w="attendance" data-ic="clock">حضور</button><button data-w="payroll" data-ic="wallet">راتب</button><button data-w="inventory" id="ntinv" data-ic="box" hidden>مخزن</button><button data-w="profile" data-ic="user">حسابي</button></nav>
+<nav id="nav"><button data-w="quotes" data-ic="doc">عروض</button><button data-w="attendance" data-ic="clock">حضور</button><button data-w="payroll" data-ic="wallet">راتب</button><button data-w="daybook" data-ic="book">يومية</button><button data-w="inventory" id="ntinv" data-ic="box" hidden>مخزن</button><button data-w="profile" data-ic="user">حسابي</button></nav>
 
 <div id="quotes">
 <div id="qmain">
@@ -168,6 +169,24 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 <label>الموديلات (اختياري)</label><div id="imodels"></div><button id="iaddm">+ موديل</button>
 <button class="main" id="isave">حفظ</button><button id="icancel" style="margin-top:8px">إلغاء</button></div>
 </div>
+<div id="daybook" hidden>
+<div class="card"><div class="row"><select id="dbbr" aria-label="الفرع"></select><input type="month" id="dbmon" aria-label="الشهر"></div>
+<label for="dbopen">رصيد أول المدة (قبل أول تسجيل)</label><input id="dbopen" inputmode="decimal" dir="ltr" placeholder="0">
+<div id="dbsum" class="sgrid" style="margin-top:10px"></div></div>
+<button class="main" id="dbnew">+ تسجيل جديد</button>
+<div id="dbform" class="card" hidden><b id="dbfttl">تسجيل جديد</b>
+<label for="dbd">التاريخ</label><input type="date" id="dbd">
+<div class="row"><div><label for="db_cl">اسم العميل</label><input id="db_cl"></div><div><label for="db_inv">رقم الفاتورة</label><input id="db_inv" inputmode="numeric" dir="ltr"></div></div>
+<div class="row"><div><label for="db_ra">مبلغ الإيراد</label><input id="db_ra" inputmode="decimal" dir="ltr"></div><div><label for="db_rd">الإيرادات (البيان)</label><input id="db_rd"></div></div>
+<div class="row"><div><label for="db_pl">مكان التسجيل</label><input id="db_pl" list="dbplL"><datalist id="dbplL"></datalist></div><div><label for="db_py">طريقة الدفع</label><input id="db_py" list="dbpyL"><datalist id="dbpyL"></datalist></div></div>
+<div class="row"><div><label for="db_ea">مبلغ المصروفات</label><input id="db_ea" inputmode="decimal" dir="ltr"></div><div><label for="db_ed">المصروفات (البيان)</label><input id="db_ed"></div></div>
+<label for="db_nt">ملاحظات</label><input id="db_nt">
+<div id="dbfmsg" style="font-weight:bold;min-height:20px;margin-top:6px"></div>
+<button class="main" id="dbfsave">حفظ</button><button id="dbfcancel" style="margin-top:8px">إلغاء</button></div>
+<div id="dblist"></div>
+<details class="card psec"><summary>إحصائيات الشهر</summary><div id="dbstats"></div></details>
+<div class="card"><div class="row"><button type="button" id="dbpdf">تصدير PDF</button><button type="button" id="dbprint">طباعة</button><button type="button" id="dbshare">مشاركة</button></div><div id="dbmsg" style="font-weight:bold;min-height:20px;margin-top:6px"></div></div>
+</div>
 <div id="attendance" hidden>
 <div class="card"><div id="atoday"></div>
 <div class="row"><div><label>وقت الحضور</label><div class="tin"><input type="time" id="atin"><button type="button" class="clk rec" data-rec="in" aria-label="سجّل الحضور دلوقتي" data-ic="clock"></button></div></div><div><label>وقت الانصراف</label><div class="tin"><input type="time" id="atout"><button type="button" class="clk rec" data-rec="out" aria-label="سجّل الانصراف دلوقتي" data-ic="clock"></button></div></div></div>
@@ -177,4 +196,4 @@ details.psec>summary{font-weight:bold;font-size:16px;cursor:pointer;padding:2px 
 <div><table id="atable"><thead><tr><th>يوم</th><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>تأخير</th><th></th></tr></thead><tbody id="arows"></tbody></table>
 <button class="main" id="apdf">تصدير PDF للشهر</button></div>
 </div>
-<script src="img.js"></script><script src="catalog.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="print.js"></script><script src="update.js"></script><script src="files.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="suggest.js"></script><script src="smartimport.js"></script><script src="ui.js"></script><script src="profile.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>
+<script src="img.js"></script><script src="catalog.js"></script><script src="tpl.js"></script><script src="docxout.js"></script><script src="tplx.js"></script><script src="xlsxout.js"></script><script src="print.js"></script><script src="update.js"></script><script src="files.js"></script><script src="pdfout.js"></script><script src="extract.js"></script><script src="ocrimport.js"></script><script src="app.js"></script><script src="suggest.js"></script><script src="smartimport.js"></script><script src="ui.js"></script><script src="profile.js"></script><script src="attendance.js"></script><script src="logo.js"></script><script src="pay.js"></script><script src="inventory.js"></script><script src="daybook.js"></script><script src="search.js"></script><script src="menu.js"></script></body></html>

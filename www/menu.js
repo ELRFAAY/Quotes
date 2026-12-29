@@ -1,8 +1,8 @@
 /* Menu, sections, account (username, theme, backup), search and the hidden inventory. Loaded last. */
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',payroll:'الراتب',profile:'حسابي',search:'بحث',inventory:'المخزن'};
-  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur','qhist','bkat','scanmode','invseed'];
+  var T={quotes:'عروض الأسعار',attendance:'الحضور والانصراف',payroll:'الراتب',profile:'حسابي',search:'بحث',inventory:'المخزن',daybook:'دفتر اليومية'};
+  var KEYS=['username','att','draft','opts','units','theme','invpw','persons','person','pay','pal','blur','qhist','bkat','scanmode','invseed','daybook'];
   var ANDROID_ONLY=!window.IOS;       /* inventory exists on Android only; search + the password gate are on both */
   var unlocked=false,invInited=false;
   function uname(){var u='';try{u=localStorage.getItem('username')||''}catch(e){}return u}
@@ -22,9 +22,10 @@
     if(w==='search'){$('sq').value='';$('sres').innerHTML='';setTimeout(function(){$('sq').focus()},50)}
     if(w==='payroll'||w==='profile')PAY.onShow(w);
     if(w==='attendance')ATT.onShow();
+    if(w==='daybook')QDAY.onShow();
     if(w==='inventory'&&!invInited){invInited=true;INV.init()}
     if(w==='inventory'&&INV.formOpen)INV.closeForm();
-    try{if(w==='quotes'||w==='attendance'||w==='payroll'||w==='profile')localStorage.setItem('section',w)}catch(e){}
+    try{if(w==='quotes'||w==='attendance'||w==='payroll'||w==='profile'||w==='daybook')localStorage.setItem('section',w)}catch(e){}
   }
   /* payroll lock: fingerprint/face (the phone's own screen lock) first; when that is not there or is cancelled, the secret code */
   var payOk=false;
@@ -124,5 +125,5 @@
   })();
   lockUi();ATT.init();PAY.init(); /* always: re-creates the reminders after a restore or a new phone */
   var s=null;try{s=localStorage.getItem('section')}catch(e){}
-  show(s==='attendance'||s==='payroll'||s==='profile'?s:'quotes');
+  show(s==='attendance'||s==='payroll'||s==='profile'||s==='daybook'?s:'quotes');
 })();

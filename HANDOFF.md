@@ -229,3 +229,10 @@ Zero Trust asks for a card, so it is dropped. `web/_worker.js` = password gate f
 - Cloudflare Pages behind a password (`web/_worker.js`). Deploy: Actions > "iPhone web deploy" > Run workflow (manual; it verifies the site answers 401 without the password). Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PAGES_PROJECT, APP_PASS. Do not write the URL or password in this repo.
 - `tests/test_current.py` covers the current screens and passes. Many older tests still target the old layout (to update or delete).
 - Not tried on a real iPhone yet.
+
+## 2026-12-29: Daybook (دفتر اليومية)
+- The previous account never pushed its daybook (lost with its session), so it was rebuilt from the user's sheet `New Microsoft Excel Worksheet.xlsx` (sheet ورقة2) plus his answers: one book per branch (names from `QBR.list()`, the two attendance places), PDF export with the same columns, sums must be exact.
+- `www/daybook.js` (`QDAY`): money is whole piasters (`toCents`/`fmtC`, no floats in sums). Day lines: carried = previous + revenue - expenses; the first day starts from the book's opening balance. Data: localStorage `daybook` (in the backup KEYS of menu.js).
+- Nav tab `data-w="daybook"`, section `#daybook` in index.html. PDF = A4 landscape canvas->JPEG like pay.js, one block per day, month summary at the end.
+- `tests/test_daybook.py`: the sheet's rows give carried 2,300 then 3,280; 300 random rows match Python integer sums; money parsing; edit/delete; PDF bytes.
+- Comment for the next account: not built yet (needs the word "بيلد"), not tried on a real phone. Ask the user if he wants more in the stats or an Excel export.
