@@ -24,6 +24,7 @@
 | Android (GitHub Actions) | 55 ثانية | 27 ثانية | 52 ثانية (2026-12-23، v3.12، نجح، version.json اترفع) |
 | Android (GitHub Actions) | 52 ثانية | 26 ثانية | 41 ثانية (2026-12-23، v3.13، نجح، version.json اترفع) |
 | Android (GitHub Actions) | 41 ثانية | 21 ثانية | 39 ثانية (2026-12-29، v3.14، commit e4ae800، نجح، version.json = 39) |
+| Android (GitHub Actions) | 39 ثانية | 20 ثانية | 46 ثانية (2026-12-29، v3.15، commit edd4af7، نجح، version.json = 40) |
 | iPhone web deploy (workflow يدوي → Cloudflare Pages) | 55 ثانية (2026-12-26) | 28 ثانية | 63 ثانية (2026-12-29، commit e4ae800، نجح بما فيه خطوة التأكد إن الموقع مقفول 401) |
 
 ## Last Completed
@@ -38,7 +39,7 @@
 السجل في عروض الأسعار، ترتيب الصفحات، بروفايل جديد، تغيير الأسماء لعالم التبريد. رقم النسخة 3.10.
 
 ## Build requested
-v3.15 (versionCode 40) — استيراد اليومية من إكسل. طُلب بكلمة "بيلد" 2026-12-29.
+v3.15 (versionCode 40) — استيراد اليومية من إكسل. طُلب بكلمة "بيلد" 2026-12-29، اتبنى ونجح (46 ثانية).
 
 (قديم) v3.11 (versionCode 36) — اتبنى ونجح (commit 8748f15). الـAPK و version.json على release latest.
 
