@@ -34,7 +34,9 @@
 السجل في عروض الأسعار، ترتيب الصفحات، بروفايل جديد، تغيير الأسماء لعالم التبريد. رقم النسخة 3.10.
 
 ## Build requested
-v3.11 (versionCode 36) — اتبنى ونجح (commit 8748f15). الـAPK و version.json على release latest.
+v3.14 (versionCode 39) — دفتر اليومية. طُلب بكلمة "بيلد" 2026-12-29.
+
+(قديم) v3.11 (versionCode 36) — اتبنى ونجح (commit 8748f15). الـAPK و version.json على release latest.
 
 ## Last Commit
 45aefce (وبعده commit تحديث الحالة ورقم النسخة)
