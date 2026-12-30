@@ -7,9 +7,9 @@ with sync_playwright() as p:
     g.click('#nav [data-w=daybook]'); g.wait_for_timeout(200)
     assert g.is_visible('#daybook') and not g.is_visible('#quotes')
     assert g.locator('#dbbr option').all_inner_texts()==['فرع البتراء','فرع نجوم الصفا']
-    g.fill('#dbmon','2026-12'); g.fill('#dbopen','2370'); g.dispatch_event('#dbopen','change')
+    g.evaluate("(function(){var m=document.getElementById('dbmon');m.value='2026-12';m.dispatchEvent(new Event('change'))})()"); g.evaluate("document.querySelector('.dbopd').open=true"); g.fill('#dbopen','2370'); g.dispatch_event('#dbopen','change')
     def add(kind,d,amt,desc,**k):
-        g.click('#dbnew'+kind); g.fill('#dbd',d); g.fill('#db_amt',amt); g.fill('#db_desc',desc)
+        g.click('#dbfabb'); g.click('#dbnew'+kind); g.fill('#dbd',d); g.fill('#db_amt',amt); g.fill('#db_desc',desc)
         for f,v in k.items():
             if f in('pl','py'): g.select_option('#db_'+f,v)
             else: g.fill('#db_'+f,v)
@@ -22,12 +22,12 @@ with sync_playwright() as p:
     assert got==[('2026-12-27',237000,0,7000,-7000,230000),('2026-12-28',230000,100000,2000,98000,328000)], got
     txt=g.inner_text('#dbsum'); assert '3,280' in txt, txt
     # the other branch keeps its own empty book
-    g.select_option('#dbbr','فرع نجوم الصفا'); g.wait_for_timeout(100)
-    assert 'مفيش حركات' in g.inner_text('#dblist'); g.select_option('#dbbr','فرع البتراء')
+    g.click('#dbtabs [data-br=\"فرع نجوم الصفا\"]'); g.wait_for_timeout(100)
+    assert 'مفيش حركات' in g.inner_text('#dblist'); g.click('#dbtabs [data-br=\"فرع البتراء\"]')
     # edit + delete (two taps)
-    g.click('[data-ed]>> nth=0'); g.fill('#db_amt','25.50'); g.click('#dbfsave'); g.wait_for_timeout(80)
+    D27='.dbday2[data-day="2026-12-27"] '; g.click('[data-tg="2026-12-27"]'); g.click(D27+'.dbe .dbg >> nth=0'); g.click(D27+'[data-ed]>> nth=0'); g.fill('#db_amt','25.50'); g.click('#dbfsave'); g.wait_for_timeout(80)
     d0=g.evaluate("QDAY._calc(QDAY._data().books['فرع البتراء'])[0]"); assert d0['exp']==2550+5000 and d0['carried']==237000-7550, d0
-    n=g.locator('[data-dl]').count(); g.click('[data-dl]>> nth=0'); assert g.locator('[data-dl]').count()==n; g.click('[data-dl]>> nth=0'); g.wait_for_timeout(80)
+    g.click('.dbe .dbg >> nth=0'); n=g.locator('[data-dl]').count(); g.click('[data-dl]>> nth=0'); assert g.locator('[data-dl]').count()==n; g.click('[data-dl]>> nth=0'); g.wait_for_timeout(80)
     assert g.locator('[data-dl]').count()==n-1
     # money parsing
     for s,v in [('0.1',10),('١٢٣٫٤٥',12345),('1,000',100000),('12.345',1235),('12.344',1234),('',0),('7',700),('-5',-500)]:

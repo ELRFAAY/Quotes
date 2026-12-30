@@ -16,7 +16,7 @@ var QDAY=(function(){
   var LINES=['رصيد سابق','إجمالي الإيرادات','إجمالي المصروفات','صافي أرباح اليوم','رصيد مرحل'];
   var PLACES=['عرض سعر سيس','فاتوره سيس','دفتر يوميه','دفتر بيان','دفتر اذن','ملاحظات'];
   var PAYS=['نقدي','فودافون كاش','انستا باي','تحويل','آجلة','دفعات','دفعة من حساب'];
-  var S=null,editId='',editKind='r',delId='',dedit='',ready=false,fph=[],gone=[];
+  var openD={},viewKey='',selId='',lastDays=[],S=null,editId='',editKind='r',delId='',dedit='',ready=false,fph=[],gone=[];
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function p2(n){return(n<10?'0':'')+n}
@@ -133,34 +133,45 @@ var QDAY=(function(){
 
   /* ---- screen ---- */
   function curMonth(){var v=$('dbmon').value;return/^\d{4}-\d{2}$/.test(v)?v:today().slice(0,7)}
-  function entryHtml(r){
-    var isR=hasLeft(r),h='<div class="dbe" data-id="'+esc(r.id)+'"><div class="dbl">';
-    if(isR){
-      var m=[r.cl,r.inv?'فاتورة '+r.inv:'',r.pl,r.py].filter(Boolean).map(esc).join(' · ');
-      h+='<b class="dbp">+'+fmtC(r.ra)+'</b> <span>'+esc(r.rd)+'</span>'+(m?'<small>'+m+'</small>':'');
-    }else h+='<b class="dbm">−'+fmtC(r.ea)+'</b> <span>'+esc(r.ed)+'</span>';
-    h+='</div>';
+  function entryHtml(r,k){
+    var isR=k==='r',x=isR&&!isCash(r.py),h='<div class="dbe'+(selId===r.id?' sel':'')+(x?' x':'')+'" data-id="'+esc(r.id)+'"><div class="dbg" data-sel="'+esc(r.id)+'"><div class="dbc1">';
+    if(isR){var m=[r.cl,r.inv?'فاتورة '+r.inv:'',r.pl,r.py].filter(Boolean).map(esc).join(' · ');h+=esc(r.rd||r.cl||'إيراد')+(m?'<small>'+m+'</small>':'')}
+    else h+=esc(r.ed||'مصروف');
+    h+='</div><div class="dbc2 dbp">'+(isR?fmtC(r.ra):'·')+'</div><div class="dbc3 dbm">'+(isR?'·':fmtC(r.ea))+'</div></div>';
     if(r.nt)h+='<div class="dbn">'+esc(r.nt)+'</div>';
     if(r.ph&&r.ph.length)h+='<div class="dbth">'+r.ph.map(function(id){return'<img data-ph="'+esc(id)+'" data-v="'+esc(id)+'" alt="إيصال">'}).join('')+'</div>';
     h+='<div class="dba"><button type="button" data-ed="'+esc(r.id)+'">تعديل</button><button type="button" class="dng" data-dl="'+esc(r.id)+'">'+(delId===r.id?'تأكيد المسح؟':'مسح')+'</button></div></div>';
     return h;
   }
+  function sgn(c){return(c>0?'+':c<0?'−':'')+fmtC(Math.abs(c))}
   function dayHtml(d){
-    var v=dayLines(d),rv=d.rows.filter(hasLeft),ex=d.rows.filter(hasRight);
-    var h='<div class="card dbday"><div class="dbh"><b>'+dayName(d.d)+' '+dmy(d.d)+'</b><button type="button" data-dd="'+d.d+'">تغيير التاريخ</button></div>';
+    var open=!!openD[d.d],isT=d.d===today(),h='<div class="dbday2'+(open?' open':'')+'" data-day="'+d.d+'">';
+    h+='<button type="button" class="dbhd" data-tg="'+d.d+'"><b>'+dayName(d.d)+' '+dmy(d.d)+'</b>'+(isT?'<small>اليوم</small>':'')+'<span class="dbnet '+(d.net<0?'neg':'pos')+'" dir="ltr">'+sgn(d.net)+'</span>'+(open?'':'<span class="dbcar" dir="ltr">'+fmtC(d.carried)+'</span>')+'<i class="dbch"></i></button>';
+    if(!open)return h+'</div>';
+    h+='<div class="dbbody">';
     if(dedit===d.d)h+='<div class="row dbmv"><input type="date" id="dbdnew" value="'+d.d+'"><button type="button" data-dsave="'+d.d+'">نقل</button><button type="button" data-dno="1">إلغاء</button></div>';
-    h+='<div class="dbsec">الإيرادات</div>'+(rv.length?rv.map(entryHtml).join(''):'<div class="dbn">مفيش إيرادات</div>');
-    h+='<div class="dbsec">المصروفات</div>'+(ex.length?ex.map(entryHtml).join(''):'<div class="dbn">مفيش مصروفات</div>');
-    h+='<div class="dbtot">'+LINES.map(function(t,i){return'<div class="kv'+(i===4?' last':'')+'"><span>'+t+'</span><b>'+fmtC(v[i])+'</b></div>'}).join('')+'</div>';
-    h+='<div class="dba"><button type="button" data-addr="'+d.d+'">+ إيراد</button><button type="button" data-adde="'+d.d+'">+ مصروف</button></div></div>';
+    h+='<div class="dbg dbgh"><div class="dbc1">البيان</div><div class="dbc2">إيراد</div><div class="dbc3">مصروف</div></div>';
+    if(!d.rows.length)h+='<div class="dbn" style="padding:8px 12px">مفيش حركات</div>';
+    d.rows.forEach(function(r){if(hasLeft(r))h+=entryHtml(r,'r');if(hasRight(r))h+=entryHtml(r,'e')});
+    h+='<div class="dbg dbgt"><div class="dbc1">الإجمالي</div><div class="dbc2 dbp">'+fmtC(d.rev)+'</div><div class="dbc3 dbm">'+fmtC(d.exp)+'</div></div>';
+    if(d.xfer)h+='<div class="dbxn">تحويلات '+fmtC(d.xfer)+' (مش داخلة في الرصيد)</div>';
+    h+='<div class="dbstrip"><div>رصيد سابق<b dir="ltr">'+fmtC(d.prev)+'</b></div><div>صافي اليوم<b dir="ltr">'+sgn(d.net)+'</b></div><div>رصيد مرحّل<b dir="ltr">'+fmtC(d.carried)+'</b></div></div>';
+    h+='<div class="dba dbfoot"><button type="button" data-addr="'+d.d+'">+ إيراد</button><button type="button" data-adde="'+d.d+'">+ مصروف</button><button type="button" data-dd="'+d.d+'">تغيير التاريخ</button></div></div></div>';
     return h;
   }
+  var SVGD='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l6 5 6-5M6 13l6 5 6-5"/></svg>',SVGU='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17l6-5 6 5M6 11l6-5 6 5"/></svg>';
   function render(){
-    var names=Object.keys(S.books),bk=book(),ym=curMonth(),days=calc(bk),mv=monthOf(days,bk,ym);
+    var names=Object.keys(S.books),bk=book(),ym=curMonth(),days=calc(bk),mv=monthOf(days,bk,ym),key=S.cur+'|'+ym;
+    if(viewKey!==key){viewKey=key;openD={};selId='';var pk=null;mv.days.forEach(function(d){if(d.d===today())pk=d.d});if(!pk&&mv.days.length)pk=mv.days[mv.days.length-1].d;if(pk)openD[pk]=true}
+    lastDays=mv.days;
     $('dbbr').innerHTML=names.map(function(n){return'<option>'+esc(n)+'</option>'}).join('');$('dbbr').value=S.cur;
+    $('dbtabs').innerHTML=names.map(function(n){return'<button type="button" data-br="'+esc(n)+'" class="'+(n===S.cur?'on':'')+'">'+esc(n)+'</button>'}).join('');
+    $('dbmname').textContent=monthName(ym);
+    var anyClosed=mv.days.some(function(d){return!openD[d.d]});$('dbtoggle').innerHTML=anyClosed?SVGD:SVGU;$('dbtoggle').hidden=!mv.days.length;
     if(document.activeElement!==$('dbopen'))$('dbopen').value=inputC(bk.open);
-    $('dbsum').innerHTML='<div>رصيد أول الشهر<b>'+fmtC(mv.open)+'</b></div><div>الإيرادات<b>'+fmtC(mv.rev)+'</b></div><div>المصروفات<b>'+fmtC(mv.exp)+'</b></div><div>الرصيد المرحل<b>'+fmtC(mv.close)+'</b></div>';
-    $('dblist').innerHTML=mv.days.length?mv.days.map(dayHtml).join(''):'<div class="card" style="text-align:center">مفيش حركات في '+esc(monthName(ym))+'</div>';
+    $('dbsum').className='dbhero'+(mv.close<0?' neg':'');
+    $('dbsum').innerHTML='<div class="dbhl">'+(ym===today().slice(0,7)?'الرصيد دلوقتي':'رصيد آخر الشهر')+'</div><div class="dbhb" dir="ltr">'+fmtC(mv.close)+' <small>جنيه</small></div><div class="dbhs"><span>إيراد <b class="dbp">'+fmtC(mv.rev)+'</b></span><span>مصروف <b class="dbm">'+fmtC(mv.exp)+'</b></span><span>أول الشهر <b>'+fmtC(mv.open)+'</b></span></div>';
+    $('dblist').innerHTML=mv.days.length?mv.days.slice().reverse().map(dayHtml).join(''):'<div class="card" style="text-align:center">مفيش حركات في '+esc(monthName(ym))+'</div>';
     thumbs($('dblist'));
     stats(bk,mv);
   }
@@ -200,10 +211,10 @@ var QDAY=(function(){
     fillSel('db_pl',PLACES,r?r.pl:'');fillSel('db_py',PAYS,r?r.py:'');
     if(r&&r.ph)r.ph.forEach(function(id){var p={id:id,data:'',isNew:false};fph.push(p);pget(id).then(function(d){p.data=d;thumbsForm()}).catch(function(){})});
     thumbsForm();
-    $('dbform').hidden=false;$('dbnewr').hidden=true;$('dbnewe').hidden=true;$('dbfmsg').textContent='';
+    $('dbform').hidden=false;$('dbfab').hidden=true;$('dbfabm').hidden=true;$('dbfmsg').textContent='';
     $('dbform').scrollIntoView();
   }
-  function closeForm(){editId='';fph=[];gone=[];$('dbform').hidden=true;$('dbnewr').hidden=false;$('dbnewe').hidden=false}
+  function closeForm(){if($('dbd').value)openD[$('dbd').value]=true;$('dbfab').hidden=false;editId='';fph=[];gone=[];$('dbform').hidden=true}
   function pick(inp){
     var f=inp.files&&inp.files[0];if(!f)return;
     shrink(f).then(function(d){fph.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),data:d,isNew:true});thumbsForm()})
@@ -342,7 +353,12 @@ var QDAY=(function(){
     if(ready)return;ready=true;load();
     $('dbmon').value=today().slice(0,7);
     $('dbbr').onchange=function(){S.cur=this.value;save();closeForm();render()};
+    $('dbtabs').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-br]');if(!b)return;S.cur=b.getAttribute('data-br');save();closeForm();render()};
     $('dbmon').onchange=function(){render()};
+    function shift(n){var a=curMonth().split('-'),d=new Date(+a[0],+a[1]-1+n,1);$('dbmon').value=d.getFullYear()+'-'+p2(d.getMonth()+1);render()}
+    $('dbprev').onclick=function(){shift(-1)};$('dbnext').onclick=function(){shift(1)};
+    $('dbtoggle').onclick=function(){var anyClosed=lastDays.some(function(d){return!openD[d.d]});lastDays.forEach(function(d){if(anyClosed)openD[d.d]=true;else delete openD[d.d]});render()};
+    $('dbfabb').onclick=function(){$('dbfabm').hidden=!$('dbfabm').hidden};
     $('dbopen').onchange=function(){
       var c=toCents(this.value);if(Number.isNaN(c)){msg('رصيد أول المدة مش رقم صح',true);return}
       msg('');book().open=c;save();render();
@@ -355,6 +371,8 @@ var QDAY=(function(){
       var p=fph.splice(+b.getAttribute('data-rm'),1)[0];if(p&&!p.isNew)gone.push(p.id);thumbsForm()};
     $('dbpdf').onclick=function(){exportAs('save')};$('dbprint').onclick=function(){exportAs('print')};$('dbshare').onclick=function(){exportAs('share')};
     $('dblist').onclick=function(e){
+      var tg=e.target.closest&&e.target.closest('button[data-tg]');if(tg){var k=tg.getAttribute('data-tg');if(openD[k])delete openD[k];else openD[k]=true;render();return}
+      var sr=e.target.closest&&e.target.closest('[data-sel]');if(sr&&!e.target.closest('button,img')){var sid=sr.getAttribute('data-sel');selId=selId===sid?'':sid;delId='';render();return}
       var im=e.target.closest&&e.target.closest('img[data-v]');if(im){viewPhoto(im.getAttribute('data-v'));return}
       var b=e.target.closest&&e.target.closest('button');if(!b)return;
       var id=b.getAttribute('data-ed');

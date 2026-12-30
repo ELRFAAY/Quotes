@@ -24,6 +24,6 @@ with sync_playwright() as p:
     check(row['cl']=='نقدي' and str(row['inv'])=='53181' and row['rd']=='فريون' and row['pl']=='عرض سعر سيس' and row['py']=='نقدي','revenue row fields kept: %s'%row)
     g.set_input_files('#dimpfile',str(X)); g.wait_for_function("document.getElementById('dimpmsg').textContent.includes('اتبدل')",timeout=15000)
     n2=g.evaluate("(function(br){return QDAY._data().books[br].rows.length})(%r)"%br); check(n2==4,'re-import replaces, no duplicates (%s rows)'%n2)
-    g.click('#nav [data-w=daybook]'); g.wait_for_timeout(300); g.fill('#dbmon','2026-12') if g.query_selector('#dbmon') else None
+    g.click('#nav [data-w=daybook]'); g.wait_for_timeout(300); g.evaluate("(function(){var m=document.getElementById('dbmon');m.value='2026-12';m.dispatchEvent(new Event('change'))})()") if g.query_selector('#dbmon') else None
     check(not errs,'no page errors '+str(errs)); b.close()
 print('FAILED' if fails else 'ALL OK'); sys.exit(1 if fails else 0)
