@@ -30,7 +30,7 @@ function commitUnits(){var c=false;[].forEach.call(document.querySelectorAll('.i
 function addItem(d,q,p,u){
   var e=document.createElement('div');e.className='item';
   e.innerHTML='<input class="d" placeholder="البيان"><div class="row"><input class="q" inputmode="decimal" placeholder="العدد"><input class="p" inputmode="decimal" placeholder="سعر الوحدة"><button class="del">✕</button></div><div class="row"><select class="u" aria-label="الوحدة"></select></div><div class="row newu" hidden><input class="nu" placeholder="اسم الوحدة الجديدة"><button class="addu" type="button">إضافة</button></div>';
-  e.querySelector('.d').value=d||'';e.querySelector('.q').value=q||'';e.querySelector('.p').value=p||'';
+  e.querySelector('.d').value=window.QFRAC?QFRAC.fix(d||''):(d||'');e.querySelector('.q').value=q||'';e.querySelector('.p').value=p||'';
   var sel=e.querySelector('.u'),nb=e.querySelector('.newu'),ni=e.querySelector('.nu');
   fillUnits(sel,u||'');
   sel.onchange=function(){if(sel.value===NEWU){nb.hidden=false;ni.value='';ni.focus()}else nb.hidden=true;refresh()};
